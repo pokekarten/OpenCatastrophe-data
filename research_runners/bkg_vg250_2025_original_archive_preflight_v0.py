@@ -129,8 +129,11 @@ def _inspect_gpkg(path: Path) -> dict[str, Any]:
                     (str(row[0]) if row[0] is not None else "NULL"): row[1]
                     for row in db.execute(f"SELECT GF,count(*) FROM {key} GROUP BY GF")
                 }
-                # Source authority: BKG VG250 publication valid for edition
-                # 31.12.2025, section 3.2.3 (GF Geofaktor):
+                # Source authority: BKG VG250 documentation, 27.02.2026,
+                # page 11, section 3.2.3 (GF Geofaktor):
+                # https://sgx.geodatenzentrum.de/public/gdz/dokumentation/deu/vg250.pdf
+                # "Structure" refers to administrative levels below the state,
+                # not built-up land or physical water classification.
                 # 1 = ohne Struktur Gewässer
                 # 2 = mit Struktur Gewässer
                 # 3 = ohne Struktur Land
