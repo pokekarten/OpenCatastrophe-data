@@ -103,6 +103,37 @@ def _training_threshold(per_day, training_days, thresholds):
     return max(training, key=lambda threshold: (training[threshold], -threshold))
 
 
+def _fold_stability(folds, thresholds):
+    """Descriptive fold variation only; overlapping training sets are dependent."""
+    frequency = {str(t): 0 for t in thresholds}
+    defined = []
+    for fold in folds:
+        frequency[str(fold["selected_threshold"])] += 1
+        score = fold["heldout_metrics"]["heidke_skill_score"]
+        if score is not None:
+            defined.append(score)
+    selected = [t for t in thresholds if frequency[str(t)]]
+    return {
+        "fold_count": len(folds),
+        "selected_threshold_frequency": frequency,
+        "distinct_selected_thresholds": len(selected),
+        "min_selected_threshold": min(selected),
+        "max_selected_threshold": max(selected),
+        "defined_hss_fold_count": len(defined),
+        "undefined_hss_fold_count": len(folds) - len(defined),
+        "min_defined_fold_hss": min(defined) if defined else None,
+        "max_defined_fold_hss": max(defined) if defined else None,
+        "range_is_not_a_confidence_interval": True,
+        "independent_fold_samples": False,
+    }
+
+
+def _fixed_threshold_baselines(per_day, thresholds):
+    """Report all declared fixed rules; never pick a winner on heldout truth."""
+    return {str(t): contingency_metrics(*_sum_counts(
+        [per_day[day][str(t)] for day in per_day])) for t in thresholds}
+
+
 def _year_holdout(per_day, thresholds, n_cells):
     """Group all selected event days in the same Gregorian year into one fold."""
     groups = {}
@@ -133,6 +164,7 @@ def _year_holdout(per_day, thresholds, n_cells):
         raise Blocked("pooled heldout year population does not conserve")
     return {"grouping": "gregorian_year_of_selected_event_days",
             "folds": folds, "pooled_heldout_metrics": contingency_metrics(*counts),
+            "threshold_stability": _fold_stability(folds, thresholds),
             "complete_year_observation": False,
             "annual_frequency_validated": False, "independent_external_validation": False}
 
@@ -168,6 +200,10 @@ def event_holdout(crop, hazard, selected, observed, *, include_year_holdout=Fals
             "excluded_positive_gridded_event_cells": excluded,
             "outside_support_positives_not_scored": True,
             "folds": folds, "pooled_heldout_metrics": contingency_metrics(*counts),
+            "threshold_unit": "mm" if hazard["variable"] == "MESHS" else "percent",
+            "threshold_stability": _fold_stability(folds, thresholds),
+            "fixed_threshold_selected_event_baselines": _fixed_threshold_baselines(per_day, thresholds),
+            "baseline_threshold_not_selected_on_heldout_truth": True,
             "historical_in_sample_contingency_parity": reference is not None,
             "selected_historical_event_days_only": True,
             "independent_external_validation": False, "annual_frequency_validated": False,
@@ -222,7 +258,13 @@ def run_local(pairs, *, all_resolutions=False):
                                else "swiss-crop-hail-local-1km-event-holdout-v0"),
             "source_identity": identity, "results": results,
             "provider_requests_performed": 0, "source_bytes_committed": False,
-            "historical_2021_exposure_support_only": True, "cat_model_admitted": False}
+            "historical_2021_exposure_support_only": True,
+            "comparison_policy": {
+                "resolution_specific_exposure_populations": True,
+                "scores_across_resolutions_are_descriptive": True,
+                "no_hazard_or_resolution_selected_on_heldout_scores": True,
+                "fold_ranges_are_not_confidence_intervals": True,
+            }, "cat_model_admitted": False}
 
 
 def main():
