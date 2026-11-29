@@ -7,6 +7,7 @@ import argparse
 from datetime import date
 from fractions import Fraction
 import json
+from pathlib import Path
 import zipfile
 
 from research_runners.swiss_crop_hail_asset_preflight_v0 import Blocked
@@ -28,6 +29,60 @@ def _hss_exact(counts):
     a, b, c, d = counts
     denom = (a + c) * (c + d) + (a + b) * (b + d)
     return Fraction(2 * (a * d - b * c), denom) if denom else None
+
+
+SKILL_RECEIPT = (
+    Path(__file__).resolve().parents[1]
+    / "research/observations/swiss_crop_hail_original_1_2_4_8km_binary_skill_v0.jsonc"
+)
+
+
+def load_1km_reference():
+    """Use the prior original-data receipt, without duplicating its counts."""
+    try:
+        lines = SKILL_RECEIPT.read_text(encoding="utf-8").splitlines()
+        if (len(lines) < 3 or not lines[0].startswith("# SPDX-FileCopyrightText:")
+                or not lines[1].startswith("# SPDX-License-Identifier:")):
+            raise Blocked("missing original skill receipt header")
+        data = json.loads("\n".join(lines[2:]))
+    except (OSError, ValueError) as exc:
+        raise Blocked("original skill receipt unreadable") from exc
+    if (data.get("schema_version") != "OC_SWISS_CROP_HAIL_ORIGINAL_1_2_4_8KM_BINARY_SKILL_V0"
+            or data.get("cross_validated_or_heldout") is not False):
+        raise Blocked("wrong original in-sample skill receipt")
+    rows = data.get("research_records")
+    if not isinstance(rows, list) or len(rows) != 48:
+        raise Blocked("incomplete original skill receipt")
+    reference = {}
+    for row in rows:
+        if row.get("grid_resolution_km") != 1:
+            continue
+        key = (row.get("crop"), row.get("hazard"))
+        if key in reference:
+            raise Blocked("duplicate original 1 km skill family")
+        reference[key] = row
+    if set(reference) != {(crop, var) for crop in CROPS for var in THRESHOLDS}:
+        raise Blocked("incomplete original 1 km skill families")
+    return reference
+
+
+def require_in_sample_parity(per_day, thresholds, n_cells, reference):
+    """Exact contingency equality at every threshold, before holdout scoring."""
+    if (reference.get("selected_event_count") != len(per_day)
+            or reference.get("exposed_grid_centroids_per_event") != n_cells
+            or reference.get("evaluated_binary_grid_event_cells") != len(per_day) * n_cells
+            or reference.get("excluded_positive_gridded_event_cells") != 0):
+        raise Blocked("historical 1 km evaluation population differs")
+    scores = reference.get("scores")
+    if not isinstance(scores, dict) or set(scores) != {str(t) for t in thresholds}:
+        raise Blocked("historical 1 km threshold grid differs")
+    for threshold in thresholds:
+        key = str(threshold)
+        expected = tuple(scores[key].get(k) for k in COUNT_KEYS)
+        if any(type(n) is not int or n < 0 for n in expected):
+            raise Blocked("invalid historical 1 km contingency counts")
+        if _sum_counts([per_day[day][key] for day in per_day]) != expected:
+            raise Blocked("historical 1 km contingency parity failed")
 
 
 def _training_threshold(per_day, training_days, thresholds):
@@ -76,7 +131,7 @@ def _year_holdout(per_day, thresholds, n_cells):
             "annual_frequency_validated": False, "independent_external_validation": False}
 
 
-def event_holdout(crop, hazard, selected, observed, *, include_year_holdout=False):
+def event_holdout(crop, hazard, selected, observed, *, include_year_holdout=False, reference=None):
     """Tune HSS on other selected event days; score the excluded day once.
 
     Undefined training HSS is not a candidate. Exact-score ties select the
@@ -88,6 +143,8 @@ def event_holdout(crop, hazard, selected, observed, *, include_year_holdout=Fals
     dates = sorted(observed)
     per_day = {day: run_skill(crop, hazard, selected, {day: observed[day]})["threshold_metrics"]
                for day in dates}
+    if reference is not None:
+        require_in_sample_parity(per_day, thresholds, len(selected), reference)
     folds = []
     for day in dates:
         best = _training_threshold(per_day, [other for other in dates if other != day], thresholds)
@@ -98,6 +155,7 @@ def event_holdout(crop, hazard, selected, observed, *, include_year_holdout=Fals
         raise Blocked("heldout population does not conserve")
     report = {"crop": crop, "hazard": hazard["variable"], "grid_resolution_km": 1,
             "folds": folds, "pooled_heldout_metrics": contingency_metrics(*counts),
+            "historical_in_sample_contingency_parity": reference is not None,
             "selected_historical_event_days_only": True,
             "independent_external_validation": False, "annual_frequency_validated": False,
             "insured_loss_validated": False, "cat_model_admitted": False}
@@ -115,6 +173,7 @@ def run_local(pairs):
         import numpy as np
     except ImportError as exc:
         raise Blocked("local holdout requires the reviewed scientific dependencies") from exc
+    reference = load_1km_reference()
     sources = dict(pairs)
     results = []
     with (h5py.File(sources["radar_meshs_h5"], "r") as mesh,
@@ -133,7 +192,9 @@ def run_local(pairs):
                 coords, observed, _ = exposure_and_observed(ex, dm, a["dates"])
             selected, _ = radar_to_exposure_centroids(a["lat"], a["lon"], coords)
             for hazard in hazards:
-                results.append(event_holdout(crop, hazard, selected, observed, include_year_holdout=True))
+                results.append(event_holdout(
+                    crop, hazard, selected, observed, include_year_holdout=True,
+                    reference=reference[crop, hazard["variable"]]))
     return {"schema_version": "swiss-crop-hail-local-1km-event-holdout-v0",
             "source_identity": identity, "results": results,
             "provider_requests_performed": 0, "source_bytes_committed": False,
