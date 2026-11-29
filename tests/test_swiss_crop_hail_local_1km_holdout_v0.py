@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Synthetic tests: no original provider files or network required."""
 import builtins
+from datetime import date
 import unittest
 from unittest.mock import patch
 
@@ -39,6 +40,37 @@ class EventHoldoutTests(unittest.TestCase):
         for selection, days in ((selected, {100: observed[100]}), ([], observed)):
             with self.assertRaises(subject.Blocked):
                 subject.event_holdout("wheat", hazard, selection, days)
+
+    def test_grouped_year_excludes_all_days_and_conserves_counts(self):
+        import numpy as np
+        days = tuple(date(y, 6, d).toordinal() for y, d in ((2017, 1), (2017, 2), (2019, 1), (2021, 1)))
+        hazard = {"variable": "MESHS", "dates": days,
+                  "csr": FakeIntensity([[20, 30, 0]] * 4)}
+        observed = {day: np.asarray([i < 2, True, False]) for i, day in enumerate(days)}
+        report = subject.event_holdout("wheat", hazard, np.arange(3), observed,
+                                      include_year_holdout=True)["year_grouped_holdout"]
+        folds = report["folds"]
+        self.assertEqual([f["heldout_year"] for f in folds], [2017, 2019, 2021])
+        self.assertEqual([f["selected_threshold"] for f in folds], [30, 20, 20])
+        self.assertEqual(folds[0]["heldout_event_ordinals"], list(days[:2]))
+        self.assertEqual([f["training_event_count"] for f in folds], [2, 3, 3])
+        self.assertTrue(all(f["heldout_year"] not in f["training_years"] for f in folds))
+        self.assertEqual([report["pooled_heldout_metrics"][k] for k in subject.COUNT_KEYS], [4, 2, 2, 4])
+        self.assertFalse(report["complete_year_observation"])
+        self.assertFalse(report["annual_frequency_validated"])
+        # Changing held-out truth cannot change its training-selected threshold.
+        for day in days[:2]:
+            observed[day] = np.asarray([False, True, False])
+        modified = subject.event_holdout("wheat", hazard, np.arange(3), observed,
+                                        include_year_holdout=True)["year_grouped_holdout"]
+        self.assertEqual(modified["folds"][0]["selected_threshold"], folds[0]["selected_threshold"])
+
+    def test_year_group_requires_multiple_valid_years(self):
+        for days, reason in (({100: {}, 200: {}}, "at least two"),
+                             ({0: {}, 100: {}}, "invalid original"),
+                             ({1.5: {}, 100: {}}, "integer original")):
+            with self.subTest(days=days), self.assertRaisesRegex(subject.Blocked, reason):
+                subject._year_holdout(days, (20,), 1)
 
     def test_missing_local_sources_block_before_verification(self):
         with patch.object(subject, "verify_local") as verify, patch.object(
