@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission discovery of STURM-Flood source data and related pretrained model assets.",
+  "review_date": "2026-11-29",
+  "entries": [
+    {
+      "candidate_id": "weo.sturm-flood.zenodo.12748983",
+      "name": "STURM-Flood v1.0.0",
+      "provider": "Nicla Notarangelo / WEO SAS / Zenodo",
+      "categories": [
+        "flood",
+        "remote_sensing",
+        "event_extent"
+      ],
+      "spatial_scope": "Global; 60 publisher-reported flood events",
+      "temporal_scope": "Release 2024-07-16; individual event dates not independently checked",
+      "resolution_or_granularity": "128 x 128 tiles at 10 m; 21602 Sentinel-1 and 2675 Sentinel-2 tiles reported",
+      "potential_roles": [
+        "historical_flood_extent_mapping",
+        "event_level_segmentation_benchmark"
+      ],
+      "authoritative_url": "https://zenodo.org/api/records/12748983",
+      "access_class_hint": "public_cc_by_4_metadata_confirmed_archive_unverified",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Publisher API confirms CC BY 4.0, Dataset.zip 3985215183 bytes and MD5 0e4172e74a4cf2e4c608c14d1588d1d9; upstream Sentinel and CEMS rights remain to be reviewed. No archive bytes checked. CEMS-derived labels are not independent CEMS validation; extent is not depth or insured loss."
+    },
+    {
+      "candidate_id": "weo.sturm-flood.zenodo.15189665",
+      "name": "STURM-Flood Sentinel-1 U-Net",
+      "provider": "WEO SAS / Zenodo",
+      "categories": [
+        "flood",
+        "remote_sensing",
+        "model_weights"
+      ],
+      "spatial_scope": "Transferability outside training events unverified",
+      "temporal_scope": "Linked to STURM-Flood v1.0.0; model release pinned by record ID",
+      "resolution_or_granularity": "Pretrained Sentinel-1 segmentation model archive",
+      "potential_roles": [
+        "flood_extent_inference_research"
+      ],
+      "authoritative_url": "https://zenodo.org/api/records/15189665",
+      "access_class_hint": "public_cc_by_4_metadata_confirmed_archive_unverified",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Publisher metadata reports CC BY 4.0 and 1757682388 bytes. Model weights not downloaded or executed; upstream rights, safe checkpoint format and event-level independent validation unresolved. Not an independent hazard or loss dataset."
+    },
+    {
+      "candidate_id": "weo.sturm-flood.zenodo.15189634",
+      "name": "STURM-Flood Sentinel-2 U-Net",
+      "provider": "WEO SAS / Zenodo",
+      "categories": [
+        "flood",
+        "remote_sensing",
+        "model_weights"
+      ],
+      "spatial_scope": "Transferability outside training events unverified",
+      "temporal_scope": "Linked to STURM-Flood v1.0.0; model release pinned by record ID",
+      "resolution_or_granularity": "Pretrained Sentinel-2 segmentation model archive",
+      "potential_roles": [
+        "flood_extent_inference_research"
+      ],
+      "authoritative_url": "https://zenodo.org/api/records/15189634",
+      "access_class_hint": "public_cc_by_4_metadata_confirmed_archive_unverified",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Publisher metadata reports CC BY 4.0 and 686663591 bytes. Model weights not downloaded or executed; upstream rights, safe checkpoint format and event-level independent validation unresolved. Not an independent hazard or loss dataset."
+    }
+  ]
+}
