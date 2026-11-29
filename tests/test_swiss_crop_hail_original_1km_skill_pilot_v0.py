@@ -3,6 +3,7 @@
 """Synthetic-only, fail-closed Swiss crop hail original 1 km model tests."""
 from __future__ import annotations
 
+import importlib.util
 import unittest
 
 from research_runners import swiss_crop_hail_original_1km_skill_pilot_v0 as pilot
@@ -137,6 +138,61 @@ class SwissCropHailSkillTests(unittest.TestCase):
                           "imp_mat/data": np.asarray([1.])}
                 with self.assertRaises(Blocked):
                     pilot.exposure_and_observed(exposure, damage, [100])
+
+
+    @unittest.skipUnless(importlib.util.find_spec("h5py") and importlib.util.find_spec("scipy"),
+                         "Requires scientific packages in dedicated source workflow")
+    def test_hdf5_radar_axis_and_duplicate_sparse_cells(self):
+        import io
+        import h5py
+        import numpy as np
+        from research_runners.swiss_crop_hail_original_coarse_max_hazard_pilot_v0 import (
+            aggregate_hazard_fixed_swiss_grid,
+        )
+        # All rows are synthetic. Two distinct nonzero radar cells share a coarse
+        # bin; repeat a sparse cell only in the negative-control case.
+        with h5py.File(io.BytesIO(), "w") as h5:
+            h5["centroids/lat"] = np.full(454400, 46.95)
+            h5["centroids/lon"] = np.full(454400, 7.45)
+            h5["date"] = np.arange(100, 112)
+            h5["intensity/data"] = np.asarray([40., 15., 15.])
+            h5["intensity/indices"] = np.asarray([2, 1, 0])
+            h5["intensity/indptr"] = np.asarray([0] + [3] * 12)
+            result = pilot.inspect_hazard(h5, "MESHS")
+            self.assertEqual(result["csr"][0, [0, 1, 2]].toarray().tolist(), [[15., 15., 40.]])
+            self.assertEqual(result["published_nonzero_hazard_values"], 3)
+            if importlib.util.find_spec("pyproj"):
+                coarse = aggregate_hazard_fixed_swiss_grid(result, 2)
+                self.assertEqual(float(coarse["csr"].max()), 40.)
+            h5["intensity/indices"][2] = 1
+            with self.assertRaisesRegex(Blocked, "duplicate radar cell"):
+                pilot.inspect_hazard(h5, "MESHS")
+            h5["intensity/indices"][2] = 0
+            del h5["date"]
+            h5["date"] = np.arange(100, 112) + 0.5
+            with self.assertRaisesRegex(Blocked, "ordinal axis"):
+                pilot.inspect_hazard(h5, "MESHS")
+            del h5["date"]
+            h5["date"] = np.arange(100, 112)
+            del h5["intensity/indices"]
+            h5["intensity/indices"] = np.asarray([2., 1., 0.5])
+            with self.assertRaisesRegex(Blocked, "CSR matrix"):
+                pilot.inspect_hazard(h5, "MESHS")
+
+    @unittest.skipUnless(importlib.util.find_spec("scipy") and importlib.util.find_spec("pyproj"),
+                         "Requires Swiss projection packages in dedicated source workflow")
+    def test_distinct_crop_positions_cannot_share_nearest_radar_cell(self):
+        import numpy as np
+        from pyproj import Transformer
+        trans = Transformer.from_crs("EPSG:2056", "EPSG:4326", always_xy=True)
+        lon, lat = trans.transform([2600000, 2601000], [1200000, 1200000])
+        coords = np.column_stack((lat, lon))
+        selected, _ = pilot.radar_to_exposure_centroids(np.asarray(lat), np.asarray(lon), coords)
+        self.assertEqual(selected.tolist(), [0, 1])
+        crop_lon, crop_lat = trans.transform([2599900, 2600100], [1200000, 1200000])
+        with self.assertRaisesRegex(Blocked, "one-to-one"):
+            pilot.radar_to_exposure_centroids(np.asarray(lat), np.asarray(lon),
+                                              np.column_stack((crop_lat, crop_lon)))
 
 
 if __name__ == "__main__":
