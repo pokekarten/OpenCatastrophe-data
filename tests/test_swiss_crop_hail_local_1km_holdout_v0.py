@@ -72,6 +72,33 @@ class EventHoldoutTests(unittest.TestCase):
             with self.subTest(days=days), self.assertRaisesRegex(subject.Blocked, reason):
                 subject._year_holdout(days, (20,), 1)
 
+    def test_reference_covers_all_original_1km_families(self):
+        reference = subject.load_1km_reference()
+        self.assertEqual(len(reference), 12)
+        for (crop, hazard), row in reference.items():
+            # Reuse actual published aggregate counts, not invented source data.
+            self.assertEqual(row["crop"], crop)
+            self.assertEqual(set(row["scores"]), {str(t) for t in subject.THRESHOLDS[hazard]})
+            for score in row["scores"].values():
+                self.assertEqual(sum(score[k] for k in subject.COUNT_KEYS),
+                                 row["evaluated_binary_grid_event_cells"])
+
+    def test_parity_requires_exact_counts_not_just_population(self):
+        hazard, selected, observed = self.fixture()
+        scores = subject.run_skill("wheat", hazard, selected, observed)["threshold_metrics"]
+        reference = {"selected_event_count": 3, "exposed_grid_centroids_per_event": 3,
+                     "evaluated_binary_grid_event_cells": 9,
+                     "excluded_positive_gridded_event_cells": 0, "scores": scores}
+        report = subject.event_holdout("wheat", hazard, selected, observed, reference=reference)
+        self.assertTrue(report["historical_in_sample_contingency_parity"])
+        wrong = dict(reference, selected_event_count=2)
+        with self.assertRaisesRegex(subject.Blocked, "population differs"):
+            subject.event_holdout("wheat", hazard, selected, observed, reference=wrong)
+        scores["20"]["hits"] -= 1
+        scores["20"]["misses"] += 1
+        with self.assertRaisesRegex(subject.Blocked, "contingency parity failed"):
+            subject.event_holdout("wheat", hazard, selected, observed, reference=reference)
+
     def test_missing_local_sources_block_before_verification(self):
         with patch.object(subject, "verify_local") as verify, patch.object(
                 builtins, "__import__", side_effect=AssertionError("unexpected import")):
