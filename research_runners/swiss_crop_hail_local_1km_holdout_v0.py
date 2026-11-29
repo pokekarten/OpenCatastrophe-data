@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date
 from fractions import Fraction
 import json
 import zipfile
@@ -29,7 +30,53 @@ def _hss_exact(counts):
     return Fraction(2 * (a * d - b * c), denom) if denom else None
 
 
-def event_holdout(crop, hazard, selected, observed):
+def _training_threshold(per_day, training_days, thresholds):
+    training = {}
+    for threshold in thresholds:
+        counts = _sum_counts([per_day[day][str(threshold)] for day in training_days])
+        score = _hss_exact(counts)
+        if score is not None:
+            training[threshold] = score
+    if not training:
+        raise Blocked("no defined training HSS for holdout fold")
+    return max(training, key=lambda threshold: (training[threshold], -threshold))
+
+
+def _year_holdout(per_day, thresholds, n_cells):
+    """Group all selected event days in the same Gregorian year into one fold."""
+    groups = {}
+    for day in sorted(per_day):
+        if type(day) is not int:
+            raise Blocked("expected integer original event ordinal")
+        try:
+            year = date.fromordinal(day).year
+        except (ValueError, OverflowError) as exc:
+            raise Blocked("invalid original event ordinal") from exc
+        groups.setdefault(year, []).append(day)
+    if len(groups) < 2:
+        raise Blocked("year holdout requires at least two selected event years")
+    folds = []
+    for year, heldout in groups.items():
+        training_years = [y for y in groups if y != year]
+        training_days = [day for y in training_years for day in groups[y]]
+        best = _training_threshold(per_day, training_days, thresholds)
+        counts = _sum_counts([per_day[day][str(best)] for day in heldout])
+        if sum(counts) != len(heldout) * n_cells:
+            raise Blocked("heldout year population does not conserve")
+        folds.append({"heldout_year": year, "heldout_event_ordinals": heldout,
+                      "training_years": training_years,
+                      "training_event_count": len(training_days),
+                      "selected_threshold": best, "heldout_metrics": contingency_metrics(*counts)})
+    counts = _sum_counts([fold["heldout_metrics"] for fold in folds])
+    if sum(counts) != len(per_day) * n_cells:
+        raise Blocked("pooled heldout year population does not conserve")
+    return {"grouping": "gregorian_year_of_selected_event_days",
+            "folds": folds, "pooled_heldout_metrics": contingency_metrics(*counts),
+            "complete_year_observation": False,
+            "annual_frequency_validated": False, "independent_external_validation": False}
+
+
+def event_holdout(crop, hazard, selected, observed, *, include_year_holdout=False):
     """Tune HSS on other selected event days; score the excluded day once.
 
     Undefined training HSS is not a candidate. Exact-score ties select the
@@ -43,25 +90,20 @@ def event_holdout(crop, hazard, selected, observed):
                for day in dates}
     folds = []
     for day in dates:
-        training = {}
-        for threshold in thresholds:
-            counts = _sum_counts([per_day[other][str(threshold)] for other in dates if other != day])
-            score = _hss_exact(counts)
-            if score is not None:
-                training[threshold] = score
-        if not training:
-            raise Blocked("no defined training HSS for holdout fold")
-        best = max(training, key=lambda threshold: (training[threshold], -threshold))
+        best = _training_threshold(per_day, [other for other in dates if other != day], thresholds)
         folds.append({"heldout_event_ordinal": day, "training_event_count": len(dates) - 1,
                       "selected_threshold": best, "heldout_metrics": per_day[day][str(best)]})
     counts = _sum_counts([fold["heldout_metrics"] for fold in folds])
     if sum(counts) != len(dates) * len(selected):
         raise Blocked("heldout population does not conserve")
-    return {"crop": crop, "hazard": hazard["variable"], "grid_resolution_km": 1,
+    report = {"crop": crop, "hazard": hazard["variable"], "grid_resolution_km": 1,
             "folds": folds, "pooled_heldout_metrics": contingency_metrics(*counts),
             "selected_historical_event_days_only": True,
             "independent_external_validation": False, "annual_frequency_validated": False,
             "insured_loss_validated": False, "cat_model_admitted": False}
+    if include_year_holdout:
+        report["year_grouped_holdout"] = _year_holdout(per_day, thresholds, len(selected))
+    return report
 
 
 def run_local(pairs):
@@ -91,7 +133,7 @@ def run_local(pairs):
                 coords, observed, _ = exposure_and_observed(ex, dm, a["dates"])
             selected, _ = radar_to_exposure_centroids(a["lat"], a["lon"], coords)
             for hazard in hazards:
-                results.append(event_holdout(crop, hazard, selected, observed))
+                results.append(event_holdout(crop, hazard, selected, observed, include_year_holdout=True))
     return {"schema_version": "swiss-crop-hail-local-1km-event-holdout-v0",
             "source_identity": identity, "results": results,
             "provider_requests_performed": 0, "source_bytes_committed": False,
