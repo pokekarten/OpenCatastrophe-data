@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
-name: Audited superseded branch cleanup (2026-11-29)
+name: Audited source-successor branch cleanup (2026-11-29)
 
 on:
   issue_comment:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: Delete only the 8 explicitly superseded branches (false = dry run)
+        description: Delete only the 5 reviewed source-successor branches (false = dry run)
         type: boolean
         default: false
 
@@ -29,8 +29,8 @@ jobs:
          github.event.issue.pull_request != null &&
          github.event.comment.user.login == github.repository_owner &&
          github.event.comment.author_association == 'OWNER' &&
-         (github.event.comment.body == 'oc-branch-cleanup-20261129-superseded dry-run' ||
-          github.event.comment.body == 'oc-branch-cleanup-20261129-superseded apply')))
+         (github.event.comment.body == 'oc-branch-cleanup-20261129-sources dry-run' ||
+          github.event.comment.body == 'oc-branch-cleanup-20261129-sources apply')))
     concurrency:
       group: audited-branch-cleanup
       cancel-in-progress: false
@@ -48,7 +48,7 @@ jobs:
       - name: Revalidate fixed allowlist and optionally remove refs
         env:
           GH_TOKEN: ${{ github.token }}
-          APPLY: ${{ (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'issue_comment' && github.event.comment.body == 'oc-branch-cleanup-20261129-superseded apply') }}
+          APPLY: ${{ (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'issue_comment' && github.event.comment.body == 'oc-branch-cleanup-20261129-sources apply') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -56,33 +56,23 @@ jobs:
           [[ "$APPLY" == true || "$APPLY" == false ]]
           # Each exception is an exact branch SHA and path reviewed against
           # the pinned main snapshot. Never accept a newly differing path.
-          audit_main="dec6638ea85979a030854dced9599c9307e643df"
+          audit_main="f9ee720814360fb3226516a35d17bfb219b04410"
           reviewed_replacement() {
             case "$1:$2" in
-              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:.github/workflows/source-api-readiness.yml") return 0 ;;
-              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:access/meteoswiss.national-hail-climatology.json") return 0 ;;
-              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:access/meteoswiss.national-hail-climatology.md") return 0 ;;
-              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:docs/research/source-api-readiness-program-20261112.md") return 0 ;;
-              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:scripts/probe_meteoswiss_hail_stac_collection_v0.py") return 0 ;;
-              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:scripts/source_api_readiness_v0.py") return 0 ;;
-              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:tests/test_probe_meteoswiss_hail_stac_collection_v0.py") return 0 ;;
-              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:tests/test_source_api_readiness_v0.py") return 0 ;;
-              "3172ff31f27595db6344b442dc0ef35b9ecc0b3a:docs/research/wind-event-catalogue-month-completeness.md") return 0 ;;
-              "3172ff31f27595db6344b442dc0ef35b9ecc0b3a:research_runners/hazard_loss_support.py") return 0 ;;
-              "3172ff31f27595db6344b442dc0ef35b9ecc0b3a:research_runners/wind_event_catalogue_completeness.py") return 0 ;;
-              "3172ff31f27595db6344b442dc0ef35b9ecc0b3a:tests/test_hazard_loss_support.py") return 0 ;;
-              "3172ff31f27595db6344b442dc0ef35b9ecc0b3a:tests/test_wind_event_catalogue_completeness.py") return 0 ;;
-              "75b01b72091417006d9667dca3ebaf2c84cdf69e:docs/research/gfz-definitive-kp-2024-json-response-gate-20261113.md") return 0 ;;
-              "75b01b72091417006d9667dca3ebaf2c84cdf69e:scripts/probe_fixed_public_sources_v0.py") return 0 ;;
-              "75b01b72091417006d9667dca3ebaf2c84cdf69e:tests/test_probe_fixed_public_sources_v0.py") return 0 ;;
-              "bd09aafe6adb64b1e222ce2f311006779feeb890:tests/test_probe_fixed_public_sources_v0.py") return 0 ;;
-              "df61957a268839bfa975efc4ea364987c8c2f366:research_runners/usgs_s1m_tnm_metadata_preflight_v0.py") return 0 ;;
-              "df61957a268839bfa975efc4ea364987c8c2f366:tests/test_usgs_s1m_tnm_metadata_preflight_v0.py") return 0 ;;
-              "e05816d8765c82c30d0d65f5896f29eb26ba278c:.github/workflows/ci.yml") return 0 ;;
-              "e05816d8765c82c30d0d65f5896f29eb26ba278c:research_runners/ciara2020_google_arco_real_96h_nrw_area_v0.py") return 0 ;;
-              "91e7b272122bf4abf217236afe5d7a227cf0bd8b:research_runners/hazard_loss_support.py") return 0 ;;
-              "91e7b272122bf4abf217236afe5d7a227cf0bd8b:tests/test_hazard_loss_support.py") return 0 ;;
-              "29eef001949f02c996519e9bbe4f5191bbb7fb2e:docs/research/kyrill-climk-arco-hourly-reconstruction.md") return 0 ;;
+              "1fd6149ddfd43c07190dd6e51a0dd008184c30cb:docs/research/dwd-radklim-2021-corrected-original-header-gate-20261113.md") return 0 ;;
+              "efa8fde73d23fa14003c24b8603b6c23b636076a:docs/research/noaa-ibtracs-v04r01-observed-csv-offline-source-replay-20261113.md") return 0 ;;
+              "efa8fde73d23fa14003c24b8603b6c23b636076a:research_runners/noaa_ibtracs_v04r01_csv_source_audit_v0.py") return 0 ;;
+              "efa8fde73d23fa14003c24b8603b6c23b636076a:tests/test_noaa_ibtracs_v04r01_csv_source_audit_v0.py") return 0 ;;
+              "2f36cdef21781ebab8feea6ad0bc66bb9e97ff3c:.github/workflows/meteofrance-hourly-original-gust.yml") return 0 ;;
+              "2f36cdef21781ebab8feea6ad0bc66bb9e97ff3c:docs/research/meteofrance-hourly-original-3second-gust-preflight-v0.md") return 0 ;;
+              "2f36cdef21781ebab8feea6ad0bc66bb9e97ff3c:research_runners/meteofrance_hourly_gust_v0.py") return 0 ;;
+              "2f36cdef21781ebab8feea6ad0bc66bb9e97ff3c:tests/test_meteofrance_hourly_gust_v0.py") return 0 ;;
+              "8f28500632bb5f30ad724474e6342f0aee35e420:landscape/sources-windstorm-europe-tc-official-20261114.json") return 0 ;;
+              "8f28500632bb5f30ad724474e6342f0aee35e420:landscape/sources-windstorm-europe-tc-official-20261114.md") return 0 ;;
+              "8f28500632bb5f30ad724474e6342f0aee35e420:tests/test_meteofrance_hourly_gust_v0.py") return 0 ;;
+              "8ad38480d802dc415eee2b0e199f101c802b9faf:.github/workflows/la-2026-census-microsoft-original-20-building-join.yml") return 0 ;;
+              "8ad38480d802dc415eee2b0e199f101c802b9faf:.github/workflows/us-census-2026-county-original-audit.yml") return 0 ;;
+              "8ad38480d802dc415eee2b0e199f101c802b9faf:docs/research/worldwide-region-parish-peril-evidence-readiness-20261101.md") return 0 ;;
               *) return 1 ;;
             esac
           }
@@ -154,12 +144,9 @@ jobs:
           while read -r branch sha successor; do
             cleanup_one "$branch" "$sha" "$successor" </dev/null
           done <<'AUDITED_REFS'
-          feat/meteoswiss-hail-stac-metadata-gate-20261112 b2b1ee40d49baf087b1a65afdd70e5df604fbcda 752411111ea82db93f814c6e7e9d5366a38e8981
-          feature/wind-event-year-completeness 3172ff31f27595db6344b442dc0ef35b9ecc0b3a d83821f513b16d03b066eea31cb216cfa5725a7b
-          fix/gfz-kp-definitive-day-response-gate-20261113 75b01b72091417006d9667dca3ebaf2c84cdf69e 79b990d7feefe225cd5e0558a82cbb37c71b0ac0
-          fix/gfz-receipt-value-leak-utc-flake-20261116 bd09aafe6adb64b1e222ce2f311006779feeb890 8b277e25949a97cbe783fe9de16c7e683eeae4d3
-          fix-usgs-s1m-frozen-florida-bbox-20261115 df61957a268839bfa975efc4ea364987c8c2f366 ebf10b037bd14c0f2e2aa40557cf914a688866da
-          research/ciara2020-google-arco-real-96h-nrw-area-20261113 e05816d8765c82c30d0d65f5896f29eb26ba278c 771364f6f2b729e1eca17a7bf7566fc75e83ab9c
-          research/ciara-hazard-loss-alignment 91e7b272122bf4abf217236afe5d7a227cf0bd8b d83821f513b16d03b066eea31cb216cfa5725a7b
-          research/kyrill-original-hourly-reconstruction 29eef001949f02c996519e9bbe4f5191bbb7fb2e 7b8bb7ece1b937d5c3055211c2f58aa11f07b38e
+          research/dwd-radklim-2021-corrected-native-header-proof-20261113 1fd6149ddfd43c07190dd6e51a0dd008184c30cb 66a23ac04637c47222150ec19789fda0c0687c71
+          research/20261113-ibtracs-observed-csv-offline-source-audit efa8fde73d23fa14003c24b8603b6c23b636076a 0fb3aa6533fb66bc72f791779eab4963e2371076
+          research/20261114-meteofrance-gust-utc-redirect-hardening 2f36cdef21781ebab8feea6ad0bc66bb9e97ff3c 2ac91b3f51185885a70939513f999ab525e2514f
+          research/20261114-meteofrance-hourly-calendar-parity-v1 8f28500632bb5f30ad724474e6342f0aee35e420 374b011e07eb167b184b4e482ce4d89a7af31847
+          research/worldwide-parish-peril-readiness-20261101 8ad38480d802dc415eee2b0e199f101c802b9faf 21299ba5fb81088f522de28abb1b9b3e3b67050c
           AUDITED_REFS
