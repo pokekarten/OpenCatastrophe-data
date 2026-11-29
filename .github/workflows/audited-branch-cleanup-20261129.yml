@@ -87,6 +87,7 @@ jobs:
               echo "ELIGIBLE $branch $sha archive=${tag:-not-needed}"
               return 0
             fi
+            [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$main" ]] || { echo "SKIP $branch: main moved after validation"; return 0; }
             # Ref compare-and-delete lease rejects a concurrent branch update.
             # Preserve divergent commit history in an atomic archive tag + deletion.
             if [[ -n "$tag" ]]; then
@@ -97,7 +98,7 @@ jobs:
             echo "DELETED $branch $sha archive=${tag:-not-needed}"
           }
           while read -r branch sha; do
-            cleanup_one "$branch" "$sha"
+            cleanup_one "$branch" "$sha" </dev/null
           done <<'AUDITED_REFS'
           docs/windstorm-current-evidence d2f0cd9948013244c66a33d7619a2c4c44d4a84b
           feature/climk-multisource-event-inventory 4599fb2600ef0751672ee5c4a73fa6e2cd8998c7
@@ -110,5 +111,5 @@ jobs:
           research/meteofrance-paris-original-acquisition 4210ff9e58c1a42024d1ed2ae788008a88d13330
           research/rva-nrw-53county-oed-main-20261111 ba0e2a531fae2e6215159cb796a25734443fb8e6
           research/windstorm-repository-source-review 3289b87179df76cc7ef519191935de8f3157532a
-          research/20261113-bvv-hu-by-product-scoped-rights cc3bb3948a9c7ca1789794c02458a56026ce8a01
+          research/20261113-bvv-hu-by-product-scoped-rights cc3bb3948a9c7ca1789794c02498a56026ce8a01
           AUDITED_REFS
