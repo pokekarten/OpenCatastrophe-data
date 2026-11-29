@@ -91,9 +91,13 @@ jobs:
             # Query every open PR page immediately before any write, including base refs.
             prs="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100")"
             if ! jq -e --arg branch "$branch" --arg repo "$GITHUB_REPOSITORY" '
-              type == "array" and all(.[]; type == "array") and
+              type == "array" and length > 0 and all(.[]; type == "array") and
+              all(.[][]; type == "object" and
+                (.base.ref | type == "string") and (.head.ref | type == "string") and
+                (.head.repo == null or (.head.repo.full_name | type == "string"))) and
               (any(.[][]; .base.ref == $branch or
-                (.head.ref == $branch and .head.repo.full_name == $repo)) | not)
+                (.head.ref == $branch and
+                 (.head.repo == null or .head.repo.full_name == $repo))) | not)
             ' <<< "$prs" >/dev/null; then
               echo "SKIP $branch: open PR or invalid PR response"; return 0
             fi
