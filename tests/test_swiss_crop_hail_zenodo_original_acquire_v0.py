@@ -68,16 +68,55 @@ class OriginalAcquisitionTests(unittest.TestCase):
             "radar_metadata": (11064781, hashlib.md5(first, usedforsecurity=False).hexdigest(), "csv", 100),
             "damage_metadata": (11064767, hashlib.md5(second, usedforsecurity=False).hexdigest(), "csv", 100),
         }
-        with patch.dict(existing.ASSETS, pins), patch.object(subject, "build_reviewed_opener") as live:
+        historical = {asset: {"asset": asset, "record_id": pins[asset][0],
+                              "original_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                      for asset, data in (("radar_metadata", first), ("damage_metadata", second))}
+        with patch.dict(existing.ASSETS, pins), patch.object(subject, "build_reviewed_opener") as live, \
+                patch.object(subject, "historical_identities", return_value=historical):
             out = subject.verify_local((("radar_metadata", self.target), ("damage_metadata", other)))
         live.assert_not_called()
         self.assertEqual(out["provider_requests_performed"], 0)
+        self.assertIs(out["historical_original_identity_verified"], True)
         self.assertEqual([x["sha256"] for x in out["receipts"]],
                          [hashlib.sha256(first).hexdigest(), hashlib.sha256(second).hexdigest()])
         self.assertFalse(out["scientific_admission"])
         self.assertFalse(out["source_files_copied_by_verifier"])
         self.assertEqual(self.target.read_bytes(), first)
         self.assertEqual(other.read_bytes(), second)
+
+    def test_all_historical_original_identities_loaded_from_canonical_receipt(self):
+        pins = subject.historical_identities()
+        self.assertEqual(set(pins), set(subject.SOURCE_FILES))
+        self.assertEqual(pins["exposure_zip"]["original_bytes"], 31930278)
+        self.assertEqual(pins["exposure_zip"]["zip_members"], 24)
+        self.assertEqual(pins["radar_metadata"]["original_bytes"], 227)
+
+    def test_local_publisher_md5_match_is_not_enough(self):
+        content = b"field,value\nA,1\n"
+        self.target.write_bytes(content)
+        asset = "radar_metadata"
+        pin = {"asset": asset, "record_id": 11064781,
+               "original_bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
+        publisher = {asset: (11064781, hashlib.md5(content, usedforsecurity=False).hexdigest(), "csv", 100)}
+        for changes in ({"sha256": "0" * 64}, {"original_bytes": len(content) + 1},
+                        {"record_id": 11064767}, {"zip_members": 1}, {"asset": "damage_metadata"}):
+            with self.subTest(changes=changes):
+                with patch.dict(existing.ASSETS, publisher), patch.object(
+                        subject, "historical_identities", return_value={asset: pin | changes}):
+                    with self.assertRaisesRegex(subject.Blocked, "historical original"):
+                        subject.verify_local(((asset, self.target),))
+
+    def test_missing_or_malformed_historical_receipt_blocks(self):
+        bad = self.target.with_name("bad.toml")
+        with patch.object(subject, "HISTORICAL_RECEIPT", bad):
+            with self.assertRaisesRegex(subject.Blocked, "unreadable"):
+                subject.historical_identities()
+            bad.write_text("invalid = [", encoding="utf-8")
+            with self.assertRaisesRegex(subject.Blocked, "unreadable"):
+                subject.historical_identities()
+            bad.write_text('schema_version = "wrong"\n', encoding="utf-8")
+            with self.assertRaisesRegex(subject.Blocked, "invalid"):
+                subject.historical_identities()
 
     def test_local_selection_and_parser_fail_closed(self):
         for bad in ((), (("wrong", self.target),),
