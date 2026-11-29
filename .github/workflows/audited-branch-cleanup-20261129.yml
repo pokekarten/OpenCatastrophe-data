@@ -1,0 +1,114 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+name: Audited branch cleanup (2026-11-29)
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Delete only the 12 audited branches (false = dry run)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audited-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Revalidate fixed allowlist and optionally remove refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPLY: ${{ inputs.apply }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == "pokekarten/OpenCatastrophe-data" ]]
+          [[ "$APPLY" == true || "$APPLY" == false ]]
+          cleanup_one() {
+            local branch="$1" sha="$2" ref main base path changed tmp encoded info prs tag
+            ref="refs/heads/$branch"
+            [[ "$branch" != main && "$sha" =~ ^[0-9a-f]{40}$ ]]
+            git check-ref-format "$ref"
+            encoded="$(jq -rn --arg name "$branch" '$name|@uri')"
+            if ! info="$(gh api "repos/$GITHUB_REPOSITORY/branches/$encoded")"; then
+              echo "SKIP $branch: missing or branch API unavailable"; return 0
+            fi
+            if ! jq -e --arg sha "$sha" '.protected == false and .commit.sha == $sha' <<< "$info" >/dev/null; then
+              echo "SKIP $branch: protected or head changed"; return 0
+            fi
+            git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+            main="$(git rev-parse refs/remotes/origin/main)"
+            git fetch --no-tags origin "$ref"
+            [[ "$(git rev-parse FETCH_HEAD)" == "$sha" ]] || { echo "SKIP $branch: changed during fetch"; return 0; }
+            if git merge-base --is-ancestor "$sha" "$main"; then
+              tag=""
+            else
+              base="$(git merge-base --all "$main" "$sha")"
+              [[ "$base" =~ ^[0-9a-f]{40}$ ]] || { echo "SKIP $branch: ambiguous merge base"; return 0; }
+              tmp="$(mktemp)"
+              git diff --name-only --no-renames -z "$base" "$sha" > "$tmp"
+              changed=0
+              while IFS= read -r -d '' path; do
+                changed=$((changed+1))
+                if ! git --literal-pathspecs diff --quiet --no-ext-diff "$main" "$sha" -- "$path"; then
+                  rm -f "$tmp"; echo "SKIP $branch: unique or differing path $path"; return 0
+                fi
+              done < "$tmp"
+              rm -f "$tmp"
+              [[ "$changed" -gt 0 ]] || { echo "SKIP $branch: nonancestor without net paths"; return 0; }
+              tag="refs/tags/branch-cleanup/$sha"
+            fi
+            # Query every open PR page immediately before any write, including base refs.
+            prs="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100")"
+            if ! jq -e --arg branch "$branch" --arg repo "$GITHUB_REPOSITORY" '
+              type == "array" and all(.[]; type == "array") and
+              (any(.[][]; .base.ref == $branch or
+                (.head.ref == $branch and .head.repo.full_name == $repo)) | not)
+            ' <<< "$prs" >/dev/null; then
+              echo "SKIP $branch: open PR or invalid PR response"; return 0
+            fi
+            if [[ "$APPLY" == false ]]; then
+              echo "ELIGIBLE $branch $sha archive=${tag:-not-needed}"
+              return 0
+            fi
+            # Ref compare-and-delete lease rejects a concurrent branch update.
+            # Preserve divergent commit history in an atomic archive tag + deletion.
+            if [[ -n "$tag" ]]; then
+              git push --atomic --force-with-lease="$ref:$sha" origin "$sha:$tag" ":$ref"
+            else
+              git push --force-with-lease="$ref:$sha" origin ":$ref"
+            fi
+            echo "DELETED $branch $sha archive=${tag:-not-needed}"
+          }
+          while read -r branch sha; do
+            cleanup_one "$branch" "$sha"
+          done <<'AUDITED_REFS'
+          docs/windstorm-current-evidence d2f0cd9948013244c66a33d7619a2c4c44d4a84b
+          feature/climk-multisource-event-inventory 4599fb2600ef0751672ee5c4a73fa6e2cd8998c7
+          feature/windstorm-all-events-model-sweep 8c5738b96dac9f0e88842ad5aead0511b310d5b3
+          fix/agent-test-folder-aliases-on-main-20261119 0b8a2aa1f3810f3e1c6b354308d776156deecd35
+          research/all-candidates-manifest-preflight-20261113 5c942c8a78b44fd55882cad9d5798872c0453323
+          research/knmi-five-stations-two-decades 34c1532bdc099a40523aaac1df939f32cdb91aef
+          research/knmi-public-hourly-archive 96d3b347f01d64d7778cb1b5c7429dbe18f5b273
+          research/kyrill-multiday-evidence 2103a3290981d71ac024091d27db9ad460ce30a9
+          research/meteofrance-paris-original-acquisition 4210ff9e58c1a42024d1ed2ae788008a88d13330
+          research/rva-nrw-53county-oed-main-20261111 ba0e2a531fae2e6215159cb796a25734443fb8e6
+          research/windstorm-repository-source-review 3289b87179df76cc7ef519191935de8f3157532a
+          research/20261113-bvv-hu-by-product-scoped-rights cc3bb3948a9c7ca1789794c02458a56026ce8a01
+          AUDITED_REFS
