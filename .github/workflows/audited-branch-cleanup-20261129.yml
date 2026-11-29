@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
-name: Audited branch cleanup (2026-11-29)
+name: Audited CBS branch cleanup (2026-11-29)
 
 on:
   issue_comment:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: Delete only the 12 audited branches (false = dry run)
+        description: Delete only the 5 superseded CBS branches (false = dry run)
         type: boolean
         default: false
 
@@ -29,8 +29,8 @@ jobs:
          github.event.issue.pull_request != null &&
          github.event.comment.user.login == github.repository_owner &&
          github.event.comment.author_association == 'OWNER' &&
-         (github.event.comment.body == 'oc-branch-cleanup-20261129 dry-run' ||
-          github.event.comment.body == 'oc-branch-cleanup-20261129 apply')))
+         (github.event.comment.body == 'oc-branch-cleanup-20261129-cbs dry-run' ||
+          github.event.comment.body == 'oc-branch-cleanup-20261129-cbs apply')))
     concurrency:
       group: audited-branch-cleanup
       cancel-in-progress: false
@@ -48,16 +48,20 @@ jobs:
       - name: Revalidate fixed allowlist and optionally remove refs
         env:
           GH_TOKEN: ${{ github.token }}
-          APPLY: ${{ (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'issue_comment' && github.event.comment.body == 'oc-branch-cleanup-20261129 apply') }}
+          APPLY: ${{ (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'issue_comment' && github.event.comment.body == 'oc-branch-cleanup-20261129-cbs apply') }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$GITHUB_REPOSITORY" == "pokekarten/OpenCatastrophe-data" ]]
           [[ "$APPLY" == true || "$APPLY" == false ]]
           cleanup_one() {
-            local branch="$1" sha="$2" ref main base path changed tmp encoded info prs tag
+            local branch="$1" sha="$2" retired_workflow="$3" ref main base path changed tmp encoded info prs tag workflow_seen=0
             ref="refs/heads/$branch"
-            [[ "$branch" != main && "$sha" =~ ^[0-9a-f]{40}$ ]]
+            [[ "$branch" == research/20261113-cbs-* && "$sha" =~ ^[0-9a-f]{40}$ ]]
+            case "$retired_workflow" in
+              .github/workflows/ci.yml|.github/workflows/cbs-85728ned-input-original.yml|.github/workflows/cbs-85772ned-output-original.yml) ;;
+              *) echo "Invalid retired-workflow allowlist"; return 1 ;;
+            esac
             git check-ref-format "$ref"
             encoded="$(jq -rn --arg name "$branch" '$name|@uri')"
             if ! info="$(gh api "repos/$GITHUB_REPOSITORY/branches/$encoded")"; then
@@ -80,12 +84,18 @@ jobs:
               changed=0
               while IFS= read -r -d '' path; do
                 changed=$((changed+1))
+                # Only this exact, previously reviewed branch-locked one-shot workflow
+                # may differ. The exact branch SHA and atomic archive preserve it.
+                if [[ "$path" == "$retired_workflow" ]]; then
+                  workflow_seen=1
+                  continue
+                fi
                 if ! git --literal-pathspecs diff --quiet --no-ext-diff "$main" "$sha" -- "$path"; then
                   rm -f "$tmp"; echo "SKIP $branch: unique or differing path $path"; return 0
                 fi
               done < "$tmp"
               rm -f "$tmp"
-              [[ "$changed" -gt 0 ]] || { echo "SKIP $branch: nonancestor without net paths"; return 0; }
+              [[ "$changed" -gt 1 && "$workflow_seen" -eq 1 ]] || { echo "SKIP $branch: nonancestor without net paths"; return 0; }
               tag="refs/tags/branch-cleanup/$sha"
             fi
             # Query every open PR page immediately before any write, including base refs.
@@ -115,19 +125,12 @@ jobs:
             fi
             echo "DELETED $branch $sha archive=${tag:-not-needed}"
           }
-          while read -r branch sha; do
-            cleanup_one "$branch" "$sha" </dev/null
+          while read -r branch sha retired_workflow; do
+            cleanup_one "$branch" "$sha" "$retired_workflow" </dev/null
           done <<'AUDITED_REFS'
-          docs/windstorm-current-evidence d2f0cd9948013244c66a33d7619a2c4c44d4a84b
-          feature/climk-multisource-event-inventory 4599fb2600ef0751672ee5c4a73fa6e2cd8998c7
-          feature/windstorm-all-events-model-sweep 8c5738b96dac9f0e88842ad5aead0511b310d5b3
-          fix/agent-test-folder-aliases-on-main-20261119 0b8a2aa1f3810f3e1c6b354308d776156deecd35
-          research/all-candidates-manifest-preflight-20261113 5c942c8a78b44fd55882cad9d5798872c0453323
-          research/knmi-five-stations-two-decades 34c1532bdc099a40523aaac1df939f32cdb91aef
-          research/knmi-public-hourly-archive 96d3b347f01d64d7778cb1b5c7429dbe18f5b273
-          research/kyrill-multiday-evidence 2103a3290981d71ac024091d27db9ad460ce30a9
-          research/meteofrance-paris-original-acquisition 4210ff9e58c1a42024d1ed2ae788008a88d13330
-          research/rva-nrw-53county-oed-main-20261111 ba0e2a531fae2e6215159cb796a25734443fb8e6
-          research/windstorm-repository-source-review 3289b87179df76cc7ef519191935de8f3157532a
-          research/20261113-bvv-hu-by-product-scoped-rights cc3bb3948a9c7ca1789794c02498a56026ce8a01
+          research/20261113-cbs-83673ned-2025-direct-original-gh 11ceb7572dbd16d71d5d2d95e4094e326db6f181 .github/workflows/ci.yml
+          research/20261113-cbs-83673ned-housing-permit-original-receipts d7052ec974d1cfea6ba3dd0e96a9f9e63c3d16a8 .github/workflows/ci.yml
+          research/20261113-cbs-83673ned-landsdelen-two-receipts 166ed5621ee9cc674722e69bf3f09c5b6a85220f .github/workflows/ci.yml
+          research/20261113-cbs-nl-85728ned-bounded-odata-probe 4ed8ef71de13ab4962acccea2b501155a4e2ee7e .github/workflows/cbs-85728ned-input-original.yml
+          research/20261113-cbs-output-85772ned-original-quarter-licence c4e421397194d4d76a223702173ed814ef6f87c3 .github/workflows/cbs-85772ned-output-original.yml
           AUDITED_REFS
