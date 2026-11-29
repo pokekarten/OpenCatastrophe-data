@@ -8,6 +8,8 @@ on:
     paths:
       - "research_runners/swiss_crop_hail_original_1km_skill_pilot_v0.py"
       - "tests/test_swiss_crop_hail_original_1km_skill_pilot_v0.py"
+      - "research_runners/swiss_crop_hail_local_1km_holdout_v0.py"
+      - "tests/test_swiss_crop_hail_local_1km_holdout_v0.py"
       - ".github/workflows/swiss-crop-hail-original-1km-skill-pilot.yml"
   workflow_dispatch:
 
@@ -38,7 +40,7 @@ jobs:
           python -m pip install --disable-pip-version-check --no-input "numpy==2.3.5" "h5py==3.14.0" "scipy==1.16.2" "pyproj==3.7.2"
           python -m pip check
       - name: Strict no-network event, hazard-unit and 2021 field support tests
-        run: python -m unittest -v tests.test_swiss_crop_hail_original_1km_skill_pilot_v0
+        run: python -m unittest -v tests.test_swiss_crop_hail_original_1km_skill_pilot_v0 tests.test_swiss_crop_hail_local_1km_holdout_v0
       - name: Run original-source 1 km MESHS and POH binary model pilot, aggregate only
         # Original replay disabled: current source-access contracts are documented_only.
         # Re-enable only after explicit, source-specific rights and acquisition review.
