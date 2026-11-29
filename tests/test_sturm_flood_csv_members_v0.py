@@ -5,7 +5,7 @@ import struct
 import unittest
 import zlib
 
-from research_runners.sturm_flood_csv_members_v0 import member_bytes, profile
+from research_runners.sturm_flood_csv_members_v0 import member_bytes, profile, header_diagnostics
 
 
 def fixture():
@@ -38,6 +38,15 @@ class CSVMemberTest(unittest.TestCase):
         archive = archive[:35] + b"\x00"*(len(archive)-35)
         with self.assertRaises((ValueError, zlib.error)):
             member_bytes(record, lambda s,n: archive[s:s+n])
+
+    def test_header_diagnostics_keeps_gate_closed(self):
+        raw = b",a,a\n0,1,2\n1,2,3\n"
+        result = header_diagnostics(raw)
+        self.assertEqual(result["blank_header_positions"], [0])
+        self.assertEqual(result["duplicate_header_positions"], [2])
+        self.assertEqual(result["row_width_counts"], {"3": 2})
+        with self.assertRaises(ValueError):
+            profile(raw)
 
     def test_invalid_csv(self):
         for raw in (b"a,a\n1,2\n", b"a,b\n1\n", b"a,b\n", b",b\n1,2\n"):
