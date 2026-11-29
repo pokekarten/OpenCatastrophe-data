@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Local-only selected-event threshold cross-validation, not annual loss validation."""
+from __future__ import annotations
+
+import argparse
+from fractions import Fraction
+import json
+import zipfile
+
+from research_runners.swiss_crop_hail_asset_preflight_v0 import Blocked
+from research_runners.swiss_crop_hail_zenodo_original_acquire_v0 import parse_local_files, verify_local
+from research_runners.swiss_crop_hail_original_1km_skill_pilot_v0 import (
+    SOURCE_ASSETS, THRESHOLDS, CROPS, archive_member_index, open_member,
+    inspect_hazard, exposure_and_observed, radar_to_exposure_centroids, run_skill,
+)
+from research_runners.swiss_crop_hail_verification_support_v0 import contingency_metrics
+
+COUNT_KEYS = ("hits", "false_alarms", "misses", "correct_negatives")
+
+
+def _sum_counts(scores):
+    return tuple(sum(s[k] for s in scores) for k in COUNT_KEYS)
+
+
+def _hss_exact(counts):
+    a, b, c, d = counts
+    denom = (a + c) * (c + d) + (a + b) * (b + d)
+    return Fraction(2 * (a * d - b * c), denom) if denom else None
+
+
+def event_holdout(crop, hazard, selected, observed):
+    """Tune HSS on other selected event days; score the excluded day once.
+
+    Undefined training HSS is not a candidate. Exact-score ties select the
+    smaller threshold. Pool held-out counts, not fold HSS averages.
+    """
+    if len(observed) < 2 or not len(selected):
+        raise Blocked("holdout requires at least two selected event days and nonempty support")
+    thresholds = THRESHOLDS[hazard["variable"]]
+    dates = sorted(observed)
+    per_day = {day: run_skill(crop, hazard, selected, {day: observed[day]})["threshold_metrics"]
+               for day in dates}
+    folds = []
+    for day in dates:
+        training = {}
+        for threshold in thresholds:
+            counts = _sum_counts([per_day[other][str(threshold)] for other in dates if other != day])
+            score = _hss_exact(counts)
+            if score is not None:
+                training[threshold] = score
+        if not training:
+            raise Blocked("no defined training HSS for holdout fold")
+        best = max(training, key=lambda threshold: (training[threshold], -threshold))
+        folds.append({"heldout_event_ordinal": day, "training_event_count": len(dates) - 1,
+                      "selected_threshold": best, "heldout_metrics": per_day[day][str(best)]})
+    counts = _sum_counts([fold["heldout_metrics"] for fold in folds])
+    if sum(counts) != len(dates) * len(selected):
+        raise Blocked("heldout population does not conserve")
+    return {"crop": crop, "hazard": hazard["variable"], "grid_resolution_km": 1,
+            "folds": folds, "pooled_heldout_metrics": contingency_metrics(*counts),
+            "selected_historical_event_days_only": True,
+            "independent_external_validation": False, "annual_frequency_validated": False,
+            "insured_loss_validated": False, "cat_model_admitted": False}
+
+
+def run_local(pairs):
+    import h5py
+    import numpy as np
+    if len(pairs) != len(SOURCE_ASSETS) or {a for a, _ in pairs} != set(SOURCE_ASSETS):
+        raise Blocked("exact four original radar and crop data assets required")
+    identity = verify_local(pairs)
+    sources = dict(pairs)
+    results = []
+    with (h5py.File(sources["radar_meshs_h5"], "r") as mesh,
+          h5py.File(sources["radar_poh_h5"], "r") as poh,
+          zipfile.ZipFile(sources["exposure_zip"]) as expzip,
+          zipfile.ZipFile(sources["damage_zip"]) as damagezip):
+        hazards = (inspect_hazard(mesh, "MESHS"), inspect_hazard(poh, "POH"))
+        a, b = hazards
+        if a["dates"] != b["dates"] or any(not np.allclose(a[k], b[k], rtol=0, atol=1e-8) for k in ("lat", "lon")):
+            raise Blocked("MESHS and POH original event/grid axes differ")
+        exnames = archive_member_index(expzip.namelist(), "exposure")
+        dmnames = archive_member_index(damagezip.namelist(), "damage")
+        for crop in CROPS:
+            with (open_member(expzip, exnames[f"exposure_CH_{crop}_1km.h5"]) as ex,
+                  open_member(damagezip, dmnames[f"hail_damage_CH_{crop}_1km.h5"]) as dm):
+                coords, observed, _ = exposure_and_observed(ex, dm, a["dates"])
+            selected, _ = radar_to_exposure_centroids(a["lat"], a["lon"], coords)
+            for hazard in hazards:
+                results.append(event_holdout(crop, hazard, selected, observed))
+    return {"schema_version": "swiss-crop-hail-local-1km-event-holdout-v0",
+            "source_identity": identity, "results": results,
+            "provider_requests_performed": 0, "source_bytes_committed": False,
+            "historical_2021_exposure_support_only": True, "cat_model_admitted": False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--local-file", action="append", required=True, metavar="ASSET=PATH")
+    args = parser.parse_args()
+    try:
+        print(json.dumps(run_local(parse_local_files(args.local_file)), sort_keys=True))
+    except (Blocked, OSError, KeyError) as exc:
+        parser.exit(2, f"BLOCKED: {exc}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
