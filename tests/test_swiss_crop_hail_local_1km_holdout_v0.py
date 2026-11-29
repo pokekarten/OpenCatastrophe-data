@@ -56,6 +56,8 @@ class EventHoldoutTests(unittest.TestCase):
         self.assertEqual([f["training_event_count"] for f in folds], [2, 3, 3])
         self.assertTrue(all(f["heldout_year"] not in f["training_years"] for f in folds))
         self.assertEqual([report["pooled_heldout_metrics"][k] for k in subject.COUNT_KEYS], [4, 2, 2, 4])
+        self.assertEqual(report["threshold_stability"]["fold_count"], 3)
+        self.assertEqual(report["threshold_stability"]["selected_threshold_frequency"]["20"], 2)
         self.assertFalse(report["complete_year_observation"])
         self.assertFalse(report["annual_frequency_validated"])
         # Changing held-out truth cannot change its training-selected threshold.
@@ -122,6 +124,35 @@ class EventHoldoutTests(unittest.TestCase):
                                   resolution_km=2, excluded=0, reference=reference)
         with self.assertRaisesRegex(subject.Blocked, "invalid excluded"):
             subject.event_holdout("wheat", hazard, selected, observed, excluded=7)
+
+    def test_stability_and_all_fixed_threshold_baselines(self):
+        hazard, selected, observed = self.fixture()
+        report = subject.event_holdout("wheat", hazard, selected, observed)
+        stats = report["threshold_stability"]
+        self.assertEqual(stats["selected_threshold_frequency"], {"20": 2, "30": 1, "40": 0, "60": 0})
+        self.assertEqual(stats["distinct_selected_thresholds"], 2)
+        self.assertEqual((stats["min_selected_threshold"], stats["max_selected_threshold"]), (20, 30))
+        self.assertEqual(stats["defined_hss_fold_count"], 3)
+        self.assertTrue(stats["range_is_not_a_confidence_interval"])
+        self.assertFalse(stats["independent_fold_samples"])
+        self.assertEqual(report["threshold_unit"], "mm")
+        self.assertEqual(report["fixed_threshold_selected_event_baselines"],
+                         subject.run_skill("wheat", hazard, selected, observed)["threshold_metrics"])
+        self.assertTrue(report["baseline_threshold_not_selected_on_heldout_truth"])
+
+    def test_stability_retains_undefined_hss_without_inventing_zero(self):
+        undefined = subject.contingency_metrics(0, 0, 0, 5)
+        defined = subject.contingency_metrics(0, 1, 1, 0)
+        folds = [{"selected_threshold": 20, "heldout_metrics": undefined},
+                 {"selected_threshold": 30, "heldout_metrics": defined}]
+        summary = subject._fold_stability(folds, (20, 30))
+        self.assertEqual(summary["undefined_hss_fold_count"], 1)
+        self.assertEqual(summary["min_defined_fold_hss"], -1)
+        self.assertEqual(summary["max_defined_fold_hss"], -1)
+        only_undefined = subject._fold_stability(folds[:1], (20, 30))
+        self.assertEqual(only_undefined["defined_hss_fold_count"], 0)
+        self.assertIsNone(only_undefined["min_defined_fold_hss"])
+        self.assertIsNone(only_undefined["max_defined_fold_hss"])
 
     def test_missing_local_sources_block_before_verification(self):
         with patch.object(subject, "verify_local") as verify, patch.object(
