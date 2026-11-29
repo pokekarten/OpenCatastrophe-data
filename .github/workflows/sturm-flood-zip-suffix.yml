@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+name: STURM-Flood bounded original ZIP suffix
+on:
+  pull_request:
+    paths:
+      - 'research_runners/sturm_flood_zip_suffix_v0.py'
+      - 'research_runners/sturm_flood_metadata_preflight_v0.py'
+      - 'tests/test_sturm_flood_zip_suffix_v0.py'
+      - '.github/workflows/sturm-flood-zip-suffix.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research_runners/sturm_flood_zip_suffix_v0.py'
+      - 'research_runners/sturm_flood_metadata_preflight_v0.py'
+      - 'tests/test_sturm_flood_zip_suffix_v0.py'
+      - '.github/workflows/sturm-flood-zip-suffix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Synthetic range and ZIP structure regression tests
+        run: python -m unittest tests.test_sturm_flood_zip_suffix_v0 -v
+  original-suffix:
+    needs: offline-contract
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: One exact original HTTPS Range request (65557 bytes)
+        run: python -m research_runners.sturm_flood_zip_suffix_v0
