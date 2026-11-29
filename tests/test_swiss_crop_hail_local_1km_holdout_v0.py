@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 """Synthetic tests: no original provider files or network required."""
+import builtins
 import unittest
 from unittest.mock import patch
 
@@ -40,7 +41,8 @@ class EventHoldoutTests(unittest.TestCase):
                 subject.event_holdout("wheat", hazard, selection, days)
 
     def test_missing_local_sources_block_before_verification(self):
-        with patch.object(subject, "verify_local") as verify:
+        with patch.object(subject, "verify_local") as verify, patch.object(
+                builtins, "__import__", side_effect=AssertionError("unexpected import")):
             with self.assertRaisesRegex(subject.Blocked, "exact four"):
                 subject.run_local(())
             verify.assert_not_called()
