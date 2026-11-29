@@ -108,13 +108,41 @@ def profile(raw):
             "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
 
 
+def header_diagnostics(raw):
+    """Report structural evidence only; never reinterpret an unnamed column."""
+    reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+    header = next(reader, [])
+    widths = {}
+    for row in reader:
+        key = str(len(row))
+        widths[key] = widths.get(key, 0) + 1
+    return {
+        "columns": len(header),
+        "blank_header_positions": [i for i, h in enumerate(header) if not h.strip()],
+        "duplicate_header_positions": [i for i, h in enumerate(header) if h in header[:i]],
+        "row_width_counts": widths,
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+    }
+
+
 def acquire():
     records = select_csv(fetch(OFFSET, SIZE))
     members = []
+    blocked = False
     for record in records:
         raw = member_bytes(record)
-        members.append({"member_name_sha256": hashlib.sha256(record[0]).hexdigest(),
-                        "crc32": f"{record[3]:08x}", **profile(raw)})
+        identity = {"member_name_sha256": hashlib.sha256(record[0]).hexdigest(),
+                    "crc32": f"{record[3]:08x}"}
+        try:
+            members.append({**identity, **profile(raw)})
+        except (ValueError, csv.Error):
+            blocked = True
+            diagnostic = {**identity, **header_diagnostics(raw),
+                          "status": "BLOCKED_SCHEMA", "member_integrity_checked": True}
+            print(json.dumps(diagnostic, sort_keys=True), flush=True)
+    if blocked:
+        raise ValueError("one or more original CSV schemas require review")
     return {"evidence_class": "ORIGINAL_CSV_MEMBER_STRUCTURE_ONLY",
             "members": members, "archive_bytes_checked": False,
             "scientific_admitted": False, "original_asset_admitted": False}
