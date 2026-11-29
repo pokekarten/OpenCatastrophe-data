@@ -4,7 +4,11 @@
 from bisect import bisect_right
 from fractions import Fraction
 from math import lcm
+import argparse
+import csv
+import hashlib
 import json
+from pathlib import Path
 import random
 
 from research_runners.swiss_crop_hail_synthetic_loss_bridge_v0 import integer, rational
@@ -47,7 +51,7 @@ def summarize(values):
     return {'mean_ct': rational(sum(ordered) / n), 'points': points}
 
 
-def simulate(report, layers, *, years=10000, seed=94249765, slots=12, event_probability_bps=2500):
+def simulate(report, layers, *, years=10000, seed=94249765, slots=12, event_probability_bps=2500, include_tables=False):
     """Independent Bernoulli event slots and iid fictional occurrence outcomes.
 
     Annual capacity resets each year; empty years count as zero loss. Net EP
@@ -66,7 +70,8 @@ def simulate(report, layers, *, years=10000, seed=94249765, slots=12, event_prob
     rng = random.Random(seed)
     samples = {key: [] for key in ('gross_aep', 'gross_oep', 'net_aep', 'net_oep', 'ceded', 'ri_premium')}
     event_count = zero_event_years = 0
-    for _ in range(years):
+    elt, ylt = [], []
+    for year_id in range(1, years + 1):
         events = []
         for day in range(1, slots + 1):
             if rng.randrange(10000) < event_probability_bps:
@@ -82,7 +87,24 @@ def simulate(report, layers, *, years=10000, seed=94249765, slots=12, event_prob
             raise AssertionError('annual loss conservation')
         for key, value in zip(samples, (gross, gross_max, net, net_max, ceded, premium)):
             samples[key].append(value)
-    return {'schema_version': 'swiss-hail-synthetic-annual-v0', 'currency': 'CHF', 'unit': 'centime',
+        if include_tables:
+            # Never export the internal zero-event validation dummy as an occurrence.
+            for e in path['events'] if events else ():
+                elt.append({'year_id': year_id, 'occurrence_id': f'SYNTH-{year_id}-{e["day"]}',
+                            'synthetic_slot': e['day'], 'peril': 'hail', 'currency': 'CHF',
+                            'insured_ct_exact': str(Fraction(**e['insured_ct'])),
+                            'ceded_ct_exact': str(Fraction(**e['ceded_ct'])),
+                            'net_ct_exact': str(Fraction(**e['net_ct'])),
+                            'ri_premium_ct_exact': str(sum((Fraction(**l['incremental_ri_premium_ct'])
+                                                            for l in e['layers']), Fraction()))})
+            ylt.append({'year_id': year_id, 'world_probability_exact': str(Fraction(1, years)),
+                        'physical_event_count': len(events),
+                        'positive_insured_event_count': sum(e['realised_insured_ct'] > 0 for e in events),
+                        'currency': 'CHF', 'insured_ct_exact': str(gross),
+                        'ceded_ct_exact': str(ceded), 'net_ct_exact': str(net),
+                        'largest_insured_ct_exact': str(gross_max), 'largest_net_ct_exact': str(net_max),
+                        'ri_premium_ct_exact': str(premium)})
+    result = {'schema_version': 'swiss-hail-synthetic-annual-v0', 'currency': 'CHF', 'unit': 'centime',
             'years': years, 'seed': seed, 'slots_per_year': slots, 'event_probability_bps': event_probability_bps,
             'expected_event_count_assumed': rational(Fraction(slots * event_probability_bps, 10000)),
             'simulated_event_count': event_count, 'zero_event_years': zero_event_years,
@@ -90,17 +112,58 @@ def simulate(report, layers, *, years=10000, seed=94249765, slots=12, event_prob
             'synthetic_only': True, 'frequency_and_independence_assumed': True,
             'net_ep_excludes_premiums': True, 'annual_frequency_validated': False,
             'annual_ep_authorized': False, 'cat_model_admitted': False}
+    if include_tables:
+        result['ELT'] = elt
+        result['YLT'] = ylt
+    return result
 
 
-def demo():
+ELT_FIELDS = ('year_id', 'occurrence_id', 'synthetic_slot', 'peril', 'currency',
+              'insured_ct_exact', 'ceded_ct_exact', 'net_ct_exact', 'ri_premium_ct_exact')
+YLT_FIELDS = ('year_id', 'world_probability_exact', 'physical_event_count',
+              'positive_insured_event_count', 'currency', 'insured_ct_exact', 'ceded_ct_exact',
+              'net_ct_exact', 'largest_insured_ct_exact', 'largest_net_ct_exact', 'ri_premium_ct_exact')
+
+
+def export_demo(output, **kwargs):
+    """Write new synthetic research tables with exact fractions and content hashes."""
+    result = demo(include_tables=True, **kwargs)
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=False)
+    hashes, counts = {}, {}
+    for key, fields in (('ELT', ELT_FIELDS), ('YLT', YLT_FIELDS)):
+        rows = result.pop(key)
+        path = output / (key + '.csv')
+        with path.open('w', encoding='utf-8', newline='') as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator='\n')
+            writer.writeheader()
+            writer.writerows(rows)
+        hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        counts[key] = len(rows)
+    receipt = {'schema_version': 'swiss-hail-synthetic-loss-tables-v0',
+               'simulation': result, 'output_sha256': hashes, 'row_counts': counts,
+               'loss_stage': 'CEDANT_INSURED_PRE_REINSURANCE',
+               'ceded_and_net_are_separate_columns': True,
+               'occurrence_time_profile': 'synthetic_ordered_slot_not_calendar',
+               'native_nextgen_import_verified': False,
+               'oasis_or_openquake_provider_output': False,
+               'cat_model_admitted': False}
+    (output / 'receipt.json').write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+    return receipt
+
+
+def demo(**kwargs):
     from research_runners.swiss_crop_hail_synthetic_occurrence_xl_v0 import demo as occurrence_demo
     return simulate(occurrence_demo(), [
         {'attachment_ct': 1000000, 'limit_ct': 1500000, 'reinstatements': 1,
          'base_premium_ct': 300000, 'rate_bps': 10000},
         {'attachment_ct': 2500000, 'limit_ct': 2000000, 'reinstatements': 0,
          'base_premium_ct': 400000, 'rate_bps': 0},
-    ])
+    ], **kwargs)
 
 
 if __name__ == '__main__':
-    print(json.dumps(demo(), sort_keys=True))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output-dir', type=Path, help='new directory for fictional ELT/YLT and receipt')
+    args = parser.parse_args()
+    print(json.dumps(export_demo(args.output_dir) if args.output_dir else demo(), sort_keys=True))
