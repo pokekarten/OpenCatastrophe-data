@@ -65,11 +65,14 @@ def event_holdout(crop, hazard, selected, observed):
 
 
 def run_local(pairs):
-    import h5py
-    import numpy as np
     if len(pairs) != len(SOURCE_ASSETS) or {a for a, _ in pairs} != set(SOURCE_ASSETS):
         raise Blocked("exact four original radar and crop data assets required")
     identity = verify_local(pairs)
+    try:
+        import h5py
+        import numpy as np
+    except ImportError as exc:
+        raise Blocked("local holdout requires the reviewed scientific dependencies") from exc
     sources = dict(pairs)
     results = []
     with (h5py.File(sources["radar_meshs_h5"], "r") as mesh,
