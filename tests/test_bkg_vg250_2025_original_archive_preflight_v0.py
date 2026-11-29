@@ -154,9 +154,21 @@ class BkgOriginal2025ZipSyntheticTests(unittest.TestCase):
                 check_fixture(make_zip(Path(d),states=15))
 
     def test_unknown_GF_value_never_silently_maps_to_land_or_water(self):
+        for invalid in (0, 5, None, "invalid", 4.5):
+            with self.subTest(gf=invalid), tempfile.TemporaryDirectory() as d:
+                with self.assertRaisesRegex(BkgOriginalArchiveBlocked,"unknown official GF"):
+                    check_fixture(make_zip(Path(d),land_gf=invalid))
+
+    def test_GF3_cannot_replace_GF4_country_key(self):
         with tempfile.TemporaryDirectory() as d:
-            with self.assertRaisesRegex(BkgOriginalArchiveBlocked,"land/water GF"):
-                check_fixture(make_zip(Path(d),land_gf=3))
+            archive = make_zip(Path(d))
+            gpkg = Path(d) / "synthetic.gpkg"
+            with sqlite3.connect(gpkg) as db:
+                db.execute("UPDATE vg250_sta SET GF=3")
+            with ZipFile(archive, "w", compression=ZIP_STORED) as z:
+                z.write(gpkg, arcname="DE_VG250.gpkg")
+            with self.assertRaisesRegex(BkgOriginalArchiveBlocked,"1 official Germany land key"):
+                check_fixture(archive)
 
     def test_wrong_crs_is_not_allowed_to_pass_native_projection(self):
         with tempfile.TemporaryDirectory() as d:
