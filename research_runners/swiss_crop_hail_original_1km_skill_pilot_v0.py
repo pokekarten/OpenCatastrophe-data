@@ -46,28 +46,44 @@ def require_threshold(variable: str, value: int, intensity: float) -> bool:
 def inspect_hazard(h5, label: str):
     import numpy as np
     from scipy.sparse import csr_matrix
-    n = len(h5["centroids/lat"])
-    if n != 454400 or len(h5["centroids/lon"]) != n:
+    if label not in THRESHOLDS:
+        raise Blocked("unknown original radar variable")
+    lat, lon = h5["centroids/lat"][()], h5["centroids/lon"][()]
+    n = 454400
+    if (lat.shape != (n,) or lon.shape != (n,) or
+            not np.isfinite(lat).all() or not np.isfinite(lon).all()):
         raise Blocked("published radar centroid axes changed")
-    dates = tuple(int(x) for x in h5["date"][()])
+    raw_dates = h5["date"][()]
+    if (raw_dates.shape != (12,) or raw_dates.dtype.kind not in "iu" or
+            np.any(raw_dates < 1) or np.any(raw_dates > 3652059)):
+        raise Blocked("invalid original radar event ordinal axis")
+    dates = tuple(int(x) for x in raw_dates)
     data = h5["intensity/data"][()]
     cols = h5["intensity/indices"][()]
     ptrs = h5["intensity/indptr"][()]
     if (len(dates) != 12 or len(set(dates)) != 12 or
-            len(ptrs) != 13 or int(ptrs[0]) != 0 or
+            data.ndim != 1 or cols.ndim != 1 or ptrs.shape != (13,) or
+            cols.dtype.kind not in "iu" or ptrs.dtype.kind not in "iu" or
+            int(ptrs[0]) != 0 or
             int(ptrs[-1]) != len(data) or len(data) != len(cols) or
-            np.any(np.diff(ptrs) < 0) or np.any(cols < 0) or
+            np.any(ptrs[1:] < ptrs[:-1]) or np.any(cols < 0) or
             np.any(cols >= n) or not np.isfinite(data).all() or
             np.any(data < 0)):
         raise Blocked("invalid published radar CSR matrix/date structure")
+    # A radar cell is an intensity, not an additive quantity. SciPy CSR
+    # selection sums duplicate indices, whereas coarse max aggregation does not.
+    for left, right in zip(ptrs[:-1], ptrs[1:]):
+        event_cols = cols[int(left):int(right)]
+        if len(np.unique(event_cols)) != len(event_cols):
+            raise Blocked("duplicate radar cell index within original event")
     maximum = float(np.max(data)) if len(data) else 0.0
     if not (20 <= maximum <= (160 if label == "MESHS" else 100)):
         raise Blocked("radar variable max outside expected MESHS mm or POH percent")
     return {
         "variable": label,
         "dates": dates,
-        "lat": h5["centroids/lat"][()],
-        "lon": h5["centroids/lon"][()],
+        "lat": lat,
+        "lon": lon,
         "csr": csr_matrix((data, cols, ptrs), shape=(12, n)),
         "published_nonzero_hazard_values": int(np.count_nonzero(data)),
         "max_source_intensity": round(maximum, 4),
@@ -145,8 +161,9 @@ def radar_to_exposure_centroids(lat, lon, source_coords) -> tuple[object, float]
     distances, nearest = cKDTree(centroid_xy).query(selected_xy, k=1)
     if (not np.isfinite(distances).all() or
             len(nearest) != len(source_coords) or
-            np.any(distances > MAX_SOURCE_CENTROID_DISTANCE_M)):
-        raise Blocked("published crop grid centroid not aligned with 1 km source radar grid")
+            np.any(distances > MAX_SOURCE_CENTROID_DISTANCE_M) or
+            len(np.unique(nearest)) != len(nearest)):
+        raise Blocked("published crop grid centroids do not map one-to-one within 1 km radar distance bound")
     return nearest, float(np.max(distances))
 
 
