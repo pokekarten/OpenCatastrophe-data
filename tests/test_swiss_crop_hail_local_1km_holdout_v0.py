@@ -99,6 +99,30 @@ class EventHoldoutTests(unittest.TestCase):
         with self.assertRaisesRegex(subject.Blocked, "contingency parity failed"):
             subject.event_holdout("wheat", hazard, selected, observed, reference=reference)
 
+    def test_multiresolution_reference_and_excluded_counts(self):
+        rows = subject.load_reference()
+        self.assertEqual(len(rows), 48)
+        for var in subject.THRESHOLDS:
+            self.assertEqual(sum(row["excluded_positive_gridded_event_cells"]
+                                 for (_, hazard, _), row in rows.items() if hazard == var), 550)
+
+    def test_coarse_parity_preserves_excluded_observations(self):
+        hazard, selected, observed = self.fixture()
+        scores = subject.run_skill("wheat", hazard, selected, observed)["threshold_metrics"]
+        reference = {"selected_event_count": 3, "exposed_grid_centroids_per_event": 3,
+                     "evaluated_binary_grid_event_cells": 9,
+                     "excluded_positive_gridded_event_cells": 7, "scores": scores}
+        report = subject.event_holdout("wheat", hazard, selected, observed,
+                                      resolution_km=2, excluded=7, reference=reference)
+        self.assertEqual(report["grid_resolution_km"], 2)
+        self.assertEqual(report["excluded_positive_gridded_event_cells"], 7)
+        self.assertTrue(report["outside_support_positives_not_scored"])
+        with self.assertRaisesRegex(subject.Blocked, "population differs"):
+            subject.event_holdout("wheat", hazard, selected, observed,
+                                  resolution_km=2, excluded=0, reference=reference)
+        with self.assertRaisesRegex(subject.Blocked, "invalid excluded"):
+            subject.event_holdout("wheat", hazard, selected, observed, excluded=7)
+
     def test_missing_local_sources_block_before_verification(self):
         with patch.object(subject, "verify_local") as verify, patch.object(
                 builtins, "__import__", side_effect=AssertionError("unexpected import")):
