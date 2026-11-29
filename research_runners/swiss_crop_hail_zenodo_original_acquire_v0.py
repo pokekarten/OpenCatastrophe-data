@@ -11,6 +11,8 @@ import argparse
 import json
 from pathlib import Path
 import tempfile
+import tomllib
+import re
 from urllib.parse import urlsplit, quote
 from urllib.request import Request, HTTPRedirectHandler, OpenerDirector
 from urllib.error import HTTPError, URLError
@@ -139,6 +141,55 @@ def verify(assets: tuple[str, ...], opener=None) -> dict[str, object]:
     }
 
 
+HISTORICAL_RECEIPT = (
+    Path(__file__).resolve().parents[1]
+    / "research/observations/swiss_crop_hail_zenodo_original_eight_file_receipts_v0.toml"
+)
+
+
+def historical_identities() -> dict[str, dict[str, object]]:
+    """Load the canonical prior original-byte receipt, not a second hash table."""
+    try:
+        with HISTORICAL_RECEIPT.open("rb") as handle:
+            data = tomllib.load(handle)
+    except (OSError, ValueError) as exc:
+        raise Blocked("historical original receipt unreadable") from exc
+    if (data.get("schema_version") != "SWISS_CROP_HAIL_ZENODO_EIGHT_ORIGINAL_ASSET_RECEIPTS_V0"
+            or data.get("original_file_count") != len(SOURCE_FILES)
+            or data.get("recomputed_original_sha256_for_all") is not True):
+        raise Blocked("invalid historical original receipt identity")
+    rows = data.get("file")
+    if not isinstance(rows, list) or len(rows) != len(SOURCE_FILES):
+        raise Blocked("incomplete historical original receipt")
+    pins = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise Blocked("invalid historical original receipt row")
+        asset = row.get("asset")
+        if not isinstance(asset, str) or asset not in SOURCE_FILES or asset in pins:
+            raise Blocked("unknown or duplicate historical source asset")
+        record, _, kind, maximum = ASSETS[asset]
+        size, digest = row.get("original_bytes"), row.get("sha256")
+        members = row.get("zip_members")
+        if (row.get("record_id") != record or type(size) is not int
+                or not 0 < size <= maximum or not isinstance(digest, str)
+                or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                or (kind == "zip" and (type(members) is not int or members <= 0))
+                or (kind != "zip" and members is not None)):
+            raise Blocked("invalid historical original asset identity")
+        pins[asset] = row
+    return pins
+
+
+def require_historical_identity(receipt: dict[str, object], pin: dict[str, object]) -> None:
+    if (receipt.get("asset") != pin.get("asset")
+            or receipt.get("record_id") != pin.get("record_id")
+            or receipt.get("file_size") != pin.get("original_bytes")
+            or receipt.get("sha256") != pin.get("sha256")
+            or receipt.get("zip_member_count") != pin.get("zip_members")):
+        raise Blocked("local asset differs from historical original SHA-256/size/structure receipt")
+
+
 def verify_local(assets: tuple[tuple[str, Path], ...]) -> dict[str, object]:
     """Inspect explicitly supplied operator-held files; never create an opener."""
     keys = [asset for asset, _ in assets]
@@ -146,10 +197,16 @@ def verify_local(assets: tuple[tuple[str, Path], ...]) -> dict[str, object]:
         raise Blocked("unknown or duplicate local source selection")
     if sum(ASSETS[a][3] for a in keys) > MAX_TOTAL:
         raise Blocked("aggregate size ceiling exceeded")
-    receipts = [inspect_local(asset, path) for asset, path in assets]
+    pins = historical_identities()
+    receipts = []
+    for asset, path in assets:
+        receipt = inspect_local(asset, path)
+        require_historical_identity(receipt, pins[asset])
+        receipts.append(receipt)
     return {
         "schema_version": "swiss-hail-local-original-receipts-v0",
-        "source_replay": "operator-held-local-publisher-md5-verified",
+        "source_replay": "operator-held-local-publisher-md5-and-historical-sha256-verified",
+        "historical_original_identity_verified": True,
         "receipts": receipts,
         "provider_requests_performed": 0,
         "source_bytes_committed": False,
