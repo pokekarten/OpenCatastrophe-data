@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
-name: Audited CBS branch cleanup (2026-11-29)
+name: Audited superseded branch cleanup (2026-11-29)
 
 on:
   issue_comment:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: Delete only the 5 superseded CBS branches (false = dry run)
+        description: Delete only the 8 explicitly superseded branches (false = dry run)
         type: boolean
         default: false
 
@@ -29,8 +29,8 @@ jobs:
          github.event.issue.pull_request != null &&
          github.event.comment.user.login == github.repository_owner &&
          github.event.comment.author_association == 'OWNER' &&
-         (github.event.comment.body == 'oc-branch-cleanup-20261129-cbs dry-run' ||
-          github.event.comment.body == 'oc-branch-cleanup-20261129-cbs apply')))
+         (github.event.comment.body == 'oc-branch-cleanup-20261129-superseded dry-run' ||
+          github.event.comment.body == 'oc-branch-cleanup-20261129-superseded apply')))
     concurrency:
       group: audited-branch-cleanup
       cancel-in-progress: false
@@ -48,20 +48,48 @@ jobs:
       - name: Revalidate fixed allowlist and optionally remove refs
         env:
           GH_TOKEN: ${{ github.token }}
-          APPLY: ${{ (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'issue_comment' && github.event.comment.body == 'oc-branch-cleanup-20261129-cbs apply') }}
+          APPLY: ${{ (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'issue_comment' && github.event.comment.body == 'oc-branch-cleanup-20261129-superseded apply') }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$GITHUB_REPOSITORY" == "pokekarten/OpenCatastrophe-data" ]]
           [[ "$APPLY" == true || "$APPLY" == false ]]
-          cleanup_one() {
-            local branch="$1" sha="$2" retired_workflow="$3" ref main base path changed tmp encoded info prs tag workflow_seen=0
-            ref="refs/heads/$branch"
-            [[ "$branch" == research/20261113-cbs-* && "$sha" =~ ^[0-9a-f]{40}$ ]]
-            case "$retired_workflow" in
-              .github/workflows/ci.yml|.github/workflows/cbs-85728ned-input-original.yml|.github/workflows/cbs-85772ned-output-original.yml) ;;
-              *) echo "Invalid retired-workflow allowlist"; return 1 ;;
+          # Each exception is an exact branch SHA and path reviewed against
+          # the pinned main snapshot. Never accept a newly differing path.
+          audit_main="dec6638ea85979a030854dced9599c9307e643df"
+          reviewed_replacement() {
+            case "$1:$2" in
+              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:.github/workflows/source-api-readiness.yml") return 0 ;;
+              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:access/meteoswiss.national-hail-climatology.json") return 0 ;;
+              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:access/meteoswiss.national-hail-climatology.md") return 0 ;;
+              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:docs/research/source-api-readiness-program-20261112.md") return 0 ;;
+              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:scripts/probe_meteoswiss_hail_stac_collection_v0.py") return 0 ;;
+              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:scripts/source_api_readiness_v0.py") return 0 ;;
+              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:tests/test_probe_meteoswiss_hail_stac_collection_v0.py") return 0 ;;
+              "b2b1ee40d49baf087b1a65afdd70e5df604fbcda:tests/test_source_api_readiness_v0.py") return 0 ;;
+              "3172ff31f27595db6344b442dc0ef35b9ecc0b3a:docs/research/wind-event-catalogue-month-completeness.md") return 0 ;;
+              "3172ff31f27595db6344b442dc0ef35b9ecc0b3a:research_runners/hazard_loss_support.py") return 0 ;;
+              "3172ff31f27595db6344b442dc0ef35b9ecc0b3a:research_runners/wind_event_catalogue_completeness.py") return 0 ;;
+              "3172ff31f27595db6344b442dc0ef35b9ecc0b3a:tests/test_hazard_loss_support.py") return 0 ;;
+              "3172ff31f27595db6344b442dc0ef35b9ecc0b3a:tests/test_wind_event_catalogue_completeness.py") return 0 ;;
+              "75b01b72091417006d9667dca3ebaf2c84cdf69e:docs/research/gfz-definitive-kp-2024-json-response-gate-20261113.md") return 0 ;;
+              "75b01b72091417006d9667dca3ebaf2c84cdf69e:scripts/probe_fixed_public_sources_v0.py") return 0 ;;
+              "75b01b72091417006d9667dca3ebaf2c84cdf69e:tests/test_probe_fixed_public_sources_v0.py") return 0 ;;
+              "bd09aafe6adb64b1e222ce2f311006779feeb890:tests/test_probe_fixed_public_sources_v0.py") return 0 ;;
+              "df61957a268839bfa975efc4ea364987c8c2f366:research_runners/usgs_s1m_tnm_metadata_preflight_v0.py") return 0 ;;
+              "df61957a268839bfa975efc4ea364987c8c2f366:tests/test_usgs_s1m_tnm_metadata_preflight_v0.py") return 0 ;;
+              "e05816d8765c82c30d0d65f5896f29eb26ba278c:.github/workflows/ci.yml") return 0 ;;
+              "e05816d8765c82c30d0d65f5896f29eb26ba278c:research_runners/ciara2020_google_arco_real_96h_nrw_area_v0.py") return 0 ;;
+              "91e7b272122bf4abf217236afe5d7a227cf0bd8b:research_runners/hazard_loss_support.py") return 0 ;;
+              "91e7b272122bf4abf217236afe5d7a227cf0bd8b:tests/test_hazard_loss_support.py") return 0 ;;
+              "29eef001949f02c996519e9bbe4f5191bbb7fb2e:docs/research/kyrill-climk-arco-hourly-reconstruction.md") return 0 ;;
+              *) return 1 ;;
             esac
+          }
+          cleanup_one() {
+            local branch="$1" sha="$2" successor="$3" ref main base path changed tmp encoded info prs tag
+            ref="refs/heads/$branch"
+            [[ "$branch" != main && "$sha" =~ ^[0-9a-f]{40}$ && "$successor" =~ ^[0-9a-f]{40}$ ]]
             git check-ref-format "$ref"
             encoded="$(jq -rn --arg name "$branch" '$name|@uri')"
             if ! info="$(gh api "repos/$GITHUB_REPOSITORY/branches/$encoded")"; then
@@ -72,6 +100,8 @@ jobs:
             fi
             git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
             main="$(git rev-parse refs/remotes/origin/main)"
+            git merge-base --is-ancestor "$audit_main" "$main" || { echo "SKIP $branch: audit main not in current main"; return 0; }
+            git merge-base --is-ancestor "$successor" "$main" || { echo "SKIP $branch: successor not in current main"; return 0; }
             git fetch --no-tags origin "$ref"
             [[ "$(git rev-parse FETCH_HEAD)" == "$sha" ]] || { echo "SKIP $branch: changed during fetch"; return 0; }
             if git merge-base --is-ancestor "$sha" "$main"; then
@@ -84,18 +114,14 @@ jobs:
               changed=0
               while IFS= read -r -d '' path; do
                 changed=$((changed+1))
-                # Only this exact, previously reviewed branch-locked one-shot workflow
-                # may differ. The exact branch SHA and atomic archive preserve it.
-                if [[ "$path" == "$retired_workflow" ]]; then
-                  workflow_seen=1
-                  continue
-                fi
                 if ! git --literal-pathspecs diff --quiet --no-ext-diff "$main" "$sha" -- "$path"; then
-                  rm -f "$tmp"; echo "SKIP $branch: unique or differing path $path"; return 0
+                  if ! reviewed_replacement "$sha" "$path" || ! git --literal-pathspecs diff --quiet --no-ext-diff "$main" "$audit_main" -- "$path"; then
+                    rm -f "$tmp"; echo "SKIP $branch: unreviewed or changed replacement $path"; return 0
+                  fi
                 fi
               done < "$tmp"
               rm -f "$tmp"
-              [[ "$changed" -gt 1 && "$workflow_seen" -eq 1 ]] || { echo "SKIP $branch: nonancestor without net paths"; return 0; }
+              [[ "$changed" -gt 0 ]] || { echo "SKIP $branch: nonancestor without net paths"; return 0; }
               tag="refs/tags/branch-cleanup/$sha"
             fi
             # Query every open PR page immediately before any write, including base refs.
@@ -125,12 +151,15 @@ jobs:
             fi
             echo "DELETED $branch $sha archive=${tag:-not-needed}"
           }
-          while read -r branch sha retired_workflow; do
-            cleanup_one "$branch" "$sha" "$retired_workflow" </dev/null
+          while read -r branch sha successor; do
+            cleanup_one "$branch" "$sha" "$successor" </dev/null
           done <<'AUDITED_REFS'
-          research/20261113-cbs-83673ned-2025-direct-original-gh 11ceb7572dbd16d71d5d2d95e4094e326db6f181 .github/workflows/ci.yml
-          research/20261113-cbs-83673ned-housing-permit-original-receipts d7052ec974d1cfea6ba3dd0e96a9f9e63c3d16a8 .github/workflows/ci.yml
-          research/20261113-cbs-83673ned-landsdelen-two-receipts 166ed5621ee9cc674722e69bf3f09c5b6a85220f .github/workflows/ci.yml
-          research/20261113-cbs-nl-85728ned-bounded-odata-probe 4ed8ef71de13ab4962acccea2b501155a4e2ee7e .github/workflows/cbs-85728ned-input-original.yml
-          research/20261113-cbs-output-85772ned-original-quarter-licence c4e421397194d4d76a223702173ed814ef6f87c3 .github/workflows/cbs-85772ned-output-original.yml
+          feat/meteoswiss-hail-stac-metadata-gate-20261112 b2b1ee40d49baf087b1a65afdd70e5df604fbcda 752411111ea82db93f814c6e7e9d5366a38e8981
+          feature/wind-event-year-completeness 3172ff31f27595db6344b442dc0ef35b9ecc0b3a d83821f513b16d03b066eea31cb216cfa5725a7b
+          fix/gfz-kp-definitive-day-response-gate-20261113 75b01b72091417006d9667dca3ebaf2c84cdf69e 79b990d7feefe225cd5e0558a82cbb37c71b0ac0
+          fix/gfz-receipt-value-leak-utc-flake-20261116 bd09aafe6adb64b1e222ce2f311006779feeb890 8b277e25949a97cbe783fe9de16c7e683eeae4d3
+          fix-usgs-s1m-frozen-florida-bbox-20261115 df61957a268839bfa975efc4ea364987c8c2f366 ebf10b037bd14c0f2e2aa40557cf914a688866da
+          research/ciara2020-google-arco-real-96h-nrw-area-20261113 e05816d8765c82c30d0d65f5896f29eb26ba278c 771364f6f2b729e1eca17a7bf7566fc75e83ab9c
+          research/ciara-hazard-loss-alignment 91e7b272122bf4abf217236afe5d7a227cf0bd8b d83821f513b16d03b066eea31cb216cfa5725a7b
+          research/kyrill-original-hourly-reconstruction 29eef001949f02c996519e9bbe4f5191bbb7fb2e 7b8bb7ece1b937d5c3055211c2f58aa11f07b38e
           AUDITED_REFS
