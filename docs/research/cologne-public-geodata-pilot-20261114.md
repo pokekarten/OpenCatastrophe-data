@@ -451,3 +451,34 @@ verify original SHA-256, GeoTIFF grid/CRS, depth units, NoData, flood-defence
 assumptions, and scenario metadata. Do not equate this HQ10–50 grouping
 with a single annual frequency. No original data, Neon sample, or model
 admission is claimed.
+
+### Subsequent 2026-12-02 original archive sample
+
+The exact uppercase publisher URL returned two HTTP 206 ranges with identity
+encoding and the same archive size, 1,962,764,228 bytes. The entire classic ZIP
+directory fits inside the 65,557-byte suffix and contains 717 entries: 358 TIFFs,
+356 world files, two XML files and one overview. This proves directory structure,
+not the full archive contents or full-file digest.
+
+A separate bounded 16,384-byte window captured the exact original
+`tiefen_hohew/2741942_Lohgraben_A00.tif` member. The local header agreed with
+the directory, and raw DEFLATE, CRC32 and exact SHA-256 passed. GDAL identified
+one Float32 band in EPSG:25832 at 1 m pixels, 390 by 278, NoData 0, and valid
+stored values 0.002 to 0.486. The tile does not specify a band unit. The 1 m
+pixel size is not evidence that the depth values are in metres. This single
+NRW tile is not Cologne-area coverage, a stochastic event frequency or an
+admitted model input; verify the provider's depth units, scenario/defence
+semantics and spatial coverage before consumption.
+
+Replay the two ranges from the uppercase URL in the [publisher directory](https://www.opengeodata.nrw.de/produkte/umwelt_klima/wasser/hochwasser/hwrm/):
+suffix `1962698671-1962764227`, tile window `175077370-175093753`.
+Use a bounded client with each exact response length cap and verify HTTP 206,
+Content-Range total and identity encoding; do not allow full-download fallback.
+Run the offline analyzer with GDAL available:
+
+```sh
+python -m research_runners.nrw_hqhaeufig_zip_sample_v0 \
+  --suffix /private/nrw-suffix.bin --tile-window /private/nrw-tile-window.bin
+```
+
+No raw provider files, unrelated data or production Neon writes.
