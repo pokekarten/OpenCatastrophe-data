@@ -48,6 +48,25 @@ class CSVMemberTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             profile(raw)
 
+    def test_unnamed_first_column_sequence_diagnostic(self):
+        cases = (
+            (b",x\n0,2\n1,3\n", "zero_based"),
+            (b",x\n1,2\n2,3\n", "one_based"),
+            (b",x\n0,2\n2,3\n", "not_verified"),
+            (b",x\n0,2\n1\n", "not_verified"),
+            (b"id,x\n0,2\n1,3\n", "not_verified"),
+            (b",x\n0,2\n", "not_verified"),
+            (b",x\n00,2\n01,3\n", "not_verified"),
+            (b",x\n0,2\n\n", "not_verified"),
+        )
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                result = header_diagnostics(raw)
+                self.assertEqual(result["unnamed_first_column_sequence"], expected)
+                if raw.startswith(b","):
+                    with self.assertRaises(ValueError):
+                        profile(raw)
+
     def test_invalid_csv(self):
         for raw in (b"a,a\n1,2\n", b"a,b\n1\n", b"a,b\n", b",b\n1,2\n"):
             with self.subTest(raw=raw), self.assertRaises(ValueError):

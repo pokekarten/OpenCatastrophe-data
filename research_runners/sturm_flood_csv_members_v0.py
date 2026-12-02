@@ -113,10 +113,22 @@ def header_diagnostics(raw):
     reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     header = next(reader, [])
     widths = {}
+    blank_first = bool(header) and not header[0].strip()
+    zero_based = one_based = blank_first
+    rows = 0
     for row in reader:
         key = str(len(row))
         widths[key] = widths.get(key, 0) + 1
+        rectangular = len(row) == len(header) and bool(row)
+        zero_based = zero_based and rectangular and row[0] == str(rows)
+        one_based = one_based and rectangular and row[0] == str(rows + 1)
+        rows += 1
     return {
+        # An observed integer sequence is not proof of index semantics.
+        "unnamed_first_column_sequence": (
+            "zero_based" if rows >= 2 and zero_based else
+            "one_based" if rows >= 2 and one_based else "not_verified"
+        ),
         "columns": len(header),
         "blank_header_positions": [i for i, h in enumerate(header) if not h.strip()],
         "duplicate_header_positions": [i for i, h in enumerate(header) if h in header[:i]],
