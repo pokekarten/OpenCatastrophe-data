@@ -1,0 +1,56 @@
+<!--
+SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# JRC 2017 European residential flood vulnerability reference
+
+The [Huizinga, de Moel and Szewczyk report (JRC105688, DOI 10.2760/16510)](https://publications.jrc.ec.europa.eu/repository/handle/JRC105688)
+identifies a separate workbook and separates fractional damage functions
+from monetary maximum damage. The [official report PDF](https://publications.jrc.ec.europa.eu/repository/bitstream/JRC105688/global_flood_depth-damage_functions__10042017.pdf)
+has 4,094,489 bytes and SHA-256
+`f1e9f1b110ef52e77e3a83cdb23eff4a5ece0b67040de450712cd454771ef745`.
+Its copyright page authorizes attributed reuse without distortion. The
+[Commission reuse policy](https://eur-lex.europa.eu/eli/dec/2011/833/oj/eng)
+covers Commission-produced material subject to exclusions, including
+third-party rights. This proof is limited to ephemeral, attributed
+inspection of the original public workbook and evaluation of one
+derived continental curve. It is not a blanket licence decision for
+country maximum values, underlying surveys, workbook redistribution,
+server automation or production use.
+
+## Exact bounded original and replay
+
+On 2 December 2026 an anonymous HTTPS request for the
+[EC workbook](https://publications.jrc.ec.europa.eu/repository/bitstream/JRC105688/copy_of_global_flood_depth-damage_functions__30102017.xlsx)
+returned HTTP 200 without redirects, 517,723 bytes and the XLSX media type
+(SHA-256 `5b944b59167e6cf5215885cccd99fae762c40a2e6c9f8d5b5d2afdad2cf5ddad`).
+For a reproduction, obtain it explicitly using one bounded request and run
+the local evaluator. No network mode, macros, spreadsheet calculation,
+external linked content or raw rows in Git:
+
+```sh
+curl -fsS --max-time 20 --max-filesize 2000000 \\
+  'https://publications.jrc.ec.europa.eu/repository/bitstream/JRC105688/copy_of_global_flood_depth-damage_functions__30102017.xlsx' \\
+  -o /private/jrc-huizinga-2017.xlsx
+python -m research_runners.jrc_huizinga_europe_residential_v0 \\
+  --workbook /private/jrc-huizinga-2017.xlsx --depth-m 0.75
+```
+
+The byte-pinned evaluator resolves the internal `Damage functions` worksheet
+relationship and reads literal cells B4:C12 only after verifying the metre
+header, `EUROPE` column, and residential class boundaries. Nine finite
+depth/fraction knots span 0–6 m. Fractions are nondecreasing from 0 to 1.
+At the illustrative explicit input of 0.75 m the local linear evaluation
+returns 0.325 of the reference maximum. No maxima, fixed asset value,
+uncertainty estimate or policy information is loaded. It rejects
+extrapolation rather than mapping out-of-scope water levels to saturation.
+
+This is a usable **deterministic sensitivity reference** for Europe-wide
+residential depth/damage assumptions, not an observed local vulnerability
+estimate. Individual scenario application still needs an independently
+validated depth reference at the asset, occupancy/structure applicability,
+local vulnerability evidence with uncertainty, and a separately justified
+maximum damage/value scope if attempting economic loss. Nothing here links
+unverified depth units (including the current Strunde sample) to the curve,
+assigns a return period, produces an insured loss or admits a model input.

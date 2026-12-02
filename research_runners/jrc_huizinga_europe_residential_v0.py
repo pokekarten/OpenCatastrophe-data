@@ -1,0 +1,139 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Offline evaluator for one pinned JRC 2017 flood-damage reference curve."""
+import argparse
+import hashlib
+import io
+import json
+import math
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import zipfile
+
+SOURCE_ID = "ec.jrc.huizinga.flood-depth-damage.2017"
+XLSX_SIZE = 517_723
+XLSX_SHA = "5b944b59167e6cf5215885cccd99fae762c40a2e6c9f8d5b5d2afdad2cf5ddad"
+BOOK = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+PKG = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+DOC_LIMIT = 64_000
+
+
+def load_xml(package, name):
+    hits = [entry for entry in package.infolist() if entry.filename == name]
+    if len(hits) != 1 or hits[0].file_size > DOC_LIMIT:
+        raise ValueError(f"unreviewed OOXML member: {name}")
+    with package.open(hits[0]) as stream:
+        raw = stream.read(DOC_LIMIT + 1)
+    text = raw.decode("utf-8").upper()
+    if len(raw) > DOC_LIMIT or "<!DOCTYPE" in text or "<!ENTITY" in text:
+        raise ValueError(f"unreviewed XML: {name}")
+    return ET.fromstring(raw)
+
+
+def checked_knots(depth_damage):
+    knots = tuple(depth_damage)
+    if len(knots) != 9 or knots[0] != (0.0, 0.0) or knots[-1] != (6.0, 1.0):
+        raise ValueError("unexpected reference grid coverage or endpoint")
+    previous_depth, previous_ratio = -1.0, 0.0
+    for depth, ratio in knots:
+        if not (math.isfinite(depth) and math.isfinite(ratio) and depth > previous_depth
+                and previous_ratio <= ratio <= 1.0):
+            raise ValueError("reference grid must increase and fractions must be nondecreasing in [0,1]")
+        previous_depth, previous_ratio = depth, ratio
+    return knots
+
+
+def parse_curve(package):
+    wb = load_xml(package, "xl/workbook.xml")
+    rels = load_xml(package, "xl/_rels/workbook.xml.rels")
+    matches = [it for it in wb.findall(BOOK + "sheets/" + BOOK + "sheet")
+               if it.get("name") == "Damage functions"]
+    if len(matches) != 1:
+        raise ValueError("expected exactly one Damage functions worksheet")
+    ident = matches[0].get(REL + "id")
+    target = [item for item in rels.findall(PKG + "Relationship") if item.get("Id") == ident]
+    if (len(target) != 1 or target[0].get("Type") != REL[1:-1] + "/worksheet"
+            or target[0].get("Target") != "worksheets/sheet3.xml"
+            or target[0].get("TargetMode") not in (None, "Internal")):
+        raise ValueError("unexpected worksheet relationship")
+    shared = load_xml(package, "xl/sharedStrings.xml")
+    strings = ["".join(el.text or "" for el in it.iter(BOOK + "t"))
+               for it in shared.findall(BOOK + "si")]
+    sheet = load_xml(package, "xl/worksheets/sheet3.xml")
+    rows = sheet.findall(BOOK + "sheetData/" + BOOK + "row")
+    cells = {}
+    for row in rows:
+        for cell in row.findall(BOOK + "c"):
+            coordinate = cell.get("r")
+            if not coordinate or coordinate in cells or coordinate.lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ") != row.get("r"):
+                raise ValueError("duplicate or misaddressed workbook cell")
+            cells[coordinate] = cell
+
+    def value(coordinate, wanted):
+        cell = cells.get(coordinate)
+        if cell is None or cell.get("t", "n") != wanted or cell.find(BOOK + "f") is not None:
+            raise ValueError(f"missing reviewed cell or not a literal: {coordinate}")
+        nodes = cell.findall(BOOK + "v")
+        if len(nodes) != 1 or nodes[0].text is None:
+            raise ValueError(f"ambiguous or missing workbook cell value: {coordinate}")
+        raw = nodes[0].text
+        if wanted == "n":
+            return float(raw)
+        index = int(raw)
+        if not 0 <= index < len(strings):
+            raise ValueError("shared string index out of bounds")
+        return strings[index]
+
+    headers = {"A2": "Damage\nclass", "B2": "Flood depth,\n[m]", "C2": "Damage function",
+               "C3": "EUROPE", "A4": "Residential buildings", "A13": "Commercial buildings"}
+    if any(value(cell, "s") != expected for cell, expected in headers.items()):
+        raise ValueError("worksheet class, unit or region drift")
+    for row in range(5, 13):
+        label = cells.get(f"A{row}")
+        if label is not None and (list(label) or label.get("t") is not None):
+            raise ValueError("unexpected class boundary within the residential block")
+    return checked_knots((value(f"B{row}", "n"), value(f"C{row}", "n")) for row in range(4, 13))
+
+
+def read_original(raw):
+    if len(raw) != XLSX_SIZE or hashlib.sha256(raw).hexdigest() != XLSX_SHA:
+        raise ValueError("original workbook byte identity does not match the reviewed release")
+    with zipfile.ZipFile(io.BytesIO(raw)) as package:
+        return parse_curve(package)
+
+
+def interpolate(knots, depth_m):
+    if not math.isfinite(depth_m) or not knots[0][0] <= depth_m <= knots[-1][0]:
+        raise ValueError("explicit metre-valued depth must be within the reviewed curve domain")
+    for (low, left), (high, right) in zip(knots, knots[1:]):
+        if depth_m == low:
+            return left
+        if low < depth_m < high:
+            return left + (right - left) * ((depth_m - low) / (high - low))
+    return knots[-1][1]
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--workbook", type=Path, required=True)
+    cli.add_argument("--depth-m", type=float, help="optional explicit depth for a research sensitivity test")
+    args = cli.parse_args()
+    try:
+        with args.workbook.open("rb") as stream:
+            knots = read_original(stream.read(XLSX_SIZE + 1))
+        value = None if args.depth_m is None else interpolate(knots, args.depth_m)
+    except (OSError, ValueError, ET.ParseError, zipfile.BadZipFile) as exc:
+        cli.error(str(exc))
+    print(json.dumps({
+        "source_id": SOURCE_ID, "workbook_sha256": XLSX_SHA, "reference_region": "Europe",
+        "asset_class": "residential_buildings", "curve_points": len(knots),
+        "domain_m": [knots[0][0], knots[-1][0]], "input_depth_m": args.depth_m,
+        "fraction_of_reference_max_damage": value,
+        "evaluation": "piecewise_linear_no_extrapolation",
+        "maximum_damage_value_loaded": False, "model_input_admitted": False,
+    }, allow_nan=False, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

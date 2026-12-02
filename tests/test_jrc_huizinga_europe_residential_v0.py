@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+
+import hashlib
+import io
+import unittest
+from unittest.mock import patch
+from xml.sax.saxutils import escape
+import zipfile
+
+from research_runners import jrc_huizinga_europe_residential_v0 as curve
+
+
+def fixture(region="EUROPE", unit="m", formula="", duplicate="", final="1", target=None):
+    labels = ["Damage\nclass", f"Flood depth,\n[{unit}]", "Damage function", region,
+              "Residential buildings", "Commercial buildings"]
+
+    def cell(ref, literal, kind="", extra=""):
+        return f'<c r="{ref}"{kind}>{extra}<v>{literal}</v></c>'
+
+    tab = '<row r="2">' + "".join(cell(f"{col}2", i, ' t="s"') for i, col in enumerate("ABC")) + "</row>"
+    tab += '<row r="3">' + cell("C3", 3, ' t="s"') + "</row>"
+    for i, depth in enumerate([0, .5, 1, 1.5, 2, 3, 4, 5, 6], 4):
+        tab += f'<row r="{i}">'
+        if i == 4:
+            tab += cell("A4", 4, ' t="s"')
+        tab += cell(f"B{i}", depth)
+        tab += cell(f"C{i}", final if i == 12 else (i-4)/8, extra=formula if i == 5 else "")
+        if i == 5:
+            tab += duplicate
+        tab += "</row>"
+    tab += '<row r="13">' + cell("A13", 5, ' t="s"') + "</row>"
+    main = curve.BOOK[1:-1]
+    rel, pkg = curve.REL[1:-1], curve.PKG[1:-1]
+    if target is None:
+        target = 'Target="worksheets/sheet3.xml"'
+    members = {
+        "xl/workbook.xml": f'<workbook xmlns="{main}" xmlns:r="{rel}"><sheets>'
+        '<sheet name="Damage functions" r:id="rId3"/></sheets></workbook>',
+        "xl/_rels/workbook.xml.rels": f'<Relationships xmlns="{pkg}">'
+        f'<Relationship Id="rId3" Type="{rel}/worksheet" {target}/></Relationships>',
+        "xl/sharedStrings.xml": f'<sst xmlns="{main}">'
+        + "".join(f"<si><t>{escape(t)}</t></si>" for t in labels) + "</sst>",
+        "xl/worksheets/sheet3.xml": f'<worksheet xmlns="{main}"><sheetData>{tab}</sheetData></worksheet>',
+    }
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, value in members.items():
+            z.writestr(name, value)
+    return out.getvalue()
+
+
+class ReferenceCurveTests(unittest.TestCase):
+    def parse(self, **kw):
+        raw = fixture(**kw)
+        with patch.object(curve, "XLSX_SIZE", len(raw)), patch.object(
+                curve, "XLSX_SHA", hashlib.sha256(raw).hexdigest()):
+            return curve.read_original(raw)
+
+    def test_numeric_literal_curve_and_interpolation(self):
+        points = self.parse()
+        self.assertEqual(len(points), 9)
+        self.assertEqual(curve.interpolate(points, 0), 0)
+        self.assertEqual(curve.interpolate(points, .75), .1875)
+        self.assertEqual(curve.interpolate(points, 6), 1)
+        for outside in (-.001, 6.001, float("nan"), float("inf")):
+            with self.subTest(outside=outside), self.assertRaises(ValueError):
+                curve.interpolate(points, outside)
+
+    def test_invalid_workbook_identity_rejected_before_parse(self):
+        for raw in (b"<html>", b"0"*curve.XLSX_SIZE):
+            with self.assertRaisesRegex(ValueError, "byte identity"):
+                curve.read_original(raw)
+
+    def test_other_region_unit_formula_or_external_url_rejected(self):
+        for kw in ({"region": "GLOBAL"}, {"unit": "ft"}, {"formula": "<f>0.125</f>"},
+                   {"duplicate": '<c r="C5"><v>0.2</v></c>'}, {"final": "NaN"},
+                   {"target": 'Target="worksheets/sheet3.xml" TargetMode="External"'}):
+            with self.subTest(**kw), self.assertRaises(ValueError):
+                self.parse(**kw)
+
+    def test_nonmonotonic_output_not_a_valid_prior(self):
+        points = list(self.parse())
+        points[4] = (points[4][0], points[3][1] / 2)
+        with self.assertRaisesRegex(ValueError, "nondecreasing"):
+            curve.checked_knots(points)
