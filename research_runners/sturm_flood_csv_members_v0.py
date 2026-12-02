@@ -21,6 +21,19 @@ MAX_PACKED = 4 * 1024 * 1024
 MAX_RAW = 16 * 1024 * 1024
 MAX_HEADER = 131100
 
+# Exact original member observations independently reproduced in trusted main
+# Actions runs 46297801562 and 46837241522. No source rows are committed.
+PINNED_CSV_MEMBERS = {
+    "d4871e9860eb279dd6f55f6c3979a21ca4d408f76107c76a74c2e65a8f266dfe": (
+        "1f0d86ba7408d91955eb6ac4e74dfd3cb7e8530dbeec5f16e81cb7ccfd102840",
+        3293029, 21602, "e78f9513",
+    ),
+    "94a960f207ec97d7887b16c555a49fe58b0e6609496879e4980f33bd558d2143": (
+        "8757107bdf8a696419936cbfe5b31fcebc357a5ea56867e8b9acb89ae5a17a89",
+        385957, 2675, "e6cfca0a",
+    ),
+}
+
 
 def fetch(start, length):
     if start < 0 or length <= 0 or length > max(SIZE, MAX_PACKED, MAX_HEADER) or start + length > FILE_SIZE:
@@ -108,15 +121,79 @@ def profile(raw):
             "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
 
 
+def header_diagnostics(raw):
+    """Report structural evidence only; never reinterpret an unnamed column."""
+    reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+    header = next(reader, [])
+    widths = {}
+    blank_first = bool(header) and not header[0].strip()
+    zero_based = one_based = blank_first
+    rows = 0
+    for row in reader:
+        key = str(len(row))
+        widths[key] = widths.get(key, 0) + 1
+        rectangular = len(row) == len(header) and bool(row)
+        zero_based = zero_based and rectangular and row[0] == str(rows)
+        one_based = one_based and rectangular and row[0] == str(rows + 1)
+        rows += 1
+    return {
+        # An observed integer sequence is not proof of index semantics.
+        "unnamed_first_column_sequence": (
+            "zero_based" if rows >= 2 and zero_based else
+            "one_based" if rows >= 2 and one_based else "not_verified"
+        ),
+        "columns": len(header),
+        "blank_header_positions": [i for i, h in enumerate(header) if not h.strip()],
+        "duplicate_header_positions": [i for i, h in enumerate(header) if h in header[:i]],
+        "row_width_counts": widths,
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+    }
+
+
+def pinned_structure(raw, identity):
+    """Attest exact known bytes and shape, not the semantics of any column."""
+    expected = PINNED_CSV_MEMBERS.get(identity["member_name_sha256"])
+    if expected is None:
+        raise ValueError("unreviewed CSV member identity")
+    sha, size, rows, crc = expected
+    if (len(raw) != size or hashlib.sha256(raw).hexdigest() != sha
+            or identity["crc32"] != crc or f"{zlib.crc32(raw):08x}" != crc):
+        raise ValueError("pinned CSV member byte identity drift")
+    result = header_diagnostics(raw)
+    if (result["columns"] != 10
+            or result["blank_header_positions"] != [0]
+            or result["duplicate_header_positions"]
+            or result["row_width_counts"] != {"10": rows}
+            or result["unnamed_first_column_sequence"] != "zero_based"):
+        raise ValueError("pinned CSV member structure drift")
+    return {
+        **identity, **result,
+        "rows": rows,
+        "status": "EXACT_ORIGINAL_STRUCTURE_VERIFIED",
+        "member_integrity_checked": True,
+        "semantic_schema_verified": False,
+        "unnamed_first_column_semantics_verified": False,
+    }
+
+
 def acquire():
     records = select_csv(fetch(OFFSET, SIZE))
     members = []
+    observed = set()
     for record in records:
         raw = member_bytes(record)
-        members.append({"member_name_sha256": hashlib.sha256(record[0]).hexdigest(),
-                        "crc32": f"{record[3]:08x}", **profile(raw)})
-    return {"evidence_class": "ORIGINAL_CSV_MEMBER_STRUCTURE_ONLY",
+        identity = {"member_name_sha256": hashlib.sha256(record[0]).hexdigest(),
+                    "crc32": f"{record[3]:08x}"}
+        if identity["member_name_sha256"] in observed:
+            raise ValueError("duplicate original CSV member identity")
+        members.append(pinned_structure(raw, identity))
+        observed.add(identity["member_name_sha256"])
+    if observed != set(PINNED_CSV_MEMBERS):
+        raise ValueError("incomplete pinned original CSV member set")
+    return {"evidence_class": "PINNED_ORIGINAL_CSV_MEMBER_STRUCTURE_ONLY",
             "members": members, "archive_bytes_checked": False,
+            "semantic_schema_verified": False,
             "scientific_admitted": False, "original_asset_admitted": False}
 
 

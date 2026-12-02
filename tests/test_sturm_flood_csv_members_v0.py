@@ -1,11 +1,14 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 
+import hashlib
 import struct
 import unittest
 import zlib
+from unittest.mock import patch
 
-from research_runners.sturm_flood_csv_members_v0 import member_bytes, profile
+from research_runners import sturm_flood_csv_members_v0 as runner
+from research_runners.sturm_flood_csv_members_v0 import member_bytes, profile, header_diagnostics
 
 
 def fixture():
@@ -38,6 +41,64 @@ class CSVMemberTest(unittest.TestCase):
         archive = archive[:35] + b"\x00"*(len(archive)-35)
         with self.assertRaises((ValueError, zlib.error)):
             member_bytes(record, lambda s,n: archive[s:s+n])
+
+    def test_header_diagnostics_keeps_gate_closed(self):
+        raw = b",a,a\n0,1,2\n1,2,3\n"
+        result = header_diagnostics(raw)
+        self.assertEqual(result["blank_header_positions"], [0])
+        self.assertEqual(result["duplicate_header_positions"], [2])
+        self.assertEqual(result["row_width_counts"], {"3": 2})
+        with self.assertRaises(ValueError):
+            profile(raw)
+
+    def test_unnamed_first_column_sequence_diagnostic(self):
+        cases = (
+            (b",x\n0,2\n1,3\n", "zero_based"),
+            (b",x\n1,2\n2,3\n", "one_based"),
+            (b",x\n0,2\n2,3\n", "not_verified"),
+            (b",x\n0,2\n1\n", "not_verified"),
+            (b"id,x\n0,2\n1,3\n", "not_verified"),
+            (b",x\n0,2\n", "not_verified"),
+            (b",x\n00,2\n01,3\n", "not_verified"),
+            (b",x\n0,2\n\n", "not_verified"),
+        )
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                result = header_diagnostics(raw)
+                self.assertEqual(result["unnamed_first_column_sequence"], expected)
+                if raw.startswith(b","):
+                    with self.assertRaises(ValueError):
+                        profile(raw)
+
+    def test_pinned_structure_does_not_grant_semantic_admission(self):
+        raw = b",a,b,c,d,e,f,g,h,i\n0,1,2,3,4,5,6,7,8,9\n1,1,2,3,4,5,6,7,8,9\n"
+        identity = {"member_name_sha256": "a" * 64, "crc32": f"{zlib.crc32(raw):08x}"}
+        pin = (hashlib.sha256(raw).hexdigest(), len(raw), 2, identity["crc32"])
+        with patch.dict(runner.PINNED_CSV_MEMBERS, {"a" * 64: pin}, clear=True):
+            result = runner.pinned_structure(raw, identity)
+            self.assertEqual(result["status"], "EXACT_ORIGINAL_STRUCTURE_VERIFIED")
+            self.assertFalse(result["semantic_schema_verified"])
+            self.assertFalse(result["unnamed_first_column_semantics_verified"])
+            with self.assertRaises(ValueError):
+                runner.pinned_structure(raw.replace(b"0,1", b"2,1"), identity)
+            with self.assertRaises(ValueError):
+                runner.pinned_structure(raw, {**identity, "member_name_sha256": "b" * 64})
+        with self.assertRaises(ValueError):
+            profile(raw)
+
+    def test_pinned_structure_rejects_bad_shape_even_with_matching_hash(self):
+        cases = (
+            b",a,b,c,d,e,f,g,h,i\n0,1,2,3,4,5,6,7,8,9\n2,1,2,3,4,5,6,7,8,9\n",
+            b",a,b,c,d,e,f,g,h,i\n0,1,2,3,4,5,6,7,8,9\n1,1,2\n",
+            b",a,a,c,d,e,f,g,h,i\n0,1,2,3,4,5,6,7,8,9\n1,1,2,3,4,5,6,7,8,9\n",
+        )
+        for raw in cases:
+            identity = {"member_name_sha256": "a" * 64, "crc32": f"{zlib.crc32(raw):08x}"}
+            pin = (hashlib.sha256(raw).hexdigest(), len(raw), 2, identity["crc32"])
+            with self.subTest(raw=raw), patch.dict(
+                runner.PINNED_CSV_MEMBERS, {"a" * 64: pin}, clear=True
+            ), self.assertRaises(ValueError):
+                runner.pinned_structure(raw, identity)
 
     def test_invalid_csv(self):
         for raw in (b"a,a\n1,2\n", b"a,b\n1\n", b"a,b\n", b",b\n1,2\n"):
