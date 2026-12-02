@@ -429,3 +429,25 @@ The City of Cologne's own publication *Die Kommunale Gebietsgliederung – Ein r
 This is positive publisher-side documentation of the API, rather than merely an observed anonymous endpoint. The city dataset catalogue (updated 2026-09-24) explicitly associates DL-DE Zero 2.0 with the ZIP, WFS and both WMS distributions, and identifies the address attributes for ALKIS building ID and building function as originating in the official cadastre: https://www.offenedaten-koeln.de/dataset/geopackage-raumbezugssystem-koeln . This is a promising separately reviewed address-to-building join key for exposure research, not a policy/TIV or complete building-count claim. The city's general geobase-data rights page also discusses open data and service rights: https://www.stadt-koeln.de/artikel/06228/index.html . However, neither the publication nor the catalogue was found to state explicit separate automation conditions for the exact REST query operation or a numerical quota. Do not silently transfer WFS/WMS rights to REST. Keep REST documented_only / probe none / separate_unreviewed; no live REST replay until its scoped contract is reviewed. No source bytes or geometry acquired and no rights or model-admission change. Publisher PDF text was accessible; page image verification was unavailable because the PDF exceeded the screenshot size limit.
 
 The exact earlier PR head `0830e704c81476b6a67fb2da1de223ccf900a30d` passed both GitHub workflows (CI 46058471264 and Berlin 46058471234, including all four Python versions and Required). The main tree at `d4cf09105d63c15ad390be1ff6a31b9755ef51f6` already contains both Cologne landscape files byte-for-byte; the four access JSON contracts are not yet present. The branch was 214 commits behind that main revision, with 22 changed paths including the two identical landscape files. Exact-head tests do not alone establish current-main integration. This documentation update requires its own CI. Preserve research-only status and original-provider evidence.
+
+## 2026-12-02 original archive publication refresh
+
+The [publisher directory](https://www.opengeodata.nrw.de/produkte/umwelt_klima/wasser/hochwasser/hwrm/)
+and [exact Open.NRW distribution](https://open.nrw/dataset/053549cf-b9c4-4633-80f9-680888ae5a04)
+identify DL-DE Zero 2.0 for the separately downloadable HQ10–50 flood-area
+depth archive, distinct from the WMS attribution terms. The publisher index
+now lists 1.8 GB and a 1 December 2026 update for the relevant GeoTIFF archive,
+using uppercase Gebiete in the filename while the catalogue uses lowercase
+gebiete. November observations above remain historical.
+
+Bounded anonymous Range reads (first 64 bytes, seven-second request timeout)
+of both literal archive URL variants and the publisher metadata ZIP timed out
+in the execution environment. No HTTP status or source byte was received;
+the exact contents and schema are still unverified. Next, perform one bounded
+provider-prefix/central-directory read from an environment with network
+connectivity. If range read is not supported, require an explicit transfer
+budget before downloading the complete archive. Before consuming any depth,
+verify original SHA-256, GeoTIFF grid/CRS, depth units, NoData, flood-defence
+assumptions, and scenario metadata. Do not equate this HQ10–50 grouping
+with a single annual frequency. No original data, Neon sample, or model
+admission is claimed.
