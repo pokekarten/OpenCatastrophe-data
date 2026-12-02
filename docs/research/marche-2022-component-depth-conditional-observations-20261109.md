@@ -53,6 +53,25 @@ Synthetic tests: [tests/test_marche_2022_component_damage_depth_bands_v0.py](../
 
 On **2026-11-09**, isolated execution of code frozen at commit b840234adf5f2f7b91710d05cf7ba80d87220936 against both exact original Zenodo ZIPs gave **13/13 synthetic tests passed**, original analysis exit code **0**, and aggregate-only results. Source runner SHA-256: a5b911fab25015b38f2e827fc576b3cb83cd0d1edb77472ebf76b3e4a0c0fa8e. This is **not a full GitHub Actions CI run**.
 
+## Independent aggregate receipt check
+
+A downstream research reader can check a locally held public aggregate receipt
+without access to the original survey files:
+
+```bash
+python -m research_runners.marche_2022_component_damage_depth_bands_v0 \
+  --verify-aggregate-json /private/research/marche-aggregate.json
+```
+
+The check requires the exact release and research-only flags, fixed ordered
+bins, support and both class minimums, the arithmetic of the published
+fractions and Wilson bounds, and an exact suppression-only shape for withheld
+cells. Extra fields, duplicate JSON members, invalid support, and oversized
+files are rejected. Only a fixed consistency statement is printed, not the
+input receipt. The original ZIP audit applies the same gate before output.
+Passing this check is **not** source provenance, anonymization, independent
+validation, or model admission. No original ZIP was re-read for this gate.
+
 ## What these data cannot establish
 
 The 2025 paper reports only around **3%** of damaged residential properties and **15%** of affected businesses were surveyed, within **3 of 14** strongly affected municipalities. Survey selection was **not a random sample** of all insurer exposures, flooded/non-flooded assets or even all affected properties. Copernicus EMSR634 was already used in selection and is not an independent flood-footprint validation dataset.

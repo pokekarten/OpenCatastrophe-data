@@ -5,16 +5,20 @@
 
 from __future__ import annotations
 
+import contextlib
+import copy
 import io
 import json
 import unittest
 import zipfile
+from unittest.mock import patch
 from decimal import Decimal
 
 from research_runners.marche_2022_survey_original_preflight_v0 import SourceStructureError
 from research_runners.marche_2022_component_damage_depth_bands_v0 import (
     DEPTH_BINS, _bin, _binary, _depth, _dictionary_outcome_contract,
-    _summarize, _wilson,
+    _aggregate_report, _check_public_file, _summarize, _wilson,
+    main, validate_aggregate_report,
 )
 
 NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -143,6 +147,93 @@ class ComponentFrequencyTests(unittest.TestCase):
                + [(Decimal("0.8"), 1)] * 5 + [(Decimal("0.8"), 0)] * 15)
         a, b = _summarize(pairs, sector="industrial")["published_depth_bins"][:2]
         self.assertGreater(a["observed_sample_fraction"], b["observed_sample_fraction"])
+
+
+class PublicAggregateGateTests(unittest.TestCase):
+    def setUp(self) -> None:
+        industrial = _summarize(
+            [(Decimal("0.3"), 1)] * 15 + [(Decimal("0.3"), 0)] * 5,
+            sector="industrial",
+        )
+        self.report = _aggregate_report(industrial, _summarize([], sector="residential"))
+
+    def test_existing_public_counts_can_be_recomputed_without_original_rows(self) -> None:
+        # Only the already disclosed public n/yes pairs, not source microdata.
+        public = {
+            "industrial": (("0.2", 31, 26), ("0.8", 56, 45), ("1.5", 30, 25)),
+            "residential": (("0.8", 49, 11), ("1.5", 48, 16)),
+        }
+        summaries = {}
+        for sector, strata in public.items():
+            synthetic_pairs = [(Decimal(depth), damage) for depth, n, yes in strata
+                               for damage in [1] * yes + [0] * (n - yes)]
+            summaries[sector] = _summarize(synthetic_pairs, sector=sector)
+        report = _aggregate_report(summaries["industrial"], summaries["residential"])
+        validate_aggregate_report(report)
+        self.assertEqual(report["industrial"]["published_depth_bins"][0][
+            "observed_sample_fraction"], 0.8387)
+        self.assertEqual(report["residential"]["published_depth_bins"][2][
+            "observed_sample_fraction"], 0.3333)
+
+    def test_rejects_bad_rates_small_cells_extra_raw_fields_and_model_promotion(self) -> None:
+        mutations = (
+            (("not_admitted",), 1),
+            (("not_admitted",), False),
+            (("industrial", "raw_rows_or_coordinates_exported"), True),
+            (("industrial", "published_depth_bins", 0, "observed_sample_fraction"), 0.9),
+            (("industrial", "published_depth_bins", 0, "descriptive_wilson95_upper"), 0.1),
+            (("industrial", "published_depth_bins", 0, "reported_damage_yes"), 2),
+            (("industrial", "published_depth_bins", 0, "reported_damage_yes"), True),
+            (("industrial", "published_depth_bins", 1, "reported_damage_yes"), 1),
+            (("industrial", "published_depth_bins", 1, "coordinates"), [0, 0]),
+            (("industrial", "published_depth_bins", 1, "outside_depth_m"), "[1,2)"),
+        )
+        for path, replacement in mutations:
+            report = copy.deepcopy(self.report)
+            obj = report
+            for key in path[:-1]:
+                obj = obj[key]
+            obj[path[-1]] = replacement
+            with self.subTest(path=path, replacement=replacement), self.assertRaises(
+                (ValueError, SourceStructureError)
+            ):
+                validate_aggregate_report(report)
+
+    def test_rejects_total_disclosure_above_frozen_paired_limit(self) -> None:
+        pairs = [(Decimal(depth), damage) for depth in ("0.1", "0.8", "1.5")
+                 for damage in [1] * 25 + [0] * 25]
+        report = _aggregate_report(_summarize(pairs, sector="industrial"),
+                                   self.report["residential"])
+        with self.assertRaisesRegex(SourceStructureError, "exceeds source bounds"):
+            validate_aggregate_report(report)
+
+    def test_file_check_rejects_duplicate_fields_and_oversize(self) -> None:
+        def check(value: bytes) -> None:
+            with patch("pathlib.Path.is_file", return_value=True), patch(
+                "pathlib.Path.open", return_value=io.BytesIO(value)
+            ):
+                from pathlib import Path
+                _check_public_file(Path("receipt.json"))
+
+        check(json.dumps(self.report).encode())
+        with self.assertRaisesRegex(SourceStructureError, "Duplicate"):
+            check(b'{"not_admitted":true,"not_admitted":false}')
+        with self.assertRaisesRegex(SourceStructureError, "byte limit"):
+            check(b" " * (64 * 1024 + 1))
+
+
+    def test_public_cli_does_not_read_originals_or_echo_receipt(self) -> None:
+        output = io.StringIO()
+        with patch("sys.argv", ["marche", "--verify-aggregate-json", "receipt.json"]), patch(
+            "pathlib.Path.is_file", return_value=True
+        ), patch("pathlib.Path.open", return_value=io.BytesIO(json.dumps(self.report).encode())), patch(
+            "research_runners.marche_2022_component_damage_depth_bands_v0._read_original",
+            side_effect=AssertionError("original read attempted"),
+        ), contextlib.redirect_stdout(output):
+            self.assertEqual(main(), 0)
+        self.assertEqual(json.loads(output.getvalue()), {
+            "public_aggregate_consistent": True, "origin_attested": False, "model_admitted": False,
+        })
 
 
 if __name__ == "__main__":

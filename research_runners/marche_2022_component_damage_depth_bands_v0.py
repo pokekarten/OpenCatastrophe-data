@@ -245,17 +245,8 @@ def audit_sector(data: bytes, sector: str) -> dict:
     return _summarize(pairs, sector=sector)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--industrial-zip", required=True, type=Path)
-    parser.add_argument("--residential-zip", required=True, type=Path)
-    args = parser.parse_args()
-    try:
-        industrial = audit_sector(_read_original(args.industrial_zip, "industrial"), "industrial")
-        residential = audit_sector(_read_original(args.residential_zip, "residential"), "residential")
-    except (OSError, ValueError, SourceStructureError, ET.ParseError) as exc:
-        parser.error(str(exc))
-    print(json.dumps({
+def _aggregate_report(industrial: dict, residential: dict) -> dict:
+    return {
         "source_release": "10.5281/zenodo.17457884",
         "aggregation_only": True,
         "not_admitted": True,
@@ -263,7 +254,102 @@ def main() -> int:
         "selection_bias_adjusted": False,
         "industrial": industrial,
         "residential": residential,
-    }, sort_keys=True))
+    }
+
+
+def _canonical_json(value: object) -> str:
+    # Typed JSON equality distinguishes false/0 and true/1.
+    return json.dumps(value, sort_keys=True, allow_nan=False)
+
+
+def validate_aggregate_report(report: object) -> None:
+    """Check a public receipt's disclosure shape and arithmetic, not its origin."""
+    if type(report) is not dict:
+        raise SourceStructureError("Invalid public aggregate report")
+    summaries = {}
+    for sector, config in SOURCE.items():
+        summary = report.get(sector)
+        bins = summary.get("published_depth_bins") if type(summary) is dict else None
+        if type(bins) is not list or len(bins) != len(DEPTH_BINS):
+            raise SourceStructureError("Invalid public aggregate bins")
+        expected = _summarize([], sector=sector)
+        depth_bins = expected["published_depth_bins"]
+        disclosed = 0
+        for index, item in enumerate(bins):
+            if type(item) is not dict:
+                raise SourceStructureError("Invalid public aggregate cell")
+            if item.get("suppressed") is False:
+                n = item.get("surveyed_properties_with_both_values")
+                yes = item.get("reported_damage_yes")
+                if (type(n) is not int or type(yes) is not int
+                        or not MIN_BIN_N <= n <= config["expected"]["paired"]
+                        or yes < MIN_POSITIVE or n - yes < MIN_NEGATIVE):
+                    raise SourceStructureError("Invalid disclosed support or class counts")
+                disclosed += n
+                low, high = _wilson(yes, n)
+                depth_bins[index] = {
+                    "outside_depth_m": DEPTH_BINS[index], "suppressed": False,
+                    "surveyed_properties_with_both_values": n,
+                    "reported_damage_yes": yes,
+                    "observed_sample_fraction": round(yes / n, 4),
+                    "descriptive_wilson95_lower": round(low, 4),
+                    "descriptive_wilson95_upper": round(high, 4),
+                }
+        if disclosed > config["expected"]["paired"]:
+            raise SourceStructureError("Disclosed support exceeds source bounds")
+        summaries[sector] = expected
+    expected = _aggregate_report(summaries["industrial"], summaries["residential"])
+    if _canonical_json(report) != _canonical_json(expected):
+        raise SourceStructureError("Public aggregate shape, flags, or arithmetic disagree")
+
+
+def _unique_json_fields(pairs: list[tuple[str, object]]) -> dict:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise SourceStructureError("Duplicate public aggregate field")
+        result[key] = value
+    return result
+
+
+def _check_public_file(path: Path) -> None:
+    if not path.is_file():
+        raise SourceStructureError("Public aggregate must be a regular file")
+    limit = 64 * 1024
+    with path.open("rb") as source:
+        raw = source.read(limit + 1)
+    if len(raw) > limit:
+        raise SourceStructureError("Public aggregate exceeds byte limit")
+    report = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_json_fields)
+    validate_aggregate_report(report)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--industrial-zip", type=Path)
+    parser.add_argument("--residential-zip", type=Path)
+    parser.add_argument("--verify-aggregate-json", type=Path,
+                        help="Check aggregate schema/arithmetic without reading original ZIPs")
+    args = parser.parse_args()
+    if args.verify_aggregate_json is not None:
+        if args.industrial_zip is not None or args.residential_zip is not None:
+            parser.error("Choose either aggregate verification or both original ZIPs")
+        try:
+            _check_public_file(args.verify_aggregate_json)
+        except (OSError, ValueError, SourceStructureError, RecursionError):
+            parser.error("Public aggregate JSON failed safe validation")
+        print('{"public_aggregate_consistent": true, "origin_attested": false, "model_admitted": false}')
+        return 0
+    if args.industrial_zip is None or args.residential_zip is None:
+        parser.error("Both original ZIPs are required for an original audit")
+    try:
+        industrial = audit_sector(_read_original(args.industrial_zip, "industrial"), "industrial")
+        residential = audit_sector(_read_original(args.residential_zip, "residential"), "residential")
+        report = _aggregate_report(industrial, residential)
+        validate_aggregate_report(report)
+    except (OSError, ValueError, SourceStructureError, ET.ParseError) as exc:
+        parser.error(str(exc))
+    print(_canonical_json(report))
     return 0
 
 
