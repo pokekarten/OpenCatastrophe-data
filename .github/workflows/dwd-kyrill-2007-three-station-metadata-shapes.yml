@@ -47,6 +47,12 @@ jobs:
               --output "$tmp/Meta_Daten_zehn_min_fx_${id}.zip" \
               "$base/Meta_Daten_zehn_min_fx_${id}.zip"
           done
+          # Original-byte drift diagnostics only. Never print ZIP members or rows.
+          for id in 00433 01262 03379; do
+            file="$tmp/Meta_Daten_zehn_min_fx_${id}.zip"
+            printf 'DWD_STATION_METADATA_ORIGINAL station=%s bytes=%s sha256=%s\n' \
+              "$id" "$(wc -c < "$file")" "$(sha256sum "$file" | cut -d ' ' -f1)"
+          done
           python -m scripts.dwd_kyrill_2007_station_metadata_probe_v0 \
             --zip-00433 "$tmp/Meta_Daten_zehn_min_fx_00433.zip" \
             --zip-01262 "$tmp/Meta_Daten_zehn_min_fx_01262.zip" \
