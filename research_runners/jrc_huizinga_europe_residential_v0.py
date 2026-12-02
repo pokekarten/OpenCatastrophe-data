@@ -141,25 +141,48 @@ def evaluate_model_depths(knots, records):
             "maximum_damage_value_loaded": False, "records": output}
 
 
+def replay_reference_batch(knots):
+    """Fixed synthetic asset identities; expected values from the pinned original receipt."""
+    records = [
+        {"asset_id": "synthetic-dry", "depth": 0.0, "unit": "m"},
+        {"asset_id": "synthetic-interior", "depth": 0.75, "unit": "m"},
+        {"asset_id": "synthetic-upper", "depth": 6.0, "unit": "m"},
+    ]
+    result = evaluate_model_depths(knots, records)
+    actual = [record["fraction_of_reference_max_damage"] for record in result["records"]]
+    expected = (0.0, 0.325, 1.0)
+    if len(actual) != len(expected) or not all(
+            math.isclose(a, e, rel_tol=0.0, abs_tol=1e-12) for a, e in zip(actual, expected)):
+        raise ValueError("batch replay differs from the reviewed original reference values")
+    return result
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--workbook", type=Path, required=True)
-    cli.add_argument("--depth-m", type=float, help="optional explicit depth for a research sensitivity test")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--depth-m", type=float, help="optional explicit depth for a research sensitivity test")
+    mode.add_argument("--batch-replay", action="store_true",
+                      help="evaluate three fixed synthetic asset depths against the pinned reference")
     args = cli.parse_args()
     try:
         with args.workbook.open("rb") as stream:
             knots = read_original(stream.read(XLSX_SIZE + 1))
         value = None if args.depth_m is None else interpolate(knots, args.depth_m)
+        batch = replay_reference_batch(knots) if args.batch_replay else None
     except (OSError, ValueError, ET.ParseError, zipfile.BadZipFile) as exc:
         cli.error(str(exc))
-    print(json.dumps({
+    result = {
         "source_id": SOURCE_ID, "workbook_sha256": XLSX_SHA, "reference_region": "Europe",
         "asset_class": "residential_buildings", "curve_points": len(knots),
         "domain_m": [knots[0][0], knots[-1][0]], "input_depth_m": args.depth_m,
         "fraction_of_reference_max_damage": value,
         "evaluation": "piecewise_linear_no_extrapolation",
         "maximum_damage_value_loaded": False, "model_input_admitted": False,
-    }, allow_nan=False, sort_keys=True))
+    }
+    if batch is not None:
+        result["batch_replay"] = batch
+    print(json.dumps(result, allow_nan=False, sort_keys=True))
 
 
 if __name__ == "__main__":
