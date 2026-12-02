@@ -78,3 +78,20 @@ The new negative regression tests are synthetic; the original workbook
 has not been reacquired or replayed through the batch adapter in this
 follow-up. No model admission, licensing expansion, raw-data publication
 or monetary loss estimate follows from these changes.
+
+## Replaying the pinned original through the batch adapter
+
+With the previously acquired original XLSX available outside Git, run:
+
+```sh
+python -m research_runners.jrc_huizinga_europe_residential_v0 --workbook /private/jrc-huizinga-2017.xlsx --batch-replay
+```
+
+This checks the exact workbook identity before evaluating three synthetic
+asset depths (0, 0.75 and 6 m), compares the resulting fractions with the
+documented reference values, and exits nonzero on disagreement.
+The JSON output includes the original SHA-256, source identity, region,
+domain, batch records and explicit non-admission flags. No new external
+data are stored in Git. These synthetic identities are not exposure data.
+The command and its synthetic positive and negative regression controls
+do not establish that the original batch replay has already been executed.
