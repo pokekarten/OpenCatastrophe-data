@@ -21,6 +21,19 @@ MAX_PACKED = 4 * 1024 * 1024
 MAX_RAW = 16 * 1024 * 1024
 MAX_HEADER = 131100
 
+# Exact original member observations independently reproduced in trusted main
+# Actions runs 46297801562 and 46837241522. No source rows are committed.
+PINNED_CSV_MEMBERS = {
+    "d4871e9860eb279dd6f55f6c3979a21ca4d408f76107c76a74c2e65a8f266dfe": (
+        "1f0d86ba7408d91955eb6ac4e74dfd3cb7e8530dbeec5f16e81cb7ccfd102840",
+        3293029, 21602, "e78f9513",
+    ),
+    "94a960f207ec97d7887b16c555a49fe58b0e6609496879e4980f33bd558d2143": (
+        "8757107bdf8a696419936cbfe5b31fcebc357a5ea56867e8b9acb89ae5a17a89",
+        385957, 2675, "e6cfca0a",
+    ),
+}
+
 
 def fetch(start, length):
     if start < 0 or length <= 0 or length > max(SIZE, MAX_PACKED, MAX_HEADER) or start + length > FILE_SIZE:
@@ -138,25 +151,49 @@ def header_diagnostics(raw):
     }
 
 
+def pinned_structure(raw, identity):
+    """Attest exact known bytes and shape, not the semantics of any column."""
+    expected = PINNED_CSV_MEMBERS.get(identity["member_name_sha256"])
+    if expected is None:
+        raise ValueError("unreviewed CSV member identity")
+    sha, size, rows, crc = expected
+    if (len(raw) != size or hashlib.sha256(raw).hexdigest() != sha
+            or identity["crc32"] != crc or f"{zlib.crc32(raw):08x}" != crc):
+        raise ValueError("pinned CSV member byte identity drift")
+    result = header_diagnostics(raw)
+    if (result["columns"] != 10
+            or result["blank_header_positions"] != [0]
+            or result["duplicate_header_positions"]
+            or result["row_width_counts"] != {"10": rows}
+            or result["unnamed_first_column_sequence"] != "zero_based"):
+        raise ValueError("pinned CSV member structure drift")
+    return {
+        **identity, **result,
+        "rows": rows,
+        "status": "EXACT_ORIGINAL_STRUCTURE_VERIFIED",
+        "member_integrity_checked": True,
+        "semantic_schema_verified": False,
+        "unnamed_first_column_semantics_verified": False,
+    }
+
+
 def acquire():
     records = select_csv(fetch(OFFSET, SIZE))
     members = []
-    blocked = False
+    observed = set()
     for record in records:
         raw = member_bytes(record)
         identity = {"member_name_sha256": hashlib.sha256(record[0]).hexdigest(),
                     "crc32": f"{record[3]:08x}"}
-        try:
-            members.append({**identity, **profile(raw)})
-        except (ValueError, csv.Error):
-            blocked = True
-            diagnostic = {**identity, **header_diagnostics(raw),
-                          "status": "BLOCKED_SCHEMA", "member_integrity_checked": True}
-            print(json.dumps(diagnostic, sort_keys=True), flush=True)
-    if blocked:
-        raise ValueError("one or more original CSV schemas require review")
-    return {"evidence_class": "ORIGINAL_CSV_MEMBER_STRUCTURE_ONLY",
+        if identity["member_name_sha256"] in observed:
+            raise ValueError("duplicate original CSV member identity")
+        members.append(pinned_structure(raw, identity))
+        observed.add(identity["member_name_sha256"])
+    if observed != set(PINNED_CSV_MEMBERS):
+        raise ValueError("incomplete pinned original CSV member set")
+    return {"evidence_class": "PINNED_ORIGINAL_CSV_MEMBER_STRUCTURE_ONLY",
             "members": members, "archive_bytes_checked": False,
+            "semantic_schema_verified": False,
             "scientific_admitted": False, "original_asset_admitted": False}
 
 
