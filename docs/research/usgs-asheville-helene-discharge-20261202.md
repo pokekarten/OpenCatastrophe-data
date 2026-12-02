@@ -66,3 +66,57 @@ A single gauge/event cannot establish regional validity. Approved
 discharge can be estimated from stage rather than directly measured.
 This is neither inundation extent/depth nor observed losses, and no
 production model input is admitted.
+
+## Two same-hour NOAA operational comparisons
+
+The [NOAA configuration definition](https://water.noaa.gov/about/nwm)
+and [channel output definition](https://api.water.noaa.gov/about/output_file_contents)
+identify the Standard Open Loop companion as `analysis_assim_no_da`;
+the file's generic `analysis_and_assimilation` metadata alone does not
+identify this variant. The [NOAA data dissemination programme](https://www.noaa.gov/big-data-project-frequently-asked-questions)
+lists the public cloud distribution route. Attribution: NOAA/NWS National
+Water Model generated the open-loop outputs and USGS supplied the
+observations. Nothing here rebundles a provider file.
+
+Two bounded exact original objects returned HTTP 200 without redirects.
+Generation and provider-header MD5 were verified against locally computed
+MD5 and independent SHA-256. These are NOAA's single valid-time CONUS
+channel objects at 21:00 and 22:00 UTC on 27 September 2024, not the
+retrospective archive or modeled values at the 21:38 observation peak.
+
+| Original pinned object | Bytes | Provider MD5 (Base64) | Local SHA-256 |
+| --- | ---: | --- | --- |
+| [21:00 UTC, generation 1727473644319505](https://storage.googleapis.com/national-water-model/nwm.20240927/analysis_assim_no_da/nwm.t21z.analysis_assim_no_da.channel_rt.tm00.conus.nc?generation=1727473644319505) | 8,398,996 | `PiZxlqKeFKTy9dJrpimeHQ==` | `279542e9bea7b553c0e74efc01844515fd0414fd2663a85102e00018ebb3b15f` |
+| [22:00 UTC, generation 1727477260736516](https://storage.googleapis.com/national-water-model/nwm.20240927/analysis_assim_no_da/nwm.t22z.analysis_assim_no_da.channel_rt.tm00.conus.nc?generation=1727477260736516) | 8,395,924 | `lIXlgZ5LLmQ7+AtcpbZ8dA==` | `8607d0bebd8b777f3b5cf68785f6ff092fdbd0dfd65e5e619a824cadffcea82e` |
+
+Both originals declare NWM v3.0, code v5.3.0-alpha1, and CF-1.6.
+The numeric time axes and metadata agree (reference hours 18:00 and
+19:00 UTC respectively). Each 2,776,734-entry COMID axis contains exactly
+one 22162094. The offline replay reads packed integer streamflow and
+nudge only for that reach, verifies the exact CF fill, raw valid ranges,
+scale and zero offset, then applies the scale once. Nudge is zero at the
+reach in both objects; this is a consistency check, not the definition of
+open-loop. Only exact UTC hours appear in the paired output; the observed
+off-grid annual peak is labelled context only.
+
+| UTC on 2024-09-27 | NWM flow (m³/s) | Approved USGS flow (m³/s) | Relative difference |
+| --- | ---: | ---: | ---: |
+| 21:00 | 5,003.68 | 3,143.17 | +59.19% |
+| 22:00 | 5,398.02 | 3,143.17 | +71.74% |
+
+Use these comparisons as a reproducible check on two hours at one gauge.
+They do not estimate general model bias/skill or prove independence
+from model calibration or meteorological forcing. Do not equate discharge
+with flood extent, building-level depth or insurance loss.
+
+For replay, save only the four explicitly pinned/bounded provider responses
+to a temporary local directory; cap the two generation-pinned NetCDF
+requests at their exact sizes (do not follow redirects). Use netCDF4
+1.7.5.1.post1, as in the repository's existing NetCDF environment.
+
+```sh
+python -m research_runners.noaa_nwm_asheville_helene_v0 \\
+  --continuous /private/asheville-continuous.json --annual-peak /private/asheville-peak.json \\
+  --t21 /private/noaa-t21.nc --t22 /private/noaa-t22.nc
+python -m unittest tests.test_noaa_nwm_asheville_helene_v0
+```
