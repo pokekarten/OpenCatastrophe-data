@@ -108,3 +108,21 @@ class ReferenceCurveTests(unittest.TestCase):
         for records in ([], [base, base], [{"asset_id": "x", "depth": 0}]):
             with self.subTest(records=records), self.assertRaises(ValueError):
                 curve.evaluate_model_depths(points, records)
+
+    def test_extreme_numeric_depth_rejected_as_value_error(self):
+        points = self.parse()
+        for depth in (10**1000, -10**1000, True, None, "1",
+                      float("nan"), float("inf"), -float("inf")):
+            with self.subTest(depth=depth):
+                with self.assertRaises(ValueError):
+                    curve.interpolate(points, depth)
+                with self.assertRaises(ValueError):
+                    curve.evaluate_model_depths(points, [
+                        {"asset_id": "synthetic-a", "depth": depth, "unit": "m"}])
+
+    def test_whitespace_padded_asset_identity_rejected(self):
+        points = self.parse()
+        base = {"asset_id": "synthetic-a", "depth": .75, "unit": "m"}
+        for identifier in (" synthetic-a", "synthetic-a ", "\tsynthetic-a", "synthetic-a\n"):
+            with self.subTest(identifier=identifier), self.assertRaises(ValueError):
+                curve.evaluate_model_depths(points, [base, dict(base, asset_id=identifier)])
