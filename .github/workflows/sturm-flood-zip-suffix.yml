@@ -11,6 +11,8 @@ on:
       - 'tests/test_sturm_flood_zip_directory_v0.py'
       - 'research_runners/sturm_flood_csv_members_v0.py'
       - 'tests/test_sturm_flood_csv_members_v0.py'
+      - 'research_runners/sturm_flood_pairing_v0.py'
+      - 'tests/test_sturm_flood_pairing_v0.py'
       - '.github/workflows/sturm-flood-zip-suffix.yml'
   push:
     branches: [main]
@@ -22,6 +24,8 @@ on:
       - 'tests/test_sturm_flood_zip_directory_v0.py'
       - 'research_runners/sturm_flood_csv_members_v0.py'
       - 'tests/test_sturm_flood_csv_members_v0.py'
+      - 'research_runners/sturm_flood_pairing_v0.py'
+      - 'tests/test_sturm_flood_pairing_v0.py'
       - '.github/workflows/sturm-flood-zip-suffix.yml'
   workflow_dispatch:
 permissions:
@@ -35,7 +39,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Synthetic range and ZIP structure regression tests
-        run: python -m unittest tests.test_sturm_flood_zip_suffix_v0 tests.test_sturm_flood_zip_directory_v0 tests.test_sturm_flood_csv_members_v0 -v
+        run: python -m unittest tests.test_sturm_flood_zip_suffix_v0 tests.test_sturm_flood_zip_directory_v0 tests.test_sturm_flood_csv_members_v0 tests.test_sturm_flood_pairing_v0 -v
   original-suffix:
     needs: offline-contract
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
