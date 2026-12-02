@@ -23,7 +23,11 @@ SPDX-License-Identifier: Apache-2.0
 
 The layer advertises generic `GEOMETRY` with optional Z/M; the inspected sample contains 2D Polygon WKB variants. The class counts are 11:957, 12:237, 13:27, 14:3, 82:2, 83:1, 84:2 and 86:20. The published product models heights by building sub-area. The original sample disproves one-feature-equals-one-building: even class 11 repeats building keys. Direct feature counts, area sums and height differences are therefore not insured-building counts, deduplicated footprints or model height inputs. Coverage, temporal fitness, per-building union/topology, exact ground-footprint relation and independently validated height semantics remain open. No policy data, replacement values, database writes or model admission.
 
-A useful next step is a read-only, topology-checked dissolve for class 11 in the native CRS with separately reported excluded/overlapping parts, preserving original grouping uncertainty and publishing only aggregate QA. Do not equate the current sample with Vienna-wide coverage or use it for individual insurance decisions.
+## Independent topology and native-CRS aggregation check
+
+A second direct replay of the same pinned bytes evaluated only class 11 with GEOS 3.13.1 (CAPI 1.19.2). Using the native XY WKB, `GEOSisValid_r` accepted 955 of 957 parts and rejected two. Each invalid part belonged to a different source building key; each whole key was quarantined (no repair or partial geometry use). The remaining 173 keys yielded 155 valid Polygon unions and 18 valid MultiPolygon unions using `GEOSUnion_r`. Across those keys, part-sum and union-sum area both round to 110,756.834470 m²; no key had within-key overlap above a 0.000001 m² absolute tolerance. This does not test overlaps **between** separate keys. Neither raw geometries nor IDs or coordinates were saved or emitted. The stdlib runner below remains the repeatable structural stage; it does not claim that its 1,249 finite closed polygons are all topologically valid.
+
+This demonstrates a usable aggregation method on one official bounded example, **not** a citywide building count or admission as insured ground footprints. Verify source vintage/alignment and the ground-footprint meaning of class 11, and add independent controlled topology/dissolve tests before expanding to additional tiles. Do not use this sample for individual insurance decisions.
 
 ## Reproduce
 
