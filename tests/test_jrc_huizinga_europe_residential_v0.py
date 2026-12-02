@@ -126,3 +126,19 @@ class ReferenceCurveTests(unittest.TestCase):
         for identifier in (" synthetic-a", "synthetic-a ", "\tsynthetic-a", "synthetic-a\n"):
             with self.subTest(identifier=identifier), self.assertRaises(ValueError):
                 curve.evaluate_model_depths(points, [base, dict(base, asset_id=identifier)])
+
+    def test_batch_replay_checks_all_three_reference_values(self):
+        points = list(self.parse())
+        # Synthetic positive control, not the original workbook.
+        points[1] = (.5, .25)
+        points[2] = (1, .4)
+        points[3] = (1.5, .45)
+        result = curve.replay_reference_batch(points)
+        self.assertEqual(len(result["records"]), 3)
+        self.assertAlmostEqual(result["records"][1]["fraction_of_reference_max_damage"], .325)
+        self.assertFalse(result["model_input_admitted"])
+        self.assertFalse(result["maximum_damage_value_loaded"])
+
+    def test_batch_replay_rejects_mismatched_reference_fraction(self):
+        with self.assertRaisesRegex(ValueError, "batch replay differs"):
+            curve.replay_reference_batch(self.parse())
