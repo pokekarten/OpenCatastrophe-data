@@ -114,6 +114,27 @@ def interpolate(knots, depth_m):
     return knots[-1][1]
 
 
+def evaluate_model_depths(knots, records):
+    """Research-only residential depth-to-fraction adapter; no loss or admission."""
+    knots = checked_knots(knots)
+    if not isinstance(records, (list, tuple)) or not records:
+        raise ValueError("expected a nonempty batch of explicit depth records")
+    output, seen = [], set()
+    for record in records:
+        if not isinstance(record, dict) or set(record) != {"asset_id", "depth", "unit"}:
+            raise ValueError("expected asset_id, depth and explicit unit")
+        asset_id, depth = record["asset_id"], record["depth"]
+        if not isinstance(asset_id, str) or not asset_id.strip() or asset_id in seen:
+            raise ValueError("missing or duplicate asset identity")
+        if record["unit"] != "m" or type(depth) not in (int, float):
+            raise ValueError("expected a numeric depth in metres; missing is not zero")
+        seen.add(asset_id)
+        output.append({"asset_id": asset_id, "depth_m": depth,
+                       "fraction_of_reference_max_damage": interpolate(knots, depth)})
+    return {"asset_class": "residential_buildings", "model_input_admitted": False,
+            "maximum_damage_value_loaded": False, "records": output}
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--workbook", type=Path, required=True)
