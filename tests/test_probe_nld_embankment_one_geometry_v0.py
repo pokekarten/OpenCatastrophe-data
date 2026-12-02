@@ -121,6 +121,29 @@ class TestNldOneOriginalGeometry(unittest.TestCase):
         with self.assertRaises(GeometryCanaryError):
             validate_geometry_response(encode(data))
 
+    def test_embankment_ids_must_be_lossless_integer_join_keys(self):
+        for bad in (1.5, -1, True, "71", 2 ** 53, 10 ** 400,
+                    float("nan"), float("inf")):
+            row = make_fixture()
+            row["features"][0]["attributes"]["EMBANK_ID"] = bad
+            with self.subTest(value=str(bad)[:32]), self.assertRaises(GeometryCanaryError):
+                validate_geometry_response(encode(row))
+        for good in (0, 71, 71.0, (2 ** 53) - 1):
+            row = make_fixture()
+            row["features"][0]["attributes"]["EMBANK_ID"] = good
+            with self.subTest(good=good):
+                self.assertTrue(validate_geometry_response(encode(row))["one_feature"])
+
+    def test_oversized_json_integers_rejected_without_python_overflow(self):
+        for mutation in ("oid", "z"):
+            row = make_fixture()
+            if mutation == "oid":
+                row["features"][0]["attributes"]["OBJECTID"] = 10 ** 400
+            else:
+                row["features"][0]["geometry"]["paths"][0][0][2] = 10 ** 400
+            with self.subTest(mutation=mutation), self.assertRaises(GeometryCanaryError):
+                validate_geometry_response(encode(row))
+
     def test_bad_vertices_and_malformed_paths_fail_closed(self):
         bad_paths = [
             [], [[]], [[[0, 0, 1]]],
@@ -148,6 +171,14 @@ class TestNldOneOriginalGeometry(unittest.TestCase):
         for value in cases:
             with self.subTest(raw=value[:20]), self.assertRaises(GeometryCanaryError):
                 validate_geometry_response(value)
+
+    def test_hidden_json_exponent_overflow_is_rejected(self):
+        body = encode(make_fixture())[:-1] + b',"provider_overflow":1e999}'
+        with self.assertRaisesRegex(GeometryCanaryError, "non-finite JSON exponent"):
+            validate_geometry_response(body)
+        huge = encode(make_fixture())[:-1] + b',"hidden":' + b"9" * 5000 + b"}"
+        with self.assertRaisesRegex(GeometryCanaryError, "invalid JSON source response"):
+            validate_geometry_response(huge)
 
     def test_original_transport_fixed_endpoint_status_size_and_hash(self):
         body = encode(make_fixture())
@@ -191,6 +222,31 @@ class TestNldOneOriginalGeometry(unittest.TestCase):
             get_one_original_geometry(RedirectOpener())
         with self.assertRaises(GeometryCanaryError):
             NoRedirect().redirect_request(None, None, 302, "redirect", {}, "https://host.invalid")
+
+        class CustomHeadersOpener(Opener):
+            def __init__(self, headers):
+                self.headers = headers
+            def open(self, request, timeout):
+                class CustomResponse(Response):
+                    headers = self.headers
+                return CustomResponse()
+
+        for invalid in (
+            {"Content-Type": "application/jsonp"},
+            {"Content-Type": "text/plain-vendor"},
+            {"Content-Type": "application/json", "Content-Length": "-1"},
+            {"Content-Type": "application/json", "Content-Length": "NaN"},
+            {"Content-Type": "application/json", "Content-Length": str(MAX_BYTES + 1)},
+            {"Content-Type": "application/json", "Content-Length": "9" * 5000},
+            {"Content-Type": "application/json", "Content-Length": str(len(body) - 1)},
+            {"Content-Type": "application/json", "Content-Length": str(len(body) + 1)},
+        ):
+            with self.subTest(headers=invalid), self.assertRaises(GeometryCanaryError):
+                get_one_original_geometry(CustomHeadersOpener(invalid))
+        good = {"Content-Type": "application/json; charset=utf-8",
+                "Content-Length": str(len(body))}
+        self.assertEqual(get_one_original_geometry(CustomHeadersOpener(good))[
+            "original_response_sha256"], result["original_response_sha256"])
 
     def test_cli_never_reads_network_without_opt_in(self):
         with patch(

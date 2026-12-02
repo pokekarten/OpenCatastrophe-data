@@ -29,6 +29,8 @@ MAX_BYTES = 32768
 MAX_VERTICES = 4096
 MAX_PATHS = 64
 TIMEOUT_SECONDS = 15
+# JSON doubles cannot preserve consecutive integer identifiers above 2**53-1.
+MAX_EXACT_JSON_INTEGER_ID = (1 << 53) - 1
 
 
 class GeometryCanaryError(ValueError):
@@ -53,8 +55,31 @@ def _reject_constant(value):
     raise GeometryCanaryError("non-finite JSON number")
 
 
+def _finite_json_float(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value):
+        raise GeometryCanaryError("non-finite JSON exponent")
+    return value
+
+
 def _finite_number(value):
-    return type(value) in (int, float) and math.isfinite(value)
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, ValueError):
+        # Legal JSON integers can be bigger than Python's float range.
+        return False
+
+
+def _exact_double_join_id(value):
+    # The ArcGIS schema stores EMBANK_ID as Double, but this is an identity
+    # *join key*, not a physical measurement. A fraction or >53-bit integer
+    # cannot be losslessly represented as a JSON double identifier.
+    return (type(value) in (int, float)
+            and 0 <= value <= MAX_EXACT_JSON_INTEGER_ID
+            and _finite_number(value)
+            and value == int(value))
 
 
 def validate_geometry_response(raw: bytes) -> dict[str, object]:
@@ -67,8 +92,11 @@ def validate_geometry_response(raw: bytes) -> dict[str, object]:
             raw.decode("utf-8"),
             object_pairs_hook=_unique_pairs,
             parse_constant=_reject_constant,
+            parse_float=_finite_json_float,
         )
-    except (UnicodeError, json.JSONDecodeError) as exc:
+    except GeometryCanaryError:
+        raise
+    except (UnicodeError, ValueError) as exc:
         raise GeometryCanaryError("invalid JSON source response") from exc
     if not isinstance(data, dict) or "error" in data:
         raise GeometryCanaryError("unexpected ArcGIS response or error")
@@ -102,10 +130,10 @@ def validate_geometry_response(raw: bytes) -> dict[str, object]:
     if not isinstance(attributes, dict) or set(attributes) != {"OBJECTID", "EMBANK_ID"}:
         raise GeometryCanaryError("unexpected source attributes")
     oid = attributes["OBJECTID"]
-    if type(oid) is not int or oid < 0:
+    if type(oid) is not int or not 0 <= oid <= MAX_EXACT_JSON_INTEGER_ID:
         raise GeometryCanaryError("invalid OBJECTID")
     embank_id = attributes["EMBANK_ID"]
-    if not _finite_number(embank_id) or embank_id < 0:
+    if not _exact_double_join_id(embank_id):
         raise GeometryCanaryError("invalid EMBANK_ID")
     geom = feature["geometry"]
     if not isinstance(geom, dict) or geom.get("hasZ") is not True:
@@ -170,10 +198,19 @@ def get_one_original_geometry(opener=None) -> dict[str, object]:
                 raise GeometryCanaryError("unexpected original HTTP status or URL")
             if response.headers.get("Content-Encoding", "identity").lower() != "identity":
                 raise GeometryCanaryError("compressed response forbidden")
-            ctype = response.headers.get("Content-Type", "").lower()
-            if not (ctype.startswith("application/json") or ctype.startswith("text/plain")):
+            ctype = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            if ctype not in ("application/json", "text/plain"):
                 raise GeometryCanaryError("unexpected content type")
+            declared = response.headers.get("Content-Length")
+            if declared is not None and (
+                type(declared) is not str or not declared.isascii()
+                or not declared.isdecimal() or len(declared) > len(str(MAX_BYTES))
+                or int(declared) > MAX_BYTES
+            ):
+                raise GeometryCanaryError("invalid original Content-Length")
             raw = response.read(MAX_BYTES + 1)
+            if declared is not None and len(raw) != int(declared):
+                raise GeometryCanaryError("original response Content-Length mismatch")
     except (OSError, urllib.error.URLError) as exc:
         raise GeometryCanaryError("original provider request failed") from exc
     summary = validate_geometry_response(raw)

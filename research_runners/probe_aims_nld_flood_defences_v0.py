@@ -19,6 +19,7 @@ from dataclasses import dataclass
 
 MAX_BYTES = 8192
 TIMEOUT_SECONDS = 15
+MAX_EXACT_JSON_INTEGER_ID = (1 << 53) - 1
 
 
 @dataclass(frozen=True)
@@ -81,14 +82,25 @@ def _reject_constant(value):
     raise ProbeFailure("non-finite JSON number")
 
 
+def _finite_json_float(token: str) -> float:
+    # 1e999 is valid JSON syntax but Python otherwise decodes it to infinity.
+    value = float(token)
+    if not math.isfinite(value):
+        raise ProbeFailure("non-finite JSON exponent")
+    return value
+
+
 def validate_payload(raw: bytes, target: Target) -> dict[str, str | int]:
     if not raw or len(raw) > MAX_BYTES:
         raise ProbeFailure("empty or oversized provider response")
     if raw.lstrip().startswith((b"<", b"<!")):
         raise ProbeFailure("HTML/XML is not ArcGIS JSON")
     try:
-        data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs, parse_constant=_reject_constant)
-    except (UnicodeError, json.JSONDecodeError) as exc:
+        data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs,
+                          parse_constant=_reject_constant, parse_float=_finite_json_float)
+    except ProbeFailure:
+        raise
+    except (UnicodeError, ValueError) as exc:
         raise ProbeFailure("not valid UTF-8 JSON") from exc
     if not isinstance(data, dict) or "error" in data:
         raise ProbeFailure("ArcGIS error or non-object response")
@@ -117,12 +129,16 @@ def validate_payload(raw: bytes, target: Target) -> dict[str, str | int]:
     attrs = features[0].get("attributes")
     if not isinstance(attrs, dict) or set(attrs) != set(expected_names):
         raise ProbeFailure("unexpected record attributes")
-    if type(attrs[target.oid]) is not int or attrs[target.oid] < 0:
+    if (type(attrs[target.oid]) is not int
+            or not 0 <= attrs[target.oid] <= MAX_EXACT_JSON_INTEGER_ID):
         raise ProbeFailure("invalid OBJECTID")
     if target.identity_field:
         value = attrs[target.identity_field]
         if value is not None and (
-            type(value) not in (int, float) or not math.isfinite(value) or value < 0
+            type(value) not in (int, float)
+            or not 0 <= value <= MAX_EXACT_JSON_INTEGER_ID
+            or (type(value) is float and not math.isfinite(value))
+            or value != int(value)
         ):
             raise ProbeFailure("invalid embankment join-field value")
     if "exceededTransferLimit" in data and type(data["exceededTransferLimit"]) is not bool:
@@ -149,10 +165,19 @@ def get_one(target: Target, opener=None) -> dict[str, str | int]:
                 raise ProbeFailure("unexpected HTTP status or response URL")
             if response.headers.get("Content-Encoding", "identity").lower() != "identity":
                 raise ProbeFailure("compressed responses forbidden")
-            content_type = response.headers.get("Content-Type", "").lower()
-            if not (content_type.startswith("application/json") or content_type.startswith("text/plain")):
+            content_type = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            if content_type not in ("application/json", "text/plain"):
                 raise ProbeFailure("unexpected content type")
+            declared = response.headers.get("Content-Length")
+            if declared is not None and (
+                type(declared) is not str or not declared.isascii()
+                or not declared.isdecimal() or len(declared) > len(str(MAX_BYTES))
+                or int(declared) > MAX_BYTES
+            ):
+                raise ProbeFailure("invalid declared response Content-Length")
             body = response.read(MAX_BYTES + 1)
+            if declared is not None and len(body) != int(declared):
+                raise ProbeFailure("original response Content-Length mismatch")
     except (OSError, urllib.error.URLError) as exc:
         raise ProbeFailure("network read failed") from exc
     summary = validate_payload(body, target)

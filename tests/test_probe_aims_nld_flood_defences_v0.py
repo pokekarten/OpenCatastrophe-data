@@ -62,6 +62,15 @@ class TestFloodDefenceProbe(unittest.TestCase):
             with self.assertRaises(ProbeFailure):
                 validate_payload(raw, TARGETS[0])
 
+    def test_hidden_json_exponent_overflow_is_rejected(self):
+        target = TARGETS[2]
+        raw = encoded(fixture(target))[:-1] + b',"unrelated_provider_number":1e999}'
+        with self.assertRaisesRegex(ProbeFailure, "non-finite JSON exponent"):
+            validate_payload(raw, target)
+        oversized_integer = encoded(fixture(target))[:-1] + b',"hidden":' + b"9" * 5000 + b"}"
+        with self.assertRaisesRegex(ProbeFailure, "not valid UTF-8 JSON"):
+            validate_payload(oversized_integer, target)
+
     def test_rejects_schema_drift(self):
         target = TARGETS[0]
         for key, bad in (
@@ -110,6 +119,24 @@ class TestFloodDefenceProbe(unittest.TestCase):
         nullable = fixture(target)
         nullable["features"][0]["attributes"]["EMBANK_ID"] = None
         self.assertFalse(validate_payload(encoded(nullable), target)["join_id_present"])
+
+    def test_join_identifier_is_lossless_integer_even_when_esri_double(self):
+        target = TARGETS[2]
+        for bad in (129.5, 2 ** 53, 10 ** 400, True, -1, "129",
+                    float("inf"), float("nan")):
+            row = fixture(target)
+            row["features"][0]["attributes"]["EMBANK_ID"] = bad
+            with self.subTest(bad=str(bad)[:25]), self.assertRaises(ProbeFailure):
+                validate_payload(encoded(row), target)
+        for good in (0, 129, 129.0, (2 ** 53) - 1):
+            row = fixture(target)
+            row["features"][0]["attributes"]["EMBANK_ID"] = good
+            with self.subTest(good=good):
+                self.assertTrue(validate_payload(encoded(row), target)["join_id_present"])
+        row = fixture(target)
+        row["features"][0]["attributes"]["OBJECTID"] = 10 ** 400
+        with self.assertRaises(ProbeFailure):
+            validate_payload(encoded(row), target)
 
     def test_rejects_two_returned_features(self):
         payload = fixture(TARGETS[1])
@@ -192,6 +219,32 @@ class TestFloodDefenceProbe(unittest.TestCase):
 
         with self.assertRaises(ProbeFailure):
             get_one(target, WrongURLOpener())
+
+        class CustomHeadersOpener(Opener):
+            def __init__(self, headers):
+                self.headers = headers
+            def open(self, request, timeout):
+                class CustomResponse(Response):
+                    headers = self.headers
+                return CustomResponse()
+
+        for invalid in (
+            {"Content-Type": "application/jsonp"},
+            {"Content-Type": "text/plainness"},
+            {"Content-Type": "application/json", "Content-Length": "-1"},
+            {"Content-Type": "application/json", "Content-Length": "invalid"},
+            {"Content-Type": "application/json", "Content-Length": str(MAX_BYTES + 1)},
+            {"Content-Type": "application/json", "Content-Length": "9" * 5000},
+            {"Content-Type": "application/json", "Content-Length": str(len(body) + 1)},
+            {"Content-Type": "application/json", "Content-Length": str(len(body) - 1)},
+        ):
+            with self.subTest(headers=invalid), self.assertRaises(ProbeFailure):
+                get_one(target, CustomHeadersOpener(invalid))
+
+        valid_headers = {"Content-Type": "application/json; charset=utf-8",
+                         "Content-Length": str(len(body))}
+        self.assertEqual(len(get_one(target, CustomHeadersOpener(valid_headers))[
+            "original_response_sha256"]), 64)
 
 
 if __name__ == "__main__":

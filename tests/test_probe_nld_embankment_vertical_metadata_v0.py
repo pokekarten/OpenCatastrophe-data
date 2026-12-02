@@ -37,7 +37,14 @@ def fixture():
         "isDataVersioned": True,
         "isDataArchived": False,
         "archivingInfo": {"supportsQueryWithHistoricMoment": False},
-        "sourceSpatialReference": {"wkid": 4269},
+        "spatialReference": {
+            "wkid": 4269, "vcsWkid": 105703, "latestVcsWkid": 6360,
+            "zUnits": 3048.0060960121905,
+        },
+        "sourceSpatialReference": {
+            "wkid": 4269, "vcsWkid": 105703, "latestVcsWkid": 6360,
+            "zUnits": 3048.0060960121905,
+        },
         "heightModelInfo": dict(height),
         "sourceHeightModelInfo": dict(height),
         "fields": [
@@ -62,6 +69,10 @@ class TestNldEmbankmentVerticalMetadata(unittest.TestCase):
         self.assertEqual(report["horizontal_crs"], "EPSG:4269")
         self.assertEqual(report["vertical_crs"], "NAVD88_height_(ftUS)")
         self.assertEqual(report["service_height_unit"], "us-foot")
+        self.assertEqual(report["service_vcs_wkid"], 105703)
+        self.assertEqual(report["service_latest_vcs_wkid"], 6360)
+        self.assertTrue(report["source_vertical_crs_views_consistent"])
+        self.assertTrue(report["z_storage_resolution_verified_not_unit_conversion"])
         self.assertEqual(DICTIONARY_REFERENCE_UNIT, "international-foot")
         self.assertTrue(report["unit_conflict_unresolved"])
         self.assertTrue(report["service_is_data_versioned"])
@@ -103,6 +114,27 @@ class TestNldEmbankmentVerticalMetadata(unittest.TestCase):
         with self.assertRaises(PreflightError):
             validate_metadata(encode(d))
 
+    def test_independent_vertical_crs_views_reject_drift_and_bad_storage_units(self):
+        for where in ("spatialReference", "sourceSpatialReference"):
+            for key, bad in (
+                ("wkid", 4326), ("wkid", True),
+                ("vcsWkid", 6360), ("vcsWkid", True),
+                ("latestVcsWkid", 105703), ("latestVcsWkid", 6360.0),
+                ("zUnits", -1), ("zUnits", "3048.006"),
+                ("zUnits", 10000), ("zUnits", True),
+                ("zUnits", float("inf")), ("zUnits", 10 ** 400),
+                ("zUnits", -(10 ** 400)),
+            ):
+                d = fixture()
+                d[where][key] = bad
+                with self.subTest(where=where, key=key, bad=bad), self.assertRaises(PreflightError):
+                    validate_metadata(encode(d))
+            for missing in ("vcsWkid", "latestVcsWkid", "zUnits"):
+                d = fixture()
+                d[where].pop(missing)
+                with self.subTest(where=where, missing=missing), self.assertRaises(PreflightError):
+                    validate_metadata(encode(d))
+
     def test_join_and_survey_schema_drift_fail_closed(self):
         for change in ("missing", "wrong_type", "duplicate", "invalid"):
             data = fixture()
@@ -133,6 +165,11 @@ class TestNldEmbankmentVerticalMetadata(unittest.TestCase):
         raw = encode(fixture())[:-1] + b',"unexpected_value":1e999}'
         with self.assertRaisesRegex(PreflightError, "non-finite JSON number"):
             validate_metadata(raw)
+
+    def test_huge_json_integer_is_controlled_source_failure(self):
+        huge = encode(fixture())[:-1] + b',"unrelated":' + b"9" * 5000 + b"}"
+        with self.assertRaisesRegex(PreflightError, "invalid JSON metadata"):
+            validate_metadata(huge)
 
     def test_transport_fixed_origin_size_and_hash_without_raw_values(self):
         raw = encode(fixture())
@@ -175,6 +212,31 @@ class TestNldEmbankmentVerticalMetadata(unittest.TestCase):
 
         with self.assertRaises(PreflightError):
             get_original_metadata(WrongURLOpener())
+
+        class CustomHeadersOpener(Opener):
+            def __init__(self, headers):
+                self.headers = headers
+            def open(self, request, timeout):
+                class CustomResponse(Response):
+                    headers = self.headers
+                return CustomResponse()
+
+        for invalid in (
+            {"Content-Type": "application/jsonp"},
+            {"Content-Type": "text/plain-vendor"},
+            {"Content-Type": "application/json", "Content-Length": "-1"},
+            {"Content-Type": "application/json", "Content-Length": "NaN"},
+            {"Content-Type": "application/json", "Content-Length": str(MAX_BYTES + 1)},
+            {"Content-Type": "application/json", "Content-Length": "9" * 5000},
+            {"Content-Type": "application/json", "Content-Length": str(len(raw) - 1)},
+            {"Content-Type": "application/json", "Content-Length": str(len(raw) + 1)},
+        ):
+            with self.subTest(headers=invalid), self.assertRaises(PreflightError):
+                get_original_metadata(CustomHeadersOpener(invalid))
+        good = {"Content-Type": "application/json; charset=utf-8",
+                "Content-Length": str(len(raw))}
+        self.assertEqual(get_original_metadata(CustomHeadersOpener(good))[
+            "original_response_sha256"], report["original_response_sha256"])
 
     def test_no_redirect_and_no_implicit_network_access(self):
         with self.assertRaises(PreflightError):
