@@ -92,6 +92,38 @@ This establishes a useful regional exposure path for a future raster/portfolio
 adapter, while identifying the missing conversion steps. It does not replace
 observed building-level values or calibrate the existing point-building model.
 
+### Acquired JRC raster and response-mixture contradiction
+
+The exact land-use product used by the CLIMAAX workflow was also downloaded
+from the JRC's pinned `VER2026-07-15` directory. Its source, CC BY 4.0 notice,
+revision, size, SHA-256, raster transform and point-lookups are recorded in the
+[machine-readable raster audit](windstorm-europe-luisa2018-raster-audit-v0.md); its
+companion TOML manifest is `research/windstorm_europe_luisa2018_raster_audit_v0.toml`.
+The TIFF is 50 m in EPSG:3035, 130,000 × 92,000 pixels, one int32 band with
+zero nodata. It is about 1 GB and remains a local original, not a Git asset.
+London, Paris and Cologne fixture coordinates resolve to LUISA codes 1210,
+1111 and 1210 respectively. A point pixel is only a land-use proxy and is not
+a building footprint or validated building classification.
+
+The downloaded construction curve CSV has its second and third columns named
+`outbuilding strong` and `outbuilding`, whereas the published CLIMAAX notebook
+sets its `building_types` list to `outbuilding` then `strong outbuilding` and
+combines them with positional `iloc[:, 1]` and `iloc[:, 2]`. Under the literal
+column names, the two weights are reversed. An earlier note incorrectly
+presented 0.40% versus 2.75% as complete LUISA class-2110 curves; those values
+are only the disputed regular-outbuilding component. Class 2110 also has a
+50% weakest-outbuilding share. At 40 m/s the complete name-resolved curve is
+29.40%; exact notebook positional reproduction is 31.75%, a 2.35 percentage-
+point difference. A source-pinned comparison across all 46 classes and 141
+wind-speed knots finds the mappings differ for 29 classes, with a maximum
+absolute difference of 32.5 percentage points. Upstream history confirms the
+label/order ambiguity was present in the first available 2023 curve file and
+notebook and persists in the pinned 2026 source; it does not reveal the
+authors' intended correction. Therefore neither mixed curve is promoted.
+The existing explicit single-response path remains unaffected. See the
+[corrected full-class comparison](windstorm-europe-luisa-mixture-sensitivity-v0.md)
+and audit TOML for per-class results and hashes.
+
 ## What changed in the model
 
 - Per-building response IDs replace the assumption of one response curve
