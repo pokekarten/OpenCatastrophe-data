@@ -10,10 +10,17 @@ from research_runners import nrw_hqhaeufig_zip_sample_v0 as sample
 
 class BoundedSampleTests(unittest.TestCase):
     def test_partial_and_impostor_ranges_rejected(self):
-        for suffix, window in ((b'', b''), (bytes(sample.SUFFIX_SIZE), bytes(sample.WINDOW_SIZE)),
-                               (bytes(sample.SUFFIX_SIZE + 1), bytes(sample.WINDOW_SIZE))):
-            with self.subTest(lengths=(len(suffix), len(window))), self.assertRaises(ValueError):
-                sample.inspect(suffix, window)
+        for pinned in sample.SAMPLES.values():
+            for suffix, window in ((b'', b''), (bytes(sample.SUFFIX_SIZE), bytes(pinned.window_size)),
+                                   (bytes(sample.SUFFIX_SIZE + 1), bytes(pinned.window_size))):
+                with self.subTest(tile=pinned.name, lengths=(len(suffix), len(window))), self.assertRaises(ValueError):
+                    sample.inspect(suffix, window, pinned)
+
+    def test_reference_windows_not_interchangeable(self):
+        # Even with an otherwise exact suffix, a Lohgraben-size range is not a Strunde capture.
+        with patch.object(sample, "digest", side_effect=[sample.SUFFIX_SHA, sample.LOHGRABEN.window_sha]):
+            with self.assertRaisesRegex(ValueError, "identity or size drift"):
+                sample.inspect(bytes(sample.SUFFIX_SIZE), bytes(sample.LOHGRABEN.window_size), sample.STRUNDE)
 
     def test_schema_keeps_unknown_unit_separate_from_pixel_size(self):
         profile = {"driverShortName": "GTiff", "size": [390, 278],

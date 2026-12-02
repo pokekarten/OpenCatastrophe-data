@@ -482,3 +482,67 @@ python -m research_runners.nrw_hqhaeufig_zip_sample_v0 \
 ```
 
 No raw provider files, unrelated data or production Neon writes.
+
+### Cologne Strunde HQ-family footprint sample
+
+The [district authority's Cologne fact sheet, pp. 2–3](https://www.flussgebiete.nrw.de/system/files/atoms/files/hwrm_nrw_steckbrief_koeln.pdf)
+lists Rhein, Strunde, Frankenforstbach and Mutzbach for Cologne. The pinned
+HQ10–50 flood-area depth central directory contains members for all four.
+This is a name match only for Rhein, Frankenforstbach and Mutzbach; they were
+not decoded or spatially tested.
+
+For Strunde the exact same archive also returned HTTP 206 with Content-Range
+`148302527-148722026/1962764228` and the same ETag as the suffix; 419,500
+response bytes (SHA-256 `4c0b3437fa6b6e7913f2723568d444dae945b429369f37f96db1ec9a9d970b02`).
+The original `tiefen_hohew/273568_Strunde_A00.tif` passed local header,
+DEFLATE, CRC32 and SHA-256 checks. It is an 8949 × 3873 Float32 single-band
+EPSG:25832 raster with 1 m pixels, declared NoData 0 and no band unit.
+Run the ZIP verifier above with `--sample strunde` and the new range instead
+of the Lohgraben member window.
+
+An independent municipal boundary was obtained from the [official Geobasis NRW
+DVG1 service](https://data.gov.de/suche/daten/digitale-verwaltungsgrenzen-nw-hohe-stutzpunktdichte00bd7)
+(DL-DE Zero 2.0, separate from the hazard archive terms), using the
+[publisher's documented attribute filter pattern](https://www.bezreg-koeln.nrw.de/system/files/media/document/file/geobasis_webdienste_anleitung_wfs.pdf#page=11).
+For a bounded local replay, use one WFS GetFeature request, no redirect,
+a 1 MB cap and no paging:
+
+```sh
+curl -fsS --max-time 12 --max-filesize 1000000 -G \
+  'https://www.wfs.nrw.de/geobasis/wfs_nw_dvg' \
+  --data 'SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=nw_dvg1_gem&COUNT=2&SRSNAME=urn:ogc:def:crs:EPSG::25832' \
+  --data-urlencode 'FILTER=<Filter><PropertyIsEqualTo><ValueReference>GN</ValueReference><Literal>Köln</Literal></PropertyIsEqualTo></Filter>' \
+  -o /private/cologne-dvg1.gml
+```
+
+The 132,629-byte original WFS 2.0 response had one matched and returned
+feature, `nw_dvg1_gem.05315000`, `GN=Köln`, `KN=05315000`, `ART=G`,
+`STAND=20251112`, native EPSG:25832. The response includes a dynamic
+timestamp. A cell-centre comparison against the valid original municipal
+polygon (not merely its bounding box) found **45,787 finite, positive,
+non-NoData cells inside Cologne**; stored values were approximately
+0.00010–1.75234. Another 45,618 such cells were outside it. This proves
+geographic overlap for one fluvial hazard scenario family, not citywide flood
+coverage, observations of one actual event, or building-level flood depth.
+Zero/NoData is not evidence that a location was modelled and found dry.
+
+The full ZIP-to-boundary replay runs locally (Python with GDAL/OGR and NumPy)
+and returns only aggregate diagnostics. The geometry pin is little-endian
+WKB plus separately validated municipality attributes; it ignores the
+changing WFS response timestamp, not geometry or release date.
+
+```sh
+python -m research_runners.nrw_strunde_cologne_overlay_v0 \
+  --suffix /private/nrw-suffix.bin --tile-window /private/strunde-window.bin \
+  --boundary /private/cologne-dvg1.gml
+```
+
+The [official NRW map guide, p. 2](https://flussgebiete.nrw.de/system/files/media/document/file/lesehilfe_hwgk_hwrk_v4_20250523_rev-c.pdf)
+distinguishes ordinary inundation from conditional areas behind technical flood
+protection that could flood if protection fails or is exceeded. Keep the
+separately named flood-area and at-risk-area depth distributions distinct.
+The [official catalogue](https://open.nrw/dataset/053549cf-b9c4-4633-80f9-680888ae5a04)
+grouping is HQ10–50, not a single recurrence rate. Release metadata and native
+grid metres alone do not validate the vertical unit, underlying model vintage,
+exact Strunde reach-level probability, or treatment of local structures.
+No original bytes or production database writes; no vulnerability or loss use.
