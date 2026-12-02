@@ -1,0 +1,34 @@
+<!--
+SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+SPDX-License-Identifier: Apache-2.0
+
+GENERATED FILE — DO NOT EDIT DIRECTLY
+Canonical source: landscape/sources-kit-ahr-extent-20261202.json
+Renderer: scripts/render_public_views.py
+Change the canonical JSON and run `python scripts/render_public_views.py --write`.
+-->
+
+# Source landscape: `sources-kit-ahr-extent-20261202.json`
+
+> This Markdown file is a deterministic human-readable projection of the canonical JSON file named above. It does not create a second source of truth or change admission, rights or scientific-review state.
+
+**Schema version:** `1.0.0`  
+**Review date:** `2026-12-02`  
+**Purpose:** Non-admission evidence for testable but coverage-limited 2021 Ahr inundation reconstruction.
+
+**Entries:** 1
+
+## KIT Ahr July 2021 reconstructed inundation (Zenodo v1)
+
+**Candidate ID:** `de.kit.ahr.july2021.composite-inundation.v1`  
+**Provider:** Susanna Mohr, Andreas M. Schäfer and Julian F. D. Quinting / Karlsruhe Institute of Technology  
+**Categories:** `germany`, `ahr`, `river_flood`, `observed_extent`, `remote_sensing`, `gis`  
+**Spatial scope:** Whole ZIP layer exceeds the published Ahr reach. The study describes Antweiler to Sinzig excluding places without imagery. No exact coverage mask verified.  
+**Temporal scope:** July 2021 flood based on Mohr et al. (2023), not 2022 despite literal archive name; mosaic of multiple sources/dates, no feature observation time field.  
+**Resolution / granularity:** One WGS84 EPSG:4326 Polygon layer with 132 features; source and area attributes only. A source coverage mask and observation-time flags are not included in the audited shapefile.  
+**Potential roles:** `positive_inundation_extent_reference`, `coverage_qualified_hazard_model_footprint_validation_candidate`  
+**Access hint:** `official_author_deposit_public_cc_by_4_0_exact_zip_original_decoded_no_model_admission`  
+**Authoritative source:** <https://zenodo.org/records/7357466>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Exact Zenodo author release Inundation_Area_July2022_RiverAhr.zip 43721 bytes, original publisher MD5 d503af50a78c4767661df366c930f6dc and checked SHA-256 e485529ab13de82071a987949cbb7dbceefb681e9bdf958601da2f1d7089c659. The separate RADAR4KIT bag DOI 10.35097/1406 advertises CC BY-SA 4.0; this is the independently linked Zenodo v1 CC BY 4.0 distribution (DOI 10.5445/IR/1000152962), not that bag or evidence that their bytes match. Mohr et al. https://doi.org/10.5194/nhess-23-525-2023 Sect. 4.1 and Fig. 10 report about 17 square km for the Ahr reach outside imagery gaps. GDAL 3.10.3 checked original schema/CRS and 132/132 geometries valid and binary distinct. Union area (EPSG:3035) of the entire layer is 49.30668 square km. An explicitly diagnostic longitude/latitude rectangle 6.7,50.35,7.4,50.60 intersects 74 features and has 17.85871 square km union; similarity to the paper amount cannot certify the exact reach, extent or observed coverage. No dry truth outside mapped polygons, common-time peak, depth, discharge, insurance loss, or independent holdout proven. Before model scoring obtain a defined observed-support mask and matching model footprint for the same event/reach; account for shared imagery. Reproduce using research_runners/kit_ahr_2021_extent_scope_v0.py; no original data or source attributes published here.
