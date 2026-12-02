@@ -14,9 +14,9 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 
 **Schema version:** `1.0.0`  
 **Review date:** `2026-12-02`  
-**Purpose:** Non-admission evidence for a coverage-limited 2021 Ahr inundation reconstruction and a separate simulated maximum-depth counterpart.
+**Purpose:** Non-admission evidence for the 2021 Ahr inundation reconstruction, simulated depth pair and a separate CEMS observation-support diagnostic.
 
-**Entries:** 2
+**Entries:** 3
 
 ## KIT Ahr July 2021 reconstructed inundation (Zenodo v1)
 
@@ -47,3 +47,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Heiko Apel (2021), GFZ Data Services v1, CC BY 4.0. Original distribution 2021-005_Apel_Data_Altenahr-Sinzig.zip fetched once bounded, 6324743 bytes SHA-256 b4c59ee84446ac71b68d96c29e6c87670b783fbb45ccdd29a112a47757dc689b. Only two exact source ASC members replayed by research_runners/gfz_ahr_rim2d_depth_pair_v0.py; same grid and all 1412100 cells numeric, no declared NoData cells encountered, zero depth is a simulated zero and does not establish hydraulic or observed support. Depth &gt;=0.10 m: issued forecast 79337 cells, corrected 95423, intersection 79337. Maximum depth 13.982 m / 15.674 m, respectively. These thresholds describe the model pair only, not observed performance or a calibrated wet threshold. Corrected forcing is post-event, uses reconstructed/scaled Altenahr gauge stage, not a contemporaneous independent forecast. Apel et al. https://doi.org/10.5194/nhess-22-3005-2022 report comparison against LfU extent and resident flood marks; upstream independence from the KIT mosaic not proven. For comparison with KIT, align CRS, scope, event and acquisition semantics and obtain a defensible observation mask; no false-positive score or new holdout claimed.
+
+## Copernicus EMS Ahr July 2021 Grading Monitoring 01, AOI15 (r1 RTP01 v3)
+
+**Candidate ID:** `eu.cems.emsr517.ahr.grading-monit01.aoi15.v3`  
+**Provider:** Copernicus Emergency Management Service (© 2021 European Union)  
+**Categories:** `germany`, `ahr`, `river_flood`, `observed_extent`, `remote_sensing`, `gis`  
+**Spatial scope:** Official AOI15 Bad Neuenahr-Ahrweiler grading vector product (including Altenahr). Provisional support is restricted to post-event source ID 6 and clipped to the product AOI.  
+**Temporal scope:** Source 6 Pléiades acquired 20 July 2021 at 10:35:35Z; source 7 aerial imagery dated 16 July 2021 is a separate acquisition with no verified time here. Not an event-maximum map.  
+**Resolution / granularity:** Shapefile components in longitude/latitude EPSG:4326; EPSG:3035 area diagnostic. Pléiades source 6 has estimated 0.5 m ground sample distance; no raw imagery was fetched.  
+**Potential roles:** `acquisition_specific_spatial_support_diagnostic`, `positive_inundation_extent_reference`  
+**Access hint:** `cems_public_vector_product_attribution_original_replayed_no_model_admission`  
+**Authoritative source:** <https://mapping.emergency.copernicus.eu/activations/EMSR517/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Copernicus Emergency Management Service (© 2021 European Union), [EMSR517] Bad Neuenahr-Ahrweiler (AOI15): Grading Monitoring 01. Exact r1 RTP01 v3 vector archive https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR517/EMSR517_AOI15_GRA_MONIT01_r1_RTP01_v3_vector.zip (5785961 bytes, SHA-256 dc65d1861a850c4bc6fb2985759d45c1f08cb45c8345cbe027eef160de216808). Selected vector/DBF members only, not raw Pléiades or DLR imagery. Per https://mapping.emergency.copernicus.eu/terms-and-conditions/ public mapping data use is subject to attribution and third-party rights; https://mapping.emergency.copernicus.eu/about/citation-guidelines/ applies. GDAL 3.10.3 replay: AOI 120.26876 square km; source-6 intersection 118.31729; its own 117 intersecting Not Analysed geometries remove 33.83703 after union, leaving 84.48026 provisional square km. ObservedEvent has separately attributed source 6 (23 Flooded area and 43 Flood trace) and source 7 (59 and 48). Source-6 mapped flooded area union 1.07075048 square km; 0.00076217 square km lies outside the provisional support, so do not equate the mask with verified classification coverage or treat unmarked areas as dry. The separated source-6 wet polygons are a date-specific positive reference only, not the KIT mosaic coverage, peak flood truth or an independent holdout. Reproduce from the local ZIP with research_runners/cems_ahr_source6_support_v0.py and GDAL Python bindings. No geometry redistributed, no negative labels, false-alarm score or model admission.
