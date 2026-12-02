@@ -84,3 +84,27 @@ class ReferenceCurveTests(unittest.TestCase):
         points[4] = (points[4][0], points[3][1] / 2)
         with self.assertRaisesRegex(ValueError, "nondecreasing"):
             curve.checked_knots(points)
+
+    def test_synthetic_model_depth_batch(self):
+        points = self.parse()
+        result = curve.evaluate_model_depths(points, [
+            {"asset_id": "synthetic-a", "depth": .75, "unit": "m"},
+            {"asset_id": "synthetic-b", "depth": 0, "unit": "m"},
+        ])
+        self.assertEqual([x["asset_id"] for x in result["records"]],
+                         ["synthetic-a", "synthetic-b"])
+        self.assertEqual([x["fraction_of_reference_max_damage"] for x in result["records"]],
+                         [.1875, 0])
+        self.assertFalse(result["model_input_admitted"])
+        self.assertFalse(result["maximum_damage_value_loaded"])
+
+    def test_model_depth_batch_fails_closed(self):
+        points = self.parse()
+        base = {"asset_id": "synthetic-a", "depth": .75, "unit": "m"}
+        for change in ({"unit": "ft"}, {"depth": None}, {"depth": True},
+                       {"depth": float("nan")}, {"depth": 7}, {"asset_id": ""}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                curve.evaluate_model_depths(points, [dict(base, **change)])
+        for records in ([], [base, base], [{"asset_id": "x", "depth": 0}]):
+            with self.subTest(records=records), self.assertRaises(ValueError):
+                curve.evaluate_model_depths(points, records)
