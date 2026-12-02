@@ -38,11 +38,18 @@ def test_bytes(j):
 class MockResponse:
     status = 200
 
-    def __init__(self, data=None, media="application/geo+json", declared=None):
+    def __init__(self, data=None, media="application/geo+json", declared=None,
+                 final_url=None, encoding=None):
         self.body = data if data is not None else test_bytes(sample())
         self.headers = {"Content-Type": media}
         if declared is not None:
             self.headers["Content-Length"] = declared
+        if encoding is not None:
+            self.headers["Content-Encoding"] = encoding
+        self.final_url = p.URL if final_url is None else final_url
+
+    def geturl(self):
+        return self.final_url
 
     def read(self, count):
         return self.body[:count]
@@ -75,6 +82,39 @@ class MeteoSwissArchiveTests(unittest.TestCase):
         self.assertEqual(x["asset_links_followed"], 0)
         self.assertNotIn("invalid.example", json.dumps(x))
         self.assertNotIn("source-token-private", json.dumps(x))
+
+    def test_official_fsdi_geotiff_and_cog_media_types(self):
+        data = sample()
+        for index, media in enumerate((
+            "image/tiff; application=geotiff",
+            "image/tiff; application=geotiff; profile=cloud-optimized",
+        )):
+            data["assets"][f"synthetic-{index}"] = {
+                "href": "https://invalid.example/never-followed.tif", "type": media,
+            }
+        opener = MockOpener(MockResponse(data=test_bytes(data)))
+        result = p.probe(opener)
+        self.assertEqual(result["archive_asset_metadata_count"], 4)
+        for media in p.FSDI_TIFF_MEDIA:
+            self.assertEqual(result["archive_media_type_counts"][media], 1)
+        self.assertEqual(len(opener.requests), 1)
+        self.assertEqual(result["asset_links_followed"], 0)
+        self.assertEqual(result["raw_asset_bytes_downloaded"], 0)
+        self.assertFalse(result["model_input_approved"])
+
+    def test_unreviewed_media_parameters_still_block(self):
+        for media in (
+            "image/tiff; application=other",
+            "image/tiff; application=geotiff; profile=other",
+            "image/tiff; application=geotiff; profile=cloud-optimized; x=secret",
+            "image/tiff; application=geotiff\n",
+            "application/x-netcdf; token=secret",
+        ):
+            with self.subTest(media=media):
+                data = sample()
+                data["assets"]["synthetic-cog"]["type"] = media
+                with self.assertRaises(p.ArchiveBlocked):
+                    p.check_archive_metadata(test_bytes(data))
 
     def test_exact_single_request_and_timeout(self):
         opener = MockOpener(MockResponse())
@@ -127,6 +167,37 @@ class MeteoSwissArchiveTests(unittest.TestCase):
         for media, size in (("text/html", None), ("application/json", "131073")):
             with self.subTest(media=media, size=size), self.assertRaises(p.ArchiveBlocked):
                 p.probe(MockOpener(MockResponse(media=media, declared=size)))
+
+    def test_reject_http_200_with_wrong_final_url(self):
+        with self.assertRaises(p.ArchiveBlocked):
+            p.probe(MockOpener(MockResponse(final_url="https://invalid.example/redirect")))
+
+    def test_reject_valid_json_with_mismatched_content_length(self):
+        body = test_bytes(sample())
+        for delta in (-1, 1):
+            with self.subTest(delta=delta), self.assertRaises(p.ArchiveBlocked):
+                p.probe(MockOpener(MockResponse(data=body, declared=str(len(body) + delta))))
+
+    def test_declared_length_overlong_and_mistyped_fails_closed(self):
+        for declared in ("9" * 5000, True, 37, "-1", "12x", "１２３"):
+            with self.subTest(declared=str(declared)[:20]), self.assertRaises(p.ArchiveBlocked):
+                p.probe(MockOpener(MockResponse(declared=declared)))
+
+    def test_reject_unreviewed_compressed_body(self):
+        with self.assertRaises(p.ArchiveBlocked):
+            p.probe(MockOpener(MockResponse(encoding="gzip")))
+
+    def test_reject_hidden_exponent_overflow(self):
+        original = test_bytes(sample())
+        extra_field = original[:-1] + b', "ignored": 1e999}'
+        with self.assertRaises(p.ArchiveBlocked):
+            p.check_archive_metadata(extra_field)
+
+    def test_reject_blank_asset_href(self):
+        item = sample()
+        item["assets"]["synthetic-cog"]["href"] = "  "
+        with self.assertRaises(p.ArchiveBlocked):
+            p.check_archive_metadata(test_bytes(item))
 
     def test_redirect_not_allowed(self):
         with self.assertRaises(p.ArchiveBlocked):
