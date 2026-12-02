@@ -54,3 +54,27 @@ local vulnerability evidence with uncertainty, and a separately justified
 maximum damage/value scope if attempting economic loss. Nothing here links
 unverified depth units (including the current Strunde sample) to the curve,
 assigns a return period, produces an insured loss or admits a model input.
+
+## Batch research interface and applicability boundaries
+
+The `evaluate_model_depths` function accepts unique, nonempty,
+non-whitespace-padded asset identifiers and explicit metre-valued depths.
+It rejects missing, nonnumeric, nonfinite and out-of-domain values,
+including oversized integers, rather than silently clipping or imputing.
+It returns dimensionless reference fractions only.
+
+The [documented scientific review](https://github.com/pokekarten/OpenCatastrophe-data/pull/1838#issuecomment-7361621907)
+identifies Huizinga (2007) as the European lineage and points to Appendix F
+of JRC105688: the residential damage basis includes contents/inventory,
+and the report distinguishes Germany from its generic other-country
+curve. The workbook EUROPE reference is therefore not a Germany-specific
+or structure-only damage function. Do not multiply by building-only TIV
+or add a separate contents curve without reconciling the damage basis.
+The report and workbook share lineage; their agreement is not independent
+validation. Callers must separately establish compatible local depth
+datum and residential applicability. Metres alone are insufficient.
+
+The new negative regression tests are synthetic; the original workbook
+has not been reacquired or replayed through the batch adapter in this
+follow-up. No model admission, licensing expansion, raw-data publication
+or monetary loss estimate follows from these changes.
