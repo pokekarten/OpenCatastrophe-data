@@ -104,7 +104,8 @@ def read_original(raw):
 
 
 def interpolate(knots, depth_m):
-    if not math.isfinite(depth_m) or not knots[0][0] <= depth_m <= knots[-1][0]:
+    if (type(depth_m) not in (int, float)
+            or not knots[0][0] <= depth_m <= knots[-1][0]):
         raise ValueError("explicit metre-valued depth must be within the reviewed curve domain")
     for (low, left), (high, right) in zip(knots, knots[1:]):
         if depth_m == low:
@@ -115,7 +116,11 @@ def interpolate(knots, depth_m):
 
 
 def evaluate_model_depths(knots, records):
-    """Research-only residential depth-to-fraction adapter; no loss or admission."""
+    """Research-only residential depth-to-fraction adapter; no loss or admission.
+
+    Callers must establish compatible depth datum and residential applicability.
+    The Europe reference is not Germany-specific or a building-only loss ratio.
+    """
     knots = checked_knots(knots)
     if not isinstance(records, (list, tuple)) or not records:
         raise ValueError("expected a nonempty batch of explicit depth records")
@@ -124,8 +129,9 @@ def evaluate_model_depths(knots, records):
         if not isinstance(record, dict) or set(record) != {"asset_id", "depth", "unit"}:
             raise ValueError("expected asset_id, depth and explicit unit")
         asset_id, depth = record["asset_id"], record["depth"]
-        if not isinstance(asset_id, str) or not asset_id.strip() or asset_id in seen:
-            raise ValueError("missing or duplicate asset identity")
+        if (not isinstance(asset_id, str) or not asset_id or asset_id != asset_id.strip()
+                or asset_id in seen):
+            raise ValueError("missing, whitespace-padded or duplicate asset identity")
         if record["unit"] != "m" or type(depth) not in (int, float):
             raise ValueError("expected a numeric depth in metres; missing is not zero")
         seen.add(asset_id)
