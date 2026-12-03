@@ -64,7 +64,9 @@ jobs:
           root = Path(os.environ['RUNNER_TEMP']) / 'dwd-kyrill-metadata-2007'
           evidence = Path('docs/research/evidence/dwd-kyrill-2007-three-station-history-source-receipt-20261106.md').read_text(encoding='utf-8')
           fence = chr(96) * 3
-          reviewed = json.loads(evidence.split(fence + 'json\\n', 1)[1].split('\\n' + fence, 1)[0])
+          newline = chr(10)
+          assert evidence.count(fence + 'json' + newline) == 1, 'expected one pinned source JSON fence'
+          reviewed = json.loads(evidence.split(fence + 'json' + newline, 1)[1].split(newline + fence, 1)[0])
           by_id = {station['station_id']: station for station in reviewed['stations']}
           assert set(by_id) == set(PINNED_SHA)
           keys = (
