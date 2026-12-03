@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission original-evidence qualification of an approved point water-surface reference.",
+  "review_date": "2026-12-03",
+  "entries": [
+    {
+      "candidate_id": "usgs.water-data.asheville-helene-stage-navd88.2024",
+      "name": "USGS French Broad at Asheville: Helene gauge stage and NAVD88 water-surface elevation",
+      "provider": "U.S. Geological Survey Water Data APIs",
+      "categories": [
+        "flood",
+        "water_surface_elevation",
+        "gauge_stage",
+        "validation"
+      ],
+      "spatial_scope": "French Broad at Asheville gauge USGS-03451500 in Buncombe County, NC; no areal coverage",
+      "temporal_scope": "Helene window 2024-09-27 18:00 UTC through 2024-09-28 02:00 UTC, inclusive",
+      "resolution_or_granularity": "Exact UTC reports, 33 regular 15-minute timestamps and one off-grid report; feet",
+      "potential_roles": [
+        "matched_site_water_surface_elevation_benchmark",
+        "gauge_stage_vertical_datum_regression",
+        "off_grid_peak_consistency"
+      ],
+      "authoritative_url": "https://waterdata.usgs.gov/monitoring-location/USGS-03451500/",
+      "access_class_hint": "public_approved_continuous_stage_and_elevation_originals_replayed",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Three USGS originals replayed: 34 Approved paired stage and NAVD88 values, with constant 1949.93 ft offset confirmed by monitoring metadata. Biggest value in window is 24.82 ft stage at 21:38 UTC (1974.75 ft NAVD88) off the 15-minute grid. Gauge reference only, distinct from discharge 00060, no flood depth or operational admission. See docs/research/usgs-asheville-helene-stage-navd88-v0.md."
+    }
+  ]
+}

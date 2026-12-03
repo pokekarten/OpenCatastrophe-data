@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission original-evidence qualification of one NOAA point rainfall-frequency product.",
+  "review_date": "2026-12-03",
+  "entries": [
+    {
+      "candidate_id": "noaa.nws.atlas14.pfds",
+      "name": "NOAA Atlas 14 point precipitation frequency estimates (PFDS)",
+      "provider": "NOAA/NWS Hydrometeorological Design Studies Center",
+      "categories": [
+        "precipitation",
+        "rainfall_frequency",
+        "flood_hazard_drivers",
+        "validation"
+      ],
+      "spatial_scope": "United States and territories by volume; this receipt is limited to one point near Asheville Regional Airport, North Carolina",
+      "temporal_scope": "Historical-fit stationary frequency estimates; not a time series or future projection",
+      "resolution_or_granularity": "Exact point coordinate, one named volume/release and AMS; 19 durations from 5 minutes to 60 days and nine annual exceedance probabilities",
+      "potential_roles": [
+        "stationary_point_precipitation_depth_benchmark",
+        "matched_duration_aep_rainfall_comparison"
+      ],
+      "authoritative_url": "https://hdsc.nws.noaa.gov/pfds/",
+      "access_class_hint": "public_ams_metric_csv_and_literal_table_original_replayed",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "NOAA HDSC permits reuse with appropriate reference. For 35.4317 N, 82.5378 W, NOAA Atlas 14 Volume 2 Version 3 metric AMS point-depth central values agree across two provider delivery formats for all 171 nodes. 24-hour depth at 1/100 AEP: 184 mm, 90% confidence bounds 168 to 199 mm. Scoped benchmark without operational admission, see docs/research/noaa-atlas14-asheville-point-ams-v0.md."
+    }
+  ]
+}

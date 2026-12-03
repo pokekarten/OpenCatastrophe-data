@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "access_id": "de.dwd.cdc.bernd-kall-ahrweiler-hourly.2021",
+  "source_ids": [
+    "de.dwd.cdc.bernd-kall-ahrweiler-hourly.2021"
+  ],
+  "provider": "Deutscher Wetterdienst Climate Data Center",
+  "interface_type": "http_file",
+  "status": "documented_only",
+  "documentation_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/BESCHREIBUNG_obsgermany_climate_hourly_precipitation_de.pdf",
+  "service_root": "https://opendata.dwd.de",
+  "api_version": "Exact historical station archives linked and pinned",
+  "access_scope": [
+    "metadata",
+    "catalogue",
+    "sample"
+  ],
+  "authentication": {
+    "mode": "none",
+    "credential_reference": null,
+    "registration_url": null,
+    "secret_in_repository": false
+  },
+  "request_contract": {
+    "allowed_operations": [
+      "read_selected_historical_station_archives"
+    ],
+    "path_templates": [
+      "/climate_environment/CDC/observations_germany/climate/hourly/precipitation/historical/stundenwerte_RR_02497_20040801_20251231_hist.zip",
+      "/climate_environment/CDC/observations_germany/climate/hourly/precipitation/historical/stundenwerte_RR_03490_20040901_20251231_hist.zip"
+    ],
+    "parameter_rules": "Static documentation for two explicit 2021-containing station archives. Offline replay only; no all-station download, registration, mirror or forecast."
+  },
+  "response_contract": {
+    "expected_media_types": [
+      "application/zip",
+      "application/octet-stream"
+    ],
+    "format": "ZIP with hourly semicolon-delimited station file and dated geography metadata.",
+    "scientific_semantics": "Hourly R1 millimeters at source-native UTC labels, two discrete station points; exact label reconstruction, missingness and elevation metadata retained. No rainfall interpolation, prediction, flood depth, or operational admission."
+  },
+  "operational_constraints": {
+    "timeout_seconds": 15,
+    "max_probe_bytes": 100000,
+    "max_sample_bytes": 1200000,
+    "retry_policy": "none",
+    "rate_limit_notes": "Two bounded, anonymous downloads observed. No recurring network collection authorized by this record.",
+    "mutability_notes": "Archive contents may be repackaged; exact byte pins must be reverified if an archive changes."
+  },
+  "rights_and_policy": {
+    "dataset_rights_status": "verified",
+    "api_terms_status": "same_as_dataset",
+    "terms_url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercial_automation_status": "unknown",
+    "redistribution_status": "allowed",
+    "notes": "Use with DWD/CDC attribution under the CC BY 4.0 notice in the product specification. Distinguish derived comparison from provider output. No raw bytes, official-report republication, or production storage authorized."
+  },
+  "probe_contract": {
+    "mode": "none",
+    "operation": null,
+    "requires_credentials": false,
+    "expected_evidence": []
+  },
+  "implementation_decision": "document_only",
+  "reviewed_at": "2026-12-03",
+  "evidence_urls": [
+    "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/BESCHREIBUNG_obsgermany_climate_hourly_precipitation_de.pdf",
+    "https://www.dwd.de/DE/leistungen/besondereereignisse/niederschlag/20210721_bericht_starkniederschlaege_tief_bernd.pdf?__blob=publicationFile&v=6#page=7",
+    "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/historical/stundenwerte_RR_02497_20040801_20251231_hist.zip",
+    "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/historical/stundenwerte_RR_03490_20040901_20251231_hist.zip"
+  ],
+  "notes": "Exact point rainfall references for model comparisons, not replacement of missing station values or calibration/operational approval."
+}
