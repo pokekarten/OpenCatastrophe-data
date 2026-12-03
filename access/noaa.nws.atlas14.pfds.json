@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "access_id": "noaa.nws.atlas14.pfds",
+  "source_ids": [
+    "noaa.nws.atlas14.pfds"
+  ],
+  "provider": "NOAA National Centers for Environmental Information",
+  "interface_type": "http_file",
+  "status": "documented_only",
+  "documentation_url": "https://www.weather.gov/owp/hdsc_faqs",
+  "service_root": "https://hdsc.nws.noaa.gov",
+  "api_version": "Atlas 14 Volume 2 Version 3; AMS metric point depth",
+  "access_scope": [
+    "metadata",
+    "catalogue",
+    "sample"
+  ],
+  "authentication": {
+    "mode": "none",
+    "credential_reference": null,
+    "registration_url": null,
+    "secret_in_repository": false
+  },
+  "request_contract": {
+    "allowed_operations": [
+      "read_selected_point_csv",
+      "read_selected_point_literal_table"
+    ],
+    "path_templates": [
+      "/cgi-bin/new/fe_text_mean.csv",
+      "/cgi-bin/new/cgi_readH5.py"
+    ],
+    "parameter_rules": "Documentation only for exact point latitude 35.4317, longitude -82.5378, data=depth, units=metric, series=ams; type=pf on cgi_readH5.py only. Do not execute provider script text. Other points, products, credentials, continuous crawling and requester-paid access are outside the contract."
+  },
+  "response_contract": {
+    "expected_media_types": [
+      "text/html"
+    ],
+    "format": "Despite the observed media type, exact delivery bodies were a CSV attachment and a table of literal arrays with product identifiers. Never use HTML rendering or JavaScript execution to parse them.",
+    "scientific_semantics": "Stationary annual maximum point precipitation depth with 90% confidence bounds, millimeters, exact duration and discrete AEP. No rainfall observation or areal estimate, forecast, hydrology, losses or model admission."
+  },
+  "operational_constraints": {
+    "timeout_seconds": 15,
+    "max_probe_bytes": 100000,
+    "max_sample_bytes": 100000,
+    "retry_policy": "none",
+    "rate_limit_notes": "Two bounded GETs completed for the exact point. No scheduled production acquisition is authorized by this record.",
+    "mutability_notes": "CSV date and both runtime fields can change between calls; retain fresh receipt and hashes if requalifying. The exact numerical basis is product volume/version, point, unit, duration and AMS/AEP identity."
+  },
+  "rights_and_policy": {
+    "dataset_rights_status": "verified",
+    "api_terms_status": "separate_reviewed",
+    "terms_url": "https://www.weather.gov/disclaimer",
+    "commercial_automation_status": "unknown",
+    "redistribution_status": "allowed",
+    "notes": "HDSC FAQ 2.9 explicitly permits reuse of Atlas 14 with appropriate reference. Cite NOAA/NWS HDSC and Bonnin et al., Atlas 14 Volume 2 Version 3. No endorsement, alteration presented as official, bulk automation, or raw data persistence authorized by this record."
+  },
+  "probe_contract": {
+    "mode": "none",
+    "operation": null,
+    "requires_credentials": false,
+    "expected_evidence": []
+  },
+  "implementation_decision": "document_only",
+  "reviewed_at": "2026-12-03",
+  "evidence_urls": [
+    "https://hdsc.nws.noaa.gov/pfds/",
+    "https://www.weather.gov/owp/hdsc_faqs",
+    "https://www.weather.gov/disclaimer",
+    "https://repository.library.noaa.gov/view/noaa/22610",
+    "https://hdsc.nws.noaa.gov/cgi-bin/new/fe_text_mean.csv?lat=35.4317&lon=-82.5378&data=depth&units=metric&series=ams",
+    "https://hdsc.nws.noaa.gov/cgi-bin/new/cgi_readH5.py?lat=35.4317&lon=-82.5378&type=pf&data=depth&units=metric&series=ams"
+  ],
+  "notes": "Both originals replayed offline; typed research reference only. Keep the distinction between rights and scope-specific scientific use; no source bytes or admitted model data in Git."
+}
