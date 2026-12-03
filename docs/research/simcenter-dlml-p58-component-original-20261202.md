@@ -61,6 +61,6 @@ is network-free and rejects changed original bytes.
 base='https://raw.githubusercontent.com/NHERI-SimCenter/DamageAndLossModelLibrary/869423b9ad21a8bfe5c40eee8db9eee13e4f61b9/src/dlml/data/seismic/building/component/FEMA%20P-58%202nd%20Edition'
 curl -fsS --max-time 15 --max-filesize 100000 "$base/fragility.csv" -o /private/fragility.csv
 curl -fsS --max-time 15 --max-filesize 1300000 "$base/fragility.json" -o /private/fragility.json
-python -m research_runners.simcenter_dlml_p58_component_v0 \\
+python -m research_runners.simcenter_dlml_p58_component_v0 \
   --fragility-csv /private/fragility.csv --metadata-json /private/fragility.json --drift-ratio 0.04
 ```
