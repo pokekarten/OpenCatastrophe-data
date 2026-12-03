@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-08-10`  
 **Purpose:** Non-admission discovery registry of potentially useful catastrophe-risk data sources.
 
-**Entries:** 31
+**Entries:** 32
 
 ## GEBCO_2026 Grid
 
@@ -272,6 +272,21 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Large station archive with changing station availability; quality flags, element definitions and station histories need explicit handling.
+
+## Global Historical Climatology Network hourly (GHCNh), version 1
+
+**Candidate ID:** `noaa.ncei.ghcn-hourly`  
+**Provider:** NOAA National Centers for Environmental Information  
+**Categories:** `weather_observations`, `windstorm`, `validation`  
+**Spatial scope:** Global station network; this original replay covers Asheville Regional Airport, North Carolina only  
+**Temporal scope:** Historical and current updates; this receipt selects 2024-09-27 UTC  
+**Resolution / granularity:** Station-report timestamps at minute precision; report cadence and elements can vary  
+**Potential roles:** `station_wind_observation_context`, `model_observation_variable_alignment`  
+**Access hint:** `public_annual_station_psv_original_replayed`  
+**Authoritative source:** <https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** The federal catalogue labels the product CC0. One exact 2024 USW00003812 station-year PSV was replayed offline. At KAVL on 2024-09-27 UTC, 42 reports include 13 valid gusts; largest observed report is 20.6 m/s at 10:36 UTC. No reports after 17:54 UTC in the selected day. Preserve report type and source-specific QC. This is not a continuous record, regional maximum or calibrated input; see docs/research/noaa-ghcnh-asheville-helene-wind-v0.md.
 
 ## International Best Track Archive for Climate Stewardship v04r01
 
