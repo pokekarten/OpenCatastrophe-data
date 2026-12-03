@@ -51,6 +51,21 @@ class OriginalKyrillNRWSiteResearchReceiptTests(unittest.TestCase):
         self.assertRegex(s["derived_site_hazard_csv_sha256"],r"^[0-9a-f]{64}$")
         self.assertEqual(s["github_derived_research_artifact_id"],13452772144)
 
+    def test_geocoded_oed_workflow_pin_matches_exact_runner_identity(self):
+        # Offline guard: the acquisition workflow and source parser must agree
+        # on the independently verified geocoded OED bytes. A non-geocoded
+        # synthetic OED artifact is never an acceptable replacement.
+        workflow=(ROOT/".github/workflows/xws-kyrill-nrw10k-historical-gust-research.yml").read_text(encoding="utf-8")
+        runner=(ROOT/"research_runners/xws_kyrill_2022_nrw_10k_source_gust_handoff_v0.py").read_text(encoding="utf-8")
+        artifact_id="15737948391"
+        digest="d472810c5f7f0bd2d32f5791b7a9bb99a28391183863b31543b04f799a3b3669"
+        self.assertIn(f"actions/artifacts/{artifact_id}/zip",workflow)
+        self.assertIn(digest,workflow)
+        self.assertIn(f'EXPECTED_OED_ZIP_SHA = "{digest}"',runner)
+        self.assertIn('EXPECTED_MANIFEST_SHA = "'+self.sites["original_fictional_OED_manifest_sha256"]+'"',runner)
+        self.assertNotIn("actions/artifacts/13447603258/zip",workflow)
+        self.assertNotIn("actions/artifacts/15606348208/zip",workflow)
+
     def test_source_and_real_insurer_loss_frequency_are_different(self):
         s=self.sites
         self.assertTrue(s["original_source_is_historical_not_synthetic_storm"])
