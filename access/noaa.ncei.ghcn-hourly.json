@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "access_id": "noaa.ncei.ghcn-hourly",
+  "source_ids": [
+    "noaa.ncei.ghcn-hourly"
+  ],
+  "provider": "NOAA National Centers for Environmental Information (NCEI)",
+  "interface_type": "http_file",
+  "status": "documented_only",
+  "documentation_url": "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly",
+  "service_root": "https://www.ncei.noaa.gov",
+  "api_version": "GHCNh version 1; rolling station-year object as pinned by this receipt",
+  "access_scope": [
+    "metadata",
+    "catalogue",
+    "sample"
+  ],
+  "authentication": {
+    "mode": "none",
+    "credential_reference": null,
+    "registration_url": null,
+    "secret_in_repository": false
+  },
+  "request_contract": {
+    "allowed_operations": [
+      "read_exact_station_year_psv"
+    ],
+    "path_templates": [
+      "/oa/global-historical-climatology-network/hourly/access/by-year/2024/psv/GHCNh_USW00003812_2024.psv"
+    ],
+    "parameter_rules": "Records one already checked anonymous station-year asset. Offline replay only; no automated access, wider station/year enumeration, mirror or legacy ISD fallback is authorized by this contract."
+  },
+  "response_contract": {
+    "expected_media_types": [
+      "application/octet-stream"
+    ],
+    "format": "Provider-native pipe-separated table with station/date, measurements, report type, quality code and source lineage.",
+    "scientific_semantics": "Station wind-speed and gust reports are separate variables in m/s at irregular UTC times. Source-specific QC flags and reporting streams are not interchangeable; missing reports and blank elements are not calm conditions."
+  },
+  "operational_constraints": {
+    "timeout_seconds": 20,
+    "max_probe_bytes": 1048576,
+    "max_sample_bytes": 16000000,
+    "retry_policy": "none",
+    "rate_limit_notes": "One exact station-year original was reviewed; no ongoing network acquisition or provider-wide entitlement is implied.",
+    "mutability_notes": "Rolling asset. Receipt pins exact URL, response ETag, Last-Modified, content length and SHA-256. Changed bytes require review."
+  },
+  "rights_and_policy": {
+    "dataset_rights_status": "not_reviewed",
+    "api_terms_status": "unknown",
+    "terms_url": "https://catalog.data.gov/dataset/global-historical-climatology-network-hourly-ghcnh-version-1",
+    "commercial_automation_status": "unknown",
+    "redistribution_status": "unknown",
+    "notes": "Federal catalogue labels this dataset CC0. Exact KAVL source codes and IDs were checked; wider underlying rights and unattended access have not been independently reviewed. Cite NOAA/NCEI. No network-wide redistribution or model admission."
+  },
+  "probe_contract": {
+    "mode": "none",
+    "operation": null,
+    "requires_credentials": false,
+    "expected_evidence": []
+  },
+  "implementation_decision": "document_only",
+  "reviewed_at": "2026-12-03",
+  "evidence_urls": [
+    "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly",
+    "https://catalog.data.gov/dataset/global-historical-climatology-network-hourly-ghcnh-version-1",
+    "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh_DOCUMENTATION.pdf",
+    "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-year/2024/psv/GHCNh_USW00003812_2024.psv"
+  ],
+  "notes": "Offline parser verifies only the pinned airport/2024 original and selected UTC day. No raw bytes may be copied into Git or production storage; no executable network probe."
+}
