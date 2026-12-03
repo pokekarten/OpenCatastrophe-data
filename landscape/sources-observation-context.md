@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-10-31`  
 **Purpose:** Non-admission discovery registry of observation and physical-context sources relevant to catastrophe risk.
 
-**Entries:** 19
+**Entries:** 20
 
 ## RADKLIM gauge-adjusted one-hour precipitation sums v2017.002
 
@@ -211,7 +211,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Authoritative source:** <https://tidesandcurrents.noaa.gov/products.html>  
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
-**Note:** Preliminary and verified products differ, and datum/time-zone selection is scientifically material; freeze station, product, datum, interval and verification state.
+**Note:** Preliminary and verified products differ; freeze station, product, datum and time zone. Beryl event sample: NOAA/NOS/CO-OPS Matagorda Bay Entrance Channel 8773767, MHHW datum, metric metres, GMT, 2024-07-07 18:00 through 2024-07-09 00:00 UTC inclusive. The two fixed Data API products are water_level and predictions at interval 6. Observations: 22652 bytes SHA-256 234fa84f1c08989088d7e939065c93a002e8c0d6a35052f0453f6abc90e94b2c; predictions: 11726 bytes SHA-256 bda889217e56c7a2fd6ed6c8efd59b4a037d82a4762ccf64a93c99cd95e96b05. All 301 six-minute timestamps match; all observations as published q=v and flags 0,0,0,0. At 2024-07-08 07:30 UTC, peak observed storm tide 0.842 m above MHHW and peak observed-minus-astronomical-tide residual 1.187 m, using prediction -0.345 m above MHHW. Observed peak rounds to 2.76 ft above MHHW, matching the same-station NOAA table https://tidesandcurrents.noaa.gov/inundationdb/inundation.html?id=8773767, not independent validation. Landfall 08:40 UTC is bracketed, not sampled exactly. The residual is not measured inundation depth, wave height or independent hydrodynamic validation. Replay with research_runners/noaa_coops_beryl_matagorda_v0.py and --url PRODUCT for exact request. No changes to the separate San Francisco automated connectivity contract. Source NOAA/NOS/CO-OPS, public domain unless noted, https://tidesandcurrents.noaa.gov/disclaimers.html; derived summary, no raw bytes committed or model admission.
 
 ## NOAA DART deep-ocean tsunami measurements
 
@@ -302,3 +302,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** EUBUCCO harmonises many government, OSM and Microsoft sources and mixes ground-truth, merged and ML-estimated attributes; downstream use must preserve per-source provenance, uncertainty and licence compatibility.
+
+## NOAA NDBC Standard Meteorological buoy archives
+
+**Candidate ID:** `noaa.ndbc.stdmet`  
+**Provider:** NOAA National Data Buoy Center (NDBC)  
+**Categories:** `wind`, `ocean_observations`, `validation`  
+**Spatial scope:** station-specific marine points; first reviewed sample is NOAA buoy 42019 offshore Freeport, Texas (27.910 N, 95.345 W)  
+**Temporal scope:** station- and archive-year dependent; replay 2024-07-07 18:00 to 2024-07-09 00:00 UTC inclusive  
+**Resolution / granularity:** sample has 10-minute timestamp grid; averaging and reporting cadence vary by field  
+**Potential roles:** `offshore_wind_station_reference`, `sea_level_pressure_context`, `significant_wave_height_context`  
+**Access hint:** `public_https_download`  
+**Authoritative source:** <https://www.ndbc.noaa.gov/station_history.php?station=42019>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Exact NOAA/NDBC THREDDS 42019h2024.nc tested with research_runners/noaa_ndbc_42019_beryl_stdmet_v0.py; the root review statuses apply to the broader product, not just this NOAA-owned station sample. Beryl window has 181 consecutive UTC records, all populated for wind speed, gust and sea-level pressure; wind 24.3 m/s at 03:00Z, gust 33.3 m/s at 03:10Z, pressure 992.3 hPa at 03:30Z on July 8. Significant wave height 59 values and 122 archive fills (not zeros; cadence differs), maximum 6.83 m. NHC Table 3 gives event anemometer height 3.2 m and same-station 53 kt 1-minute wind (not the archived average) and 65 kt gust; neither is an independent holdout. Timestamp is a report label, not a reconstruction of instantaneous peak or exact integration interval. No 10 m land wind, spatial footprint or loss use.
