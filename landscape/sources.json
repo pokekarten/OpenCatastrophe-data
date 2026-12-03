@@ -293,6 +293,30 @@
       "note": "Large station archive with changing station availability; quality flags, element definitions and station histories need explicit handling."
     },
     {
+      "candidate_id": "noaa.ncei.ghcn-hourly",
+      "name": "Global Historical Climatology Network hourly (GHCNh), version 1",
+      "provider": "NOAA National Centers for Environmental Information",
+      "categories": [
+        "weather_observations",
+        "windstorm",
+        "validation"
+      ],
+      "spatial_scope": "Global station network; this original replay covers Asheville Regional Airport, North Carolina only",
+      "temporal_scope": "Historical and current updates; this receipt selects 2024-09-27 UTC",
+      "resolution_or_granularity": "Station-report timestamps at minute precision; report cadence and elements can vary",
+      "potential_roles": [
+        "station_wind_observation_context",
+        "model_observation_variable_alignment"
+      ],
+      "authoritative_url": "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly",
+      "access_class_hint": "public_annual_station_psv_original_replayed",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "The federal catalogue labels the product CC0. One exact 2024 USW00003812 station-year PSV was replayed offline. At KAVL on 2024-09-27 UTC, 42 reports include 13 valid gusts; largest observed report is 20.6 m/s at 10:36 UTC. No reports after 17:54 UTC in the selected day. Preserve report type and source-specific QC. This is not a continuous record, regional maximum or calibrated input; see docs/research/noaa-ghcnh-asheville-helene-wind-v0.md."
+    },
+    {
       "candidate_id": "noaa.ncei.ibtracs.v04r01",
       "name": "International Best Track Archive for Climate Stewardship v04r01",
       "provider": "NOAA National Centers for Environmental Information",

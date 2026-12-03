@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "access_id": "de.dwd.cdc.barweiler-bernd-precipitation.2021",
+  "source_ids": [
+    "de.dwd.cdc.barweiler-bernd-precipitation.2021"
+  ],
+  "provider": "Deutscher Wetterdienst Climate Data Center",
+  "interface_type": "http_file",
+  "status": "documented_only",
+  "documentation_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/precipitation/BESCHREIBUNG_obsgermany-climate-10min-precipitation_de.pdf",
+  "service_root": "https://opendata.dwd.de",
+  "api_version": "Exact historical station archives pinned in the replay",
+  "access_scope": [
+    "metadata",
+    "catalogue",
+    "sample"
+  ],
+  "authentication": {
+    "mode": "none",
+    "credential_reference": null,
+    "registration_url": null,
+    "secret_in_repository": false
+  },
+  "request_contract": {
+    "allowed_operations": [
+      "read_exact_station_precipitation_archives"
+    ],
+    "path_templates": [
+      "/climate_environment/CDC/observations_germany/climate/10_minutes/precipitation/historical/10minutenwerte_nieder_03660_20200101_20251231_hist.zip",
+      "/climate_environment/CDC/observations_germany/climate/hourly/precipitation/historical/stundenwerte_RR_03660_19950901_20251231_hist.zip"
+    ],
+    "parameter_rules": "Offline replay of two pinned archive files only. No near-real-time stream, station enumeration, credentials or automated recurring download authorized."
+  },
+  "response_contract": {
+    "expected_media_types": [
+      "application/zip",
+      "application/octet-stream"
+    ],
+    "format": "ZIP with DWD semicolon-delimited station product member; hourly archive also contains station/device metadata.",
+    "scientific_semantics": "Ten-minute RWS_10 and hourly R1 observations in millimeters at source-native UTC labels. Point only; missing sentinel and absent label cannot be zero."
+  },
+  "operational_constraints": {
+    "timeout_seconds": 15,
+    "max_probe_bytes": 100000,
+    "max_sample_bytes": 1500000,
+    "retry_policy": "none",
+    "rate_limit_notes": "Two bounded, anonymous historical archive GETs executed. No automatic scraping or wider traffic authorized.",
+    "mutability_notes": "Historical archives/metadata may be repackaged; require exact hash attestation before accepting new bytes."
+  },
+  "rights_and_policy": {
+    "dataset_rights_status": "verified",
+    "api_terms_status": "same_as_dataset",
+    "terms_url": "https://creativecommons.org/licenses/by/4.0/",
+    "commercial_automation_status": "unknown",
+    "redistribution_status": "allowed",
+    "notes": "Both exact product guides declare CC BY 4.0. Attribute Deutscher Wetterdienst / Climate Data Center; identify the extraction and cadence comparison as OpenCatastrophe-derived, not original DWD output. Scope does not permit persistence of source bytes here or model admission."
+  },
+  "probe_contract": {
+    "mode": "none",
+    "operation": null,
+    "requires_credentials": false,
+    "expected_evidence": []
+  },
+  "implementation_decision": "document_only",
+  "reviewed_at": "2026-12-03",
+  "evidence_urls": [
+    "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/precipitation/BESCHREIBUNG_obsgermany-climate-10min-precipitation_de.pdf",
+    "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/BESCHREIBUNG_obsgermany_climate_hourly_precipitation_de.pdf",
+    "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/precipitation/historical/10minutenwerte_nieder_03660_20200101_20251231_hist.zip",
+    "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/historical/stundenwerte_RR_03660_19950901_20251231_hist.zip"
+  ],
+  "notes": "Pinned offline source qualification only. No full storm input: the event-day source gap must remain explicit."
+}

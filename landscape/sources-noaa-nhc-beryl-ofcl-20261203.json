@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission: pin a time-matched NOAA/NHC OFCL forecast reference, not calibration or insured loss.",
+  "review_date": "2026-12-03",
+  "entries": [
+    {
+      "candidate_id": "us.noaa.nhc.atcf.2024.beryl.ofcl.adeck",
+      "name": "NOAA NHC Beryl operational OFCL archive vs post-season reference",
+      "provider": "NOAA/National Hurricane Center",
+      "categories": [
+        "tropical_cyclone",
+        "wind",
+        "forecast"
+      ],
+      "spatial_scope": "AL022024 Beryl near the western Gulf of Mexico and Texas; four point comparisons only",
+      "temporal_scope": "Synoptic cycles 7 July 2024 at 00 and 12 UTC; common valid times 8 July at 00 and 12 UTC",
+      "resolution_or_granularity": "ATCF tenths-degree storm centers and maximum sustained winds in knots; synoptic forecast tau",
+      "potential_roles": [
+        "cyclone_forecast_reference",
+        "storm_track_and_intensity_diagnostics"
+      ],
+      "authoritative_url": "https://ftp.nhc.noaa.gov/atcf/archive/2024/aal022024.dat.gz",
+      "access_class_hint": "public_nhc_pinned_atcf_a_and_b_decks",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "NHC A-deck OFCL and separate B-deck BEST are verified originals; four exact timestamp matches, no interpolation or extrapolation. This is a same-provider comparison and not wind-footprint or model validation. See docs/research/noaa-nhc-beryl-ofcl-comparison-v0.md."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission original hourly point-rainfall qualification for the Bernd event diagnostic.",
+  "review_date": "2026-12-03",
+  "entries": [
+    {
+      "candidate_id": "de.dwd.cdc.bernd-kall-ahrweiler-hourly.2021",
+      "name": "DWD Bernd hourly station rain: Kall-Sistig and Bad Neuenahr-Ahrweiler",
+      "provider": "Deutscher Wetterdienst Climate Data Center",
+      "categories": [
+        "precipitation",
+        "flood",
+        "weather_observations",
+        "validation"
+      ],
+      "spatial_scope": "Two DWD point stations, 02497 (Kall-Sistig) and 03490 (Bad Neuenahr-Ahrweiler), Germany, no area coverage",
+      "temporal_scope": "Historical archives, exact July 2021 event diagnostic",
+      "resolution_or_granularity": "Hourly R1 mm, original UTC labels, no imputation",
+      "potential_roles": [
+        "matched_station_point_rainfall_comparison",
+        "source_gap_detection",
+        "labelled_multihour_accumulation_check"
+      ],
+      "authoritative_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/",
+      "access_class_hint": "public_cc_by_4_original_zip_pair_replayed",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "DWD CC BY 4.0 with attribution. Both original station archives have all 24 numeric hourly observations for 14 July UTC labels. Point totals 145.9 mm and 67.2 mm. The three shorter Kall-Sistig report windows agree; the 48-hour figure does not at its stated label. No model admission. See docs/research/dwd-bernd-kall-ahrweiler-hourly-v0.md."
+    }
+  ]
+}
