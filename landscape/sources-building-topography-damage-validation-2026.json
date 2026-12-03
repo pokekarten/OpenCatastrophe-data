@@ -31,6 +31,31 @@
       "admission_status": "not_admitted"
     },
     {
+      "candidate_id": "usgs.3dep.seamless-third-arcsecond-dem",
+      "name": "USGS 3DEP 1/3 arc-second seamless bare-earth DEM",
+      "provider": "U.S. Geological Survey / The National Map",
+      "categories": [
+        "terrain",
+        "flood",
+        "landslide",
+        "united_states"
+      ],
+      "spatial_scope": "United States and territories; bounded original test near Swannanoa, North Carolina, one tile n36w083",
+      "temporal_scope": "tile product date 2022-05-12 in the exact companion metadata; does not establish per-cell acquisition time",
+      "resolution_or_granularity": "native nominal 1/3 arc-second grid; horizontal NAD83 EPSG:4269 and metres NAVD88 for this sample",
+      "potential_roles": [
+        "ground_elevation_reference",
+        "terrain_context_for_landslide_and_flood_diagnostics"
+      ],
+      "authoritative_url": "https://data.usgs.gov/datacatalog/data/USGS%3A3a81321b-c153-416f-98b7-cc8e5f0e17c3",
+      "access_class_hint": "public_https_download",
+      "note": "Exact original prefix and one LZW block replay in research_runners/usgs_3dep_n36w083_native_window_v0.py, not a resampled dynamic export. Pixel window 6545,4170,96,96 near Swannanoa has 9,216 valid cells, no NoData, 670.803–802.043 m NAVD88. Tile production label precedes Helene; no claim about event-date terrain, landslide cause, flood depth, building height or spatial completeness. The full 481,732,380-byte TIFF was not retrieved. Broader rights and science statuses are product-wide, distinct from review of this exact sample.",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
       "candidate_id": "usgs.3dep.lidar-point-cloud",
       "name": "USGS 3DEP original lidar point-cloud (LPC) collection",
       "provider": "U.S. Geological Survey / The National Map",

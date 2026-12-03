@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission: one original MTBS mapped wildfire boundary and comparison of distinct acreage definitions.",
+  "review_date": "2026-12-03",
+  "entries": [
+    {
+      "candidate_id": "us.usfs.mtbs.camp-wildfire.2018.extended.boundary",
+      "name": "USGS/USFS MTBS Camp Fire 2018 extended mapped boundary",
+      "provider": "USGS and USDA Forest Service Monitoring Trends in Burn Severity",
+      "categories": [
+        "wildfire",
+        "observed_footprint"
+      ],
+      "spatial_scope": "2018 Camp Fire, Butte County, California; one mapped event feature",
+      "temporal_scope": "Ignition date 2018-11-08, Extended assessment, event subset of mutable EDW 2018 layer 71",
+      "resolution_or_granularity": "MultiPolygon of four components, returned as WGS84 GeoJSON; acreage attributes are separate measurements",
+      "potential_roles": [
+        "wildfire_perimeter_reference",
+        "acreage_definition_diagnostic"
+      ],
+      "authoritative_url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MTBS_01/MapServer/71",
+      "access_class_hint": "public_federal_exact_event_query_original_pinned",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Extended assessment polygon validated. Two geometry-area methods give about 153686.37 acres, distinct from 153619 MTBS attribute acres and 153336 CAL FIRE incident acres. No exposure or burn severity, no frequency inference. See docs/research/usfs-mtbs-camp-2018-boundary-v0.md."
+    }
+  ]
+}
