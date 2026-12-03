@@ -42,3 +42,30 @@ class HelgolandTests(unittest.TestCase):
                 subject.instrument(changed)
         with self.assertRaisesRegex(ValueError, "pinned"):
             subject.replay(b"x" * subject.SIZE, b"x" * subject.META_SIZE)
+
+    def test_thresholds_tied_peaks_and_unknown_peak_direction(self):
+        data = rows()
+        for i, gust in enumerate(("24.999", "25", "29.999", "30", "32.699", "32.7", "32.7"), 1):
+            data[i][3] = gust
+        data[7][6] = "-999"
+        got = subject.window(data)
+        self.assertEqual(got["counts_at_or_above_m_s"], {"25": 6, "30": 4, "32.7": 2})
+        self.assertEqual(got["peak_fx_10_m_s"], "32.7")
+        self.assertEqual(got["peak_interval_ends_utc_and_direction"], [
+            {"stamp_utc": "202202180100", "direction_deg": "250"},
+            {"stamp_utc": "202202180110", "direction_deg": None},
+        ])
+
+    def test_invalid_station_direction_and_empty_observation_window(self):
+        for column, value, message in ((0, "2116", "station"), (6, "361", "direction"),
+                                       (3, "Infinity", "speed"), (2, "?", "quality")):
+            with self.subTest(column=column, value=value):
+                data = rows()
+                data[1][column] = value
+                with self.assertRaisesRegex(ValueError, message):
+                    subject.window(data)
+        data = rows()
+        for row in data:
+            row[3] = "-999"
+        with self.assertRaisesRegex(ValueError, "no valid FX_10"):
+            subject.window(data)
