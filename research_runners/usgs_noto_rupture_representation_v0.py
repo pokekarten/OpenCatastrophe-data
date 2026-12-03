@@ -17,6 +17,15 @@ RUPTURE_SHA256 = "ae6b67d5e758bfd9fab0642b723949a07e3a0a126429f67744a375d824ee2e
 FSP_URL = "https://earthquake.usgs.gov/product/finite-fault/us6000m0xl_1/us/1704922177476/complete_inversion.fsp"
 RUPTURE_URL = "https://earthquake.usgs.gov/product/shakemap/us6000m0xl/us/1710009202676/download/rupture.json"
 
+FINITE_OUTLINE_SIZE = 187
+FINITE_OUTLINE_SHA256 = "e67e5d25fa5319e7b95a4362f75ebb95c6aa291705fd715884570c3c4e930299"
+FINITE_OUTLINE_URL = "https://earthquake.usgs.gov/product/finite-fault/us6000m0xl_1/us/1704922177476/shakemap_polygon.txt"
+PROBES = {
+    "west_test": (136.48, 37.16),
+    "east_test": (137.70, 37.70),
+    "comcat_epicentre": (137.271, 37.4874),
+}
+
 
 def patches(text):
     if (f"% EventTAG: {TIME}" not in text or "% LAT LON X==EW Y==NS Z SLIP RAKE TRUP RISE SF_MOMENT" not in text
@@ -96,13 +105,71 @@ def replay(fsp, shake):
     }
 
 
+def finite_outline(text):
+    if "#Event ID: 6000m0xl" not in text.splitlines():
+        raise ValueError("unexpected finite-outline event")
+    ring = [tuple(Decimal(v) for v in line.split()) for line in text.splitlines()
+            if line.strip() and not line.startswith("#")]
+    if (len(ring) != 5 or ring[0] != ring[-1]
+            or len({p[:2] for p in ring[:-1]}) != 4
+            or any(len(p) != 3 or any(not v.is_finite() for v in p)
+                   or not (130 < p[0] < 145 and 30 < p[1] < 45 and p[2] >= 0)
+                   for p in ring)):
+        raise ValueError("invalid finite-outline longitude, latitude or depth")
+    return ring
+
+
+def distance_replay(finite, shake):
+    """Bounded projected distances to the two provider outlines (not Rrup/Rjb)."""
+    for raw, size, sha in ((finite, FINITE_OUTLINE_SIZE, FINITE_OUTLINE_SHA256),
+                           (shake, RUPTURE_SIZE, RUPTURE_SHA256)):
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError("pinned USGS product bytes mismatch")
+
+    from pyproj import CRS, Transformer
+    from shapely.geometry import Point, Polygon
+
+    first = finite_outline(finite.decode("ascii"))
+    second = outline(json.loads(shake, parse_float=Decimal))
+    target = CRS.from_proj4("+proj=aeqd +lat_0=37.4874 +lon_0=137.271 +datum=WGS84 +units=m +no_defs")
+    tr = Transformer.from_crs(4326, target, always_xy=True)
+
+    def convert(ring):
+        poly = Polygon([tr.transform(float(x), float(y), errcheck=True) for x, y, _ in ring])
+        if not poly.is_valid or poly.is_empty or poly.area <= 0:
+            raise ValueError("invalid projected provider outline")
+        return poly
+
+    f, g = (convert(r) for r in (first, second))
+    sites = {}
+    for key, coord in PROBES.items():
+        p = Point(*tr.transform(*coord, errcheck=True))
+        sites[key] = {"longitude_latitude": list(coord),
+                      "finite_fault_outline_km": round(f.distance(p) / 1000, 4),
+                      "shakemap_outline_km": round(g.distance(p) / 1000, 4)}
+    return {
+        "event": EVENT, "finite_outline_sha256": FINITE_OUTLINE_SHA256,
+        "shakemap_rupture_sha256": RUPTURE_SHA256,
+        "method": "two-dimensional distances to straight polygon edges in event-centred WGS84 azimuthal equidistant",
+        "projected_intersection_over_union": round(f.intersection(g).area / f.union(g).area, 8),
+        "test_points": sites,
+        "observed_rupture_truth": False, "rupture_distance_rrup_or_rjb_calculated": False,
+        "model_input_approved": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("fsp", type=Path)
+    parser.add_argument("fsp_or_finite_outline", type=Path)
+    parser.add_argument("--distance", action="store_true",
+                        help="compare two outlines instead of the FSP point-centre diagnostic")
     parser.add_argument("rupture", type=Path)
     args = parser.parse_args()
-    with args.fsp.open("rb") as f, args.rupture.open("rb") as g:
-        print(json.dumps(replay(f.read(FSP_SIZE + 1), g.read(RUPTURE_SIZE + 1)), indent=2, sort_keys=True))
+    with args.fsp_or_finite_outline.open("rb") as f, args.rupture.open("rb") as g:
+        shake = g.read(RUPTURE_SIZE + 1)
+        result = (distance_replay(f.read(FINITE_OUTLINE_SIZE + 1), shake) if args.distance
+                  else replay(f.read(FSP_SIZE + 1), shake))
+        print(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

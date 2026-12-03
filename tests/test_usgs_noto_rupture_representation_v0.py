@@ -38,6 +38,20 @@ class NotoRuptureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "schema/event"):
             noto.patches("not a finite-fault product")
 
+    def test_finite_outline_requires_native_lon_lat_order_and_closed_ring(self):
+        text = ("#Event ID: 6000m0xl\n136 37 1\n137 37 1\n137 38 17\n136 38 17\n136 37 1\n")
+        ring = noto.finite_outline(text)
+        self.assertEqual(len(ring), 5)
+        for changed in (text.replace("136 37 1", "37 136 1"),
+                        text.replace("136 38 17", "136 38 -17"),
+                        text.rsplit("136 37 1", 1)[0]):
+            with self.assertRaisesRegex(ValueError, "invalid finite-outline"):
+                noto.finite_outline(changed)
+
+    def test_distance_mode_also_requires_exact_product_bytes(self):
+        with self.assertRaisesRegex(ValueError, "pinned"):
+            noto.distance_replay(b"x" * noto.FINITE_OUTLINE_SIZE, b"x" * noto.RUPTURE_SIZE)
+
     def test_pins_both_products_before_parsing(self):
         with self.assertRaisesRegex(ValueError, "pinned"):
             noto.replay(b"x" * noto.FSP_SIZE, b"x" * noto.RUPTURE_SIZE)
