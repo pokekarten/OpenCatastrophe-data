@@ -110,6 +110,12 @@ def validate_station_metadata(raw: bytes, *, station: str, override_digest: str 
                        station,6,7)[0]
         param=_on_window(_rows(z,parameter,('Stations_ID','Von_Datum','Bis_Datum','Stationsname','Parameter','Parameterbeschreibung','Einheit')),
                         station,1,2,subset='FX_10')[0]
+        # Matching the FX_10 identifier is insufficient if its physical unit drifts.
+        # Candidate-only replay must fail closed before any source qualification.
+        if param[6] != 'm/s':
+            raise DWDStationHistoryBlocked('FX_10 source unit changed from m/s')
+        if not param[5].strip() or not inst[9].strip():
+            raise DWDStationHistoryBlocked('missing FX_10 description or instrument measurement method')
         got=(_number(geo[2],'-90','90'),_number(geo[3],'-180','180'),
              _number(geo[1],'-500','9000'),_number(inst[5],'0.01','300'),inst[8])
         want=EXPECTED_2007[station]
