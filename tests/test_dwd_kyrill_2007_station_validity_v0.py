@@ -90,4 +90,29 @@ class TestKyrill2007StationHistory(unittest.TestCase):
   with self.assertRaisesRegex(DWDStationHistoryBlocked,'missing or multiple'):
    validate_station_metadata(raw,station=station,override_digest=hashlib.sha256(raw).hexdigest())
 
+class TestSourceUnitDrift(unittest.TestCase):
+ def test_fx10_unit_changed_to_kmh_is_rejected_even_when_dates_match(self):
+  station='00433'
+  raw=fake(station,parameter=(
+    'Stations_ID;Von_Datum;Bis_Datum;Stationsname;Parameter;Parameterbeschreibung;Einheit\n'
+    '433;20060101;20081231;TEST;FX_10;Maxwind;km/h\n'))
+  with self.assertRaisesRegex(DWDStationHistoryBlocked,'source unit changed'):
+   validate_station_metadata(raw,station=station,override_digest=hashlib.sha256(raw).hexdigest())
+
+ def test_missing_parameter_description_rejected(self):
+  station='01262'
+  raw=fake(station,parameter=(
+    'Stations_ID;Von_Datum;Bis_Datum;Stationsname;Parameter;Parameterbeschreibung;Einheit\n'
+    '1262;20060101;20081231;TEST;FX_10;;m/s\n'))
+  with self.assertRaisesRegex(DWDStationHistoryBlocked,'missing FX_10 description'):
+   validate_station_metadata(raw,station=station,override_digest=hashlib.sha256(raw).hexdigest())
+
+ def test_missing_instrument_method_rejected(self):
+  station='03379';sid='3379';lat,lon,alt,height,model=EXPECTED_2007[station]
+  device=('Stations_ID;Stationsname;Geo. Laenge [Grad];Geo. Breite [Grad];Stationshoehe [m];Geberhoehe ueber Grund [m];Von_Datum;Bis_Datum;Geraetetyp Name;Messverfahren;eo\n'
+          f'{sid};TEST;{lon};{lat};{alt};{height};20060101;20081231;{model};;eo;\n')
+  raw=fake(station,device=device)
+  with self.assertRaisesRegex(DWDStationHistoryBlocked,'instrument measurement method'):
+   validate_station_metadata(raw,station=station,override_digest=hashlib.sha256(raw).hexdigest())
+
 if __name__=='__main__':unittest.main()
