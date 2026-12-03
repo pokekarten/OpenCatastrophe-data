@@ -61,6 +61,7 @@ jobs:
           from pathlib import Path
           from zipfile import ZipFile
           from scripts.dwd_kyrill_2007_station_validity_v0 import PINNED_SHA
+          from scripts.dwd_kyrill_2007_station_metadata_probe_v0 import MetadataProbeBlocked
           root = Path(os.environ['RUNNER_TEMP']) / 'dwd-kyrill-metadata-2007'
           evidence = Path('docs/research/evidence/dwd-kyrill-2007-three-station-history-source-receipt-20261106.md').read_text(encoding='utf-8')
           fence = chr(96) * 3
@@ -79,6 +80,21 @@ jobs:
               actual = hashlib.sha256(raw).hexdigest()
               assert by_id[station]['source_original_metadata_zip_sha256'] == PINNED_SHA[station]
               print(f'DWD_DRIFT_DIAGNOSTIC station={station} archive_equal={actual == PINNED_SHA[station]}')
+              # A separate, explicitly non-admitting semantic diagnostic: re-parse
+              # the current source bytes using their own digest only to determine
+              # whether the exact 17–20 Jan 2007 join still matches reviewed fields.
+              # This NEVER replaces the strict pinned-source validation below.
+              from scripts.dwd_kyrill_2007_station_validity_v0 import (
+                  validate_station_metadata, DWDStationHistoryBlocked,
+              )
+              try:
+                  candidate = validate_station_metadata(raw, station=station, override_digest=actual)
+              except (DWDStationHistoryBlocked, MetadataProbeBlocked) as exc:
+                  print(f'DWD_DRIFT_2007_JOIN station={station} candidate_pass=False reason={type(exc).__name__}: {exc}')
+              else:
+                  assert candidate['historical_2007_station_sensor_source_join_verified'] is False
+                  assert candidate['QN1_data_reclassified_as_QN3'] is False
+                  print(f'DWD_DRIFT_2007_JOIN station={station} candidate_pass=True source_admitted=False')
               with ZipFile(root / f'Meta_Daten_zehn_min_fx_{station}.zip') as z:
                   assert z.testzip() is None, 'DWD metadata ZIP CRC failure'
                   for label, template, key in keys:
