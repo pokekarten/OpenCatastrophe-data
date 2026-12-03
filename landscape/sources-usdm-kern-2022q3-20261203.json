@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission: align USDM county weekly percent area views and DSCI without inventing point-in-time availability.",
+  "review_date": "2026-12-03",
+  "entries": [
+    {
+      "candidate_id": "us.usdm.kern-county.area-dsci.2022q3",
+      "name": "U.S. Drought Monitor Kern County area and severity index Q3 2022",
+      "provider": "USDM partnership: NDMC at University of Nebraska–Lincoln, USDA, NOAA and NASA",
+      "categories": [
+        "drought",
+        "environmental_index"
+      ],
+      "spatial_scope": "Kern County, California, FIPS 06029; county area aggregates only",
+      "temporal_scope": "14 mapped validity weeks overlapping 1 July to 30 September 2022",
+      "resolution_or_granularity": "Weekly validity intervals; area percentages to 0.01 percentage point, published DSCI integer index 0–500",
+      "potential_roles": [
+        "retrospective_drought_covariate_candidate",
+        "joint_area_index_integration_reference"
+      ],
+      "authoritative_url": "https://droughtmonitor.unl.edu/DmData/DataDownload/WebServiceInfo.aspx",
+      "access_class_hint": "public_county_statistics_api_precisely_pinned_csv",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Three first-party county CSV views reconcile by exact FIPS and weekly dates with expected rounding. Do not equate validity start to data publication; area is not exposure, crop loss, or independent sensor truth. See docs/research/usdm-kern-2022-q3-area-v0.md."
+    }
+  ]
+}
