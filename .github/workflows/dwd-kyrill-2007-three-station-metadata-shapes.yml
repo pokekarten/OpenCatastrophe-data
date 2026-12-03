@@ -87,6 +87,21 @@ jobs:
               from scripts.dwd_kyrill_2007_station_validity_v0 import (
                   validate_station_metadata, DWDStationHistoryBlocked,
               )
+              # Non-admitting unit diagnosis: never log raw source rows.
+              from scripts.dwd_kyrill_2007_station_validity_v0 import _rows, _on_window
+              with ZipFile(root / f'Meta_Daten_zehn_min_fx_{station}.zip') as unit_zip:
+                  unit_rows = _rows(unit_zip, f'Metadaten_Parameter_{station}.txt',
+                      ('Stations_ID','Von_Datum','Bis_Datum','Stationsname',
+                       'Parameter','Parameterbeschreibung','Einheit'))
+                  selected = _on_window(unit_rows, station, 1, 2, subset='FX_10')
+                  unit = selected[0][6]
+                  unit_class = {'m/s': 'exact_m_per_s', 'm / s': 'spaced_m_per_s',
+                                'km/h': 'km_per_h', 'm s-1': 'm_s_minus_one',
+                                'm/s.': 'punctuated_m_per_s'}.get(unit, 'other')
+                  print(f'DWD_FX10_UNIT_DIAGNOSTIC station={station} header_index=6 '
+                        f'unit_class={unit_class} token_length={len(unit)} '
+                        f'token_sha256={hashlib.sha256(unit.encode("utf-8")).hexdigest()} '
+                        'source_admitted=False')
               try:
                   candidate = validate_station_metadata(raw, station=station, override_digest=actual)
               except (DWDStationHistoryBlocked, MetadataProbeBlocked) as exc:
