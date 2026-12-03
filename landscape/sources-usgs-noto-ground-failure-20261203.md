@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-12-03`  
 **Purpose:** Non-admission: exact USGS Noto liquefaction model-output benchmark; not an observation or admission.
 
-**Entries:** 1
+**Entries:** 2
 
 ## USGS Noto ground failure v10: Zhu et al. (2017) liquefaction
 
@@ -32,3 +32,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** The original GeoTIFF and HDF5 model values agree in native array order, but the HDF y coordinate vector ascends while GeoTIFF rows move south. Use GeoTIFF centers and the proven array binding; never treat NaN cells as dry or the model fraction as observed occurrence. See docs/research/usgs-noto-liquefaction-grid-v0.md.
+
+## GSI Noto surface deformation v1: mapped scarp lines
+
+**Candidate ID:** `jp.gsi.noto.scarpline.2024.v1`  
+**Provider:** Geospatial Information Authority of Japan / Kazuki Yoshida  
+**Categories:** `earthquake`, `liquefaction`, `secondary_peril`  
+**Spatial scope:** Mapped Noto Peninsula interpretation area, Ishikawa Prefecture, Japan; observation footprint not included in the scarp layer  
+**Temporal scope:** 2024-01-01 Noto earthquake; post-event DEM interpretation, v1.0 released 2025-09-10  
+**Resolution / granularity:** EPSG:6675 MultiLineString features interpreted around 1:2500; not a coverage or affected-area grid  
+**Potential roles:** `positive_observation_reference`, `liquefaction_spatial_diagnostic`  
+**Access hint:** `public_gsi_geo_package_with_provider_terms`  
+**Authoritative source:** <https://gisstar.gsi.go.jp/2024notolandslide/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Exact GeoPackage retained only outside Git; 1,101 code-3 mapped positive lines used for midpoint placement, not calibration or an areal ground truth. See docs/research/usgs-noto-liquefaction-grid-v0.md.

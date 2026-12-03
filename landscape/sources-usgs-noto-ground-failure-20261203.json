@@ -7,11 +7,18 @@
       "candidate_id": "usgs.ground-failure.noto.zhu2017.v10",
       "name": "USGS Noto ground failure v10: Zhu et al. (2017) liquefaction",
       "provider": "U.S. Geological Survey Earthquake Hazards Program",
-      "categories": ["earthquake", "liquefaction", "secondary_peril"],
+      "categories": [
+        "earthquake",
+        "liquefaction",
+        "secondary_peril"
+      ],
       "spatial_scope": "Event grid around the Noto Peninsula, Japan; valid cells are sparse within its rectangle",
       "temporal_scope": "January 1, 2024 Noto event; ground-failure product 1710009621480 linked to ShakeMap v10",
       "resolution_or_granularity": "1662 by 1293 EPSG:4326 cells, 15 arcseconds on both axes",
-      "potential_roles": ["secondary_peril_model_benchmark", "derived_liquefaction_context"],
+      "potential_roles": [
+        "secondary_peril_model_benchmark",
+        "derived_liquefaction_context"
+      ],
       "authoritative_url": "https://earthquake.usgs.gov/data/ground-failure/",
       "access_class_hint": "public_usgs_comcat_pinned_geotiff_and_hdf5",
       "candidate_status": "evidence_checked",
@@ -19,6 +26,30 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "The original GeoTIFF and HDF5 model values agree in native array order, but the HDF y coordinate vector ascends while GeoTIFF rows move south. Use GeoTIFF centers and the proven array binding; never treat NaN cells as dry or the model fraction as observed occurrence. See docs/research/usgs-noto-liquefaction-grid-v0.md."
+    },
+    {
+      "candidate_id": "jp.gsi.noto.scarpline.2024.v1",
+      "name": "GSI Noto surface deformation v1: mapped scarp lines",
+      "provider": "Geospatial Information Authority of Japan / Kazuki Yoshida",
+      "categories": [
+        "earthquake",
+        "liquefaction",
+        "secondary_peril"
+      ],
+      "spatial_scope": "Mapped Noto Peninsula interpretation area, Ishikawa Prefecture, Japan; observation footprint not included in the scarp layer",
+      "temporal_scope": "2024-01-01 Noto earthquake; post-event DEM interpretation, v1.0 released 2025-09-10",
+      "resolution_or_granularity": "EPSG:6675 MultiLineString features interpreted around 1:2500; not a coverage or affected-area grid",
+      "potential_roles": [
+        "positive_observation_reference",
+        "liquefaction_spatial_diagnostic"
+      ],
+      "authoritative_url": "https://gisstar.gsi.go.jp/2024notolandslide/",
+      "access_class_hint": "public_gsi_geo_package_with_provider_terms",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Exact GeoPackage retained only outside Git; 1,101 code-3 mapped positive lines used for midpoint placement, not calibration or an areal ground truth. See docs/research/usgs-noto-liquefaction-grid-v0.md."
     }
   ]
 }

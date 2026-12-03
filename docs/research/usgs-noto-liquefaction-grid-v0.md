@@ -52,3 +52,27 @@ Noto liquefaction inventory with a mapped support area and positive labels,
 and justified handling of unmapped/uncertain negatives. No local building
 damage, insured loss, annual occurrence probability or model approval
 follows from this raster.
+
+## Separately observed positive lines: GSI Noto v1.0
+
+The [GSI first-party product](https://gisstar.gsi.go.jp/2024notolandslide/),
+Yoshida (2025), DOI 10.57499/RESEARCH_2025_082, supplies a separate
+[872448-byte scarp GeoPackage](https://gisstar.gsi.go.jp/2024notolandslide/20240101noto_scarpline.gpkg)
+from post-event airborne DEM interpretation. Attribute GSI/Yoshida, and see
+[GSI product terms](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html);
+no redistribution, underlying survey data or operational rights are assumed.
+
+```sh
+/usr/bin/python3 -m research_runners.gsi_noto_scarp_overlay_v0 <scarpline.gpkg> <USGS.tif>
+```
+
+Only code 3 (mapped lowland liquefaction scarps) is a positive label in this
+comparison. Of 1,651 valid features, 1,101 have code 3. Their projected,
+undissolved lengths sum to 55,440.773 m. Take one midpoint per feature, on its
+longest component; transform EPSG:6675 to EPSG:4326 before indexing the pinned
+GeoTIFF. Of these representatives, 821 hit positive model fractions, 273 model
+zeros, and 7 NoData. In total they touch 224 distinct cells, of which 220 are
+finite. Features are not independent samples. Lines are not area fractions,
+model zeros are not observed negatives and NoData is not zero. Without an
+observation support mask and compatible observations, these are placement
+counts, not recall, a miss rate, certification or model admission.
