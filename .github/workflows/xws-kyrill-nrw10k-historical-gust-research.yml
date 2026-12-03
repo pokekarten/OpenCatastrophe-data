@@ -41,10 +41,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Fail closed before writing an unexpectedly large artifact (ulimit uses 512-byte blocks).
+          # The verified synthetic OED ZIP is <2 MiB; never stream unbounded bytes to disk.
+          ulimit -f 4096
           gh api -H "Accept: application/vnd.github+json" \
             "repos/pokekarten/OpenCatastrophe-data/actions/artifacts/15737948391/zip" \
             > "${{ runner.temp }}/source-nrw-10k-geocoded-fictional-oed.zip"
           test -s "${{ runner.temp }}/source-nrw-10k-geocoded-fictional-oed.zip"
+          test "$(stat -c %s "${{ runner.temp }}/source-nrw-10k-geocoded-fictional-oed.zip")" -le 2097152
           echo "d472810c5f7f0bd2d32f5791b7a9bb99a28391183863b31543b04f799a3b3669  ${{ runner.temp }}/source-nrw-10k-geocoded-fictional-oed.zip" | sha256sum --check --status
       - name: Source-authenticated rotated XWS wind gust at fictional NRW buildings only
         run: |
