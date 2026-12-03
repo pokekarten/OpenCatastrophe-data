@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission original precipitation evidence and missingness qualification for one station.",
+  "review_date": "2026-12-03",
+  "entries": [
+    {
+      "candidate_id": "de.dwd.cdc.barweiler-bernd-precipitation.2021",
+      "name": "DWD N\u00fcrburg-Barweiler rain observations during Bernd, 10-minute and hourly",
+      "provider": "Deutscher Wetterdienst Climate Data Center",
+      "categories": [
+        "precipitation",
+        "flood",
+        "weather_observations",
+        "validation"
+      ],
+      "spatial_scope": "DWD station 03660 N\u00fcrburg-Barweiler, Germany; only one point",
+      "temporal_scope": "Historical archives; July 2021 exact original diagnostic",
+      "resolution_or_granularity": "UTC native labels, 10-minute RWS_10 and hourly R1, millimeters",
+      "potential_roles": [
+        "partial_point_rainfall_comparison",
+        "explicit_missingness_gate",
+        "rainfall_cadence_alignment_check"
+      ],
+      "authoritative_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/precipitation/",
+      "access_class_hint": "public_cc_by_4_original_zip_pair_replayed",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "DWD CC BY 4.0 with attribution. Two originals show the 14 July diagnostic is incomplete: 97 of 144 numerical ten-minute observations (87.66 mm subtotal) and 16 of 24 hourly observations (80.0 mm subtotal); not full-day totals. No numeric resumption before 20 July. See docs/research/dwd-barweiler-bernd-precipitation-v0.md."
+    }
+  ]
+}
