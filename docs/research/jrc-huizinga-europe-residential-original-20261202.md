@@ -30,10 +30,10 @@ the local evaluator. No network mode, macros, spreadsheet calculation,
 external linked content or raw rows in Git:
 
 ```sh
-curl -fsS --max-time 20 --max-filesize 2000000 \\
-  'https://publications.jrc.ec.europa.eu/repository/bitstream/JRC105688/copy_of_global_flood_depth-damage_functions__30102017.xlsx' \\
+curl -fsS --max-time 20 --max-filesize 2000000 \
+  'https://publications.jrc.ec.europa.eu/repository/bitstream/JRC105688/copy_of_global_flood_depth-damage_functions__30102017.xlsx' \
   -o /private/jrc-huizinga-2017.xlsx
-python -m research_runners.jrc_huizinga_europe_residential_v0 \\
+python -m research_runners.jrc_huizinga_europe_residential_v0 \
   --workbook /private/jrc-huizinga-2017.xlsx --depth-m 0.75
 ```
 
