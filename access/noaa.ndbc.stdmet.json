@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "access_id": "noaa.ndbc.stdmet",
+  "source_ids": [
+    "noaa.ndbc.stdmet"
+  ],
+  "provider": "NOAA National Data Buoy Center (NDBC)",
+  "interface_type": "other_documented_machine_interface",
+  "status": "documented_only",
+  "documentation_url": "https://www.ndbc.noaa.gov/obsdes.shtml",
+  "service_root": "https://dods.ndbc.noaa.gov",
+  "api_version": null,
+  "access_scope": [
+    "sample"
+  ],
+  "authentication": {
+    "mode": "none",
+    "credential_reference": null,
+    "registration_url": null,
+    "secret_in_repository": false
+  },
+  "request_contract": {
+    "allowed_operations": [
+      "reviewed_station_year_netcdf_sample"
+    ],
+    "path_templates": [
+      "/thredds/fileServer/data/stdmet/42019/42019h2024.nc"
+    ],
+    "parameter_rules": "One exact NOAA-owned station/year archive was manually retrieved via THREDDS fileServer for offline scientific assessment. The repository runner takes a local file only, pins its byte length and SHA-256, and assesses 30 hours. No scheduled or generalized retrieval is provided."
+  },
+  "response_contract": {
+    "expected_media_types": [
+      "application/x-netcdf"
+    ],
+    "format": "Pinned 2,955,116-byte NetCDF classic archive, COARDS, one-point station axes, seconds since Unix epoch in UTC.",
+    "scientific_semantics": "Native anemometer-height offshore wind speed and gust are distinct fields; report cadence is not averaging time. Sea-level pressure is hPa; significant wave height is in metres and has a different availability count. Archive fill sentinels must not be interpreted as physical zero. See the candidate and replay for event limits."
+  },
+  "operational_constraints": {
+    "timeout_seconds": 60,
+    "max_probe_bytes": 4000000,
+    "max_sample_bytes": 4000000,
+    "retry_policy": "bounded_backoff",
+    "rate_limit_notes": "No generalized or scheduled requests are enabled. This work performed one successful exact archive retrieval.",
+    "mutability_notes": "A station-year URL is not immutable; original size and SHA-256 are frozen in the offline replay. Current station metadata need not match a historical deployment."
+  },
+  "rights_and_policy": {
+    "dataset_rights_status": "verified",
+    "api_terms_status": "unknown",
+    "terms_url": "https://www.weather.gov/disclaimer",
+    "commercial_automation_status": "unknown",
+    "redistribution_status": "unknown",
+    "notes": "For NOAA-owned buoy 42019 only: NOAA/NWS publishes federal material as public domain unless otherwise marked; NHC Table 3 identifies station 42019 as NOAA and the archive carries NOAA NDBC station metadata. Credit NOAA/NDBC, do not imply endorsement or present modification as official. No general station ownership, commercial scripted acquisition, third-party raw asset rights or network-wide redistribution determination is made."
+  },
+  "probe_contract": {
+    "mode": "none",
+    "operation": null,
+    "requires_credentials": false,
+    "expected_evidence": []
+  },
+  "implementation_decision": "document_only",
+  "reviewed_at": "2026-12-03",
+  "evidence_urls": [
+    "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42019/42019h2024.nc",
+    "https://www.ndbc.noaa.gov/station_history.php?station=42019",
+    "https://www.ndbc.noaa.gov/obsdes.shtml",
+    "https://www.ndbc.noaa.gov/faq/adjust_wind.shtml",
+    "https://prod-east-nhc.woc.noaa.gov/data/tcr/AL022024_Beryl.pdf#page=22",
+    "https://www.weather.gov/disclaimer"
+  ],
+  "notes": "Original replay of one bounded Beryl window completed with SciPy 1.17.0; source and sample attested in the offline runner, no raw bytes retained in Git. Documented-only is the automatic access decision, not a statement that the local original replay is untested. Suitable as one offshore observation reference only; not admitted to models."
+}
