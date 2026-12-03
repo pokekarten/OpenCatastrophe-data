@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Offline qualification of one pinned NOAA/NDBC Beryl buoy archive."""
 from datetime import datetime, timezone
 from hashlib import sha256

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Synthetic regressions; no NOAA bytes or network calls in tests."""
 import tempfile
 import unittest
