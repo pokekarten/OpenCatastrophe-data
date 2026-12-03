@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-10-31`  
 **Purpose:** Non-admission discovery registry of observation and physical-context sources relevant to catastrophe risk.
 
-**Entries:** 19
+**Entries:** 20
 
 ## RADKLIM gauge-adjusted one-hour precipitation sums v2017.002
 
@@ -302,3 +302,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** EUBUCCO harmonises many government, OSM and Microsoft sources and mixes ground-truth, merged and ML-estimated attributes; downstream use must preserve per-source provenance, uncertainty and licence compatibility.
+
+## NOAA NDBC Standard Meteorological buoy archives
+
+**Candidate ID:** `noaa.ndbc.stdmet`  
+**Provider:** NOAA National Data Buoy Center (NDBC)  
+**Categories:** `wind`, `ocean_observations`, `validation`  
+**Spatial scope:** station-specific marine points; first reviewed sample is NOAA buoy 42019 offshore Freeport, Texas (27.910 N, 95.345 W)  
+**Temporal scope:** station- and archive-year dependent; replay 2024-07-07 18:00 to 2024-07-09 00:00 UTC inclusive  
+**Resolution / granularity:** sample has 10-minute timestamp grid; averaging and reporting cadence vary by field  
+**Potential roles:** `offshore_wind_station_reference`, `sea_level_pressure_context`, `significant_wave_height_context`  
+**Access hint:** `public_https_download`  
+**Authoritative source:** <https://www.ndbc.noaa.gov/station_history.php?station=42019>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Exact NOAA/NDBC THREDDS 42019h2024.nc tested with research_runners/noaa_ndbc_42019_beryl_stdmet_v0.py; the root review statuses apply to the broader product, not just this NOAA-owned station sample. Beryl window has 181 consecutive UTC records, all populated for wind speed, gust and sea-level pressure; wind 24.3 m/s at 03:00Z, gust 33.3 m/s at 03:10Z, pressure 992.3 hPa at 03:30Z on July 8. Significant wave height 59 values and 122 archive fills (not zeros; cadence differs), maximum 6.83 m. NHC Table 3 gives event anemometer height 3.2 m and same-station 53 kt 1-minute wind (not the archived average) and 65 kt gust; neither is an independent holdout. Timestamp is a report label, not a reconstruction of instantaneous peak or exact integration interval. No 10 m land wind, spatial footprint or loss use.
