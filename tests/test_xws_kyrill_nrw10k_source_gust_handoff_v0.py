@@ -31,7 +31,7 @@ class NoOverlap:
 class XWSNRWSourceHandoffTests(unittest.TestCase):
     def test_exact_source_and_sample_receipts(self):
         self.assertEqual(EXPECTED_OED_ZIP_SHA,
-          "5b0055ce71314f7d7baf4f67008cd4abba3df28a4bce0690bbe9521a3cc35757")
+          "d472810c5f7f0bd2d32f5791b7a9bb99a28391183863b31543b04f799a3b3669")
         self.assertEqual(EXPECTED_HU_ORIGINAL_SHA,
           "10e5b9fd1d299ef0efa883bfadce7c4c3fd2ed7b42076557cbdff887a0d277da")
         self.assertEqual(EXPECTED_MANIFEST_SHA,
