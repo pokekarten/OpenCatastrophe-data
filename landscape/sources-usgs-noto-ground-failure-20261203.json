@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission: exact USGS Noto liquefaction model-output benchmark; not an observation or admission.",
+  "review_date": "2026-12-03",
+  "entries": [
+    {
+      "candidate_id": "usgs.ground-failure.noto.zhu2017.v10",
+      "name": "USGS Noto ground failure v10: Zhu et al. (2017) liquefaction",
+      "provider": "U.S. Geological Survey Earthquake Hazards Program",
+      "categories": ["earthquake", "liquefaction", "secondary_peril"],
+      "spatial_scope": "Event grid around the Noto Peninsula, Japan; valid cells are sparse within its rectangle",
+      "temporal_scope": "January 1, 2024 Noto event; ground-failure product 1710009621480 linked to ShakeMap v10",
+      "resolution_or_granularity": "1662 by 1293 EPSG:4326 cells, 15 arcseconds on both axes",
+      "potential_roles": ["secondary_peril_model_benchmark", "derived_liquefaction_context"],
+      "authoritative_url": "https://earthquake.usgs.gov/data/ground-failure/",
+      "access_class_hint": "public_usgs_comcat_pinned_geotiff_and_hdf5",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "The original GeoTIFF and HDF5 model values agree in native array order, but the HDF y coordinate vector ascends while GeoTIFF rows move south. Use GeoTIFF centers and the proven array binding; never treat NaN cells as dry or the model fraction as observed occurrence. See docs/research/usgs-noto-liquefaction-grid-v0.md."
+    }
+  ]
+}
