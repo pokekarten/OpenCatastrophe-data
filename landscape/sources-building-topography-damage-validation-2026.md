@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-11-01`  
 **Purpose:** Non-admission discovery of source-specific high-resolution terrain, LiDAR and observed-versus-modelled building damage evidence for bounded catastrophe exposure and vulnerability validation. No external data bytes, model approval or redistribution rights are conferred.
 
-**Entries:** 12
+**Entries:** 13
 
 ## USGS 3DEP seamless 1-meter bare-earth digital elevation model (S1M)
 
@@ -32,6 +32,21 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** S1M is bare-earth elevation, not roof/building height and not a parcel flood-water-depth surface. Freeze exact tile/product URL, byte SHA-256, acquisition/production date, CRS, vertical reference/datum, source LiDAR quality, no-data rules and pixel footprint before any use. Do not infer building-first-floor or insured-value data; compare modelled flood depths only with matched elevation datums. USGS publishes 3DEP as free and unrestricted, but exact artifact/use scope and scientific suitability are not yet reviewed in this repository.
+
+## USGS 3DEP 1/3 arc-second seamless bare-earth DEM
+
+**Candidate ID:** `usgs.3dep.seamless-third-arcsecond-dem`  
+**Provider:** U.S. Geological Survey / The National Map  
+**Categories:** `terrain`, `flood`, `landslide`, `united_states`  
+**Spatial scope:** United States and territories; bounded original test near Swannanoa, North Carolina, one tile n36w083  
+**Temporal scope:** tile product date 2022-05-12 in the exact companion metadata; does not establish per-cell acquisition time  
+**Resolution / granularity:** native nominal 1/3 arc-second grid; horizontal NAD83 EPSG:4269 and metres NAVD88 for this sample  
+**Potential roles:** `ground_elevation_reference`, `terrain_context_for_landslide_and_flood_diagnostics`  
+**Access hint:** `public_https_download`  
+**Authoritative source:** <https://data.usgs.gov/datacatalog/data/USGS%3A3a81321b-c153-416f-98b7-cc8e5f0e17c3>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Exact original prefix and one LZW block replay in research_runners/usgs_3dep_n36w083_native_window_v0.py, not a resampled dynamic export. Pixel window 6545,4170,96,96 near Swannanoa has 9,216 valid cells, no NoData, 670.803–802.043 m NAVD88. Tile production label precedes Helene; no claim about event-date terrain, landslide cause, flood depth, building height or spatial completeness. The full 481,732,380-byte TIFF was not retrieved. Broader rights and science statuses are product-wide, distinct from review of this exact sample.
 
 ## USGS 3DEP original lidar point-cloud (LPC) collection
 

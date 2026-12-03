@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "access_id": "usgs.3dep.seamless-third-arcsecond-dem",
+  "source_ids": [
+    "usgs.3dep.seamless-third-arcsecond-dem"
+  ],
+  "provider": "U.S. Geological Survey / The National Map (TNM staged product)",
+  "interface_type": "http_file",
+  "status": "documented_only",
+  "documentation_url": "https://data.usgs.gov/datacatalog/data/USGS%3A3a81321b-c153-416f-98b7-cc8e5f0e17c3",
+  "service_root": "https://prd-tnm.s3.amazonaws.com",
+  "api_version": null,
+  "access_scope": [
+    "sample"
+  ],
+  "authentication": {
+    "mode": "none",
+    "credential_reference": null,
+    "registration_url": null,
+    "secret_in_repository": false
+  },
+  "request_contract": {
+    "allowed_operations": [
+      "reviewed_one_native_tiff_block_and_metadata"
+    ],
+    "path_templates": [
+      "/StagedProducts/Elevation/13/TIFF/current/n36w083/USGS_13_n36w083.tif",
+      "/StagedProducts/Elevation/13/TIFF/current/n36w083/USGS_13_n36w083.xml"
+    ],
+    "parameter_rules": "Manual validated sample only. Exact TIFF GET ranges bytes=0-262143 and bytes=271155171-271933778. Require HTTP 206 with exact span/481732380 total, image/tiff, same ETag \"2d0ed9c4dd7468f1ee30798073c9dae9-92\", and exact lengths 262144 and 778608. Bind the second request to that ETag with If-Match. Separately retrieve 14525-byte FGDC XML and match all three SHA-256 values in offline runner. Do not fetch a full tile, follow redirects, or schedule generic acquisition."
+  },
+  "response_contract": {
+    "expected_media_types": [
+      "image/tiff",
+      "application/xml",
+      "text/xml"
+    ],
+    "format": "Little-endian classic GeoTIFF prefix and one authenticated 512 x 512 encoded LZW block, plus companion FGDC XML.",
+    "scientific_semantics": "Primary-size Float32 native raster (no resampling); fixed 96 x 96 pixel window within one authenticated block, EPSG:4269 geographic NAD83; NAVD88 metres per exact FGDC metadata, NoData -999999. No claim for other blocks, topography at event time, building height, flood depth or losses."
+  },
+  "operational_constraints": {
+    "timeout_seconds": 25,
+    "max_probe_bytes": 1048576,
+    "max_sample_bytes": 2097152,
+    "retry_policy": "bounded_backoff",
+    "rate_limit_notes": "No generalized scheduled acquisition; only the bounded successful original sample was reviewed.",
+    "mutability_notes": "Current path may be replaced. ETag is only a multipart response identifier, not whole-file SHA-256. Companion XML links the versioned historical path; the replay pins the actual current-response ranges with SHA-256 and exact XML."
+  },
+  "rights_and_policy": {
+    "dataset_rights_status": "verified",
+    "api_terms_status": "unknown",
+    "terms_url": null,
+    "commercial_automation_status": "unknown",
+    "redistribution_status": "unknown",
+    "notes": "USGS Science Data Catalog identifies this 1/3 arc-second 3DEP product family as public domain. The exact tile XML asks for credit, changes to be labelled and no implication of USGS endorsement. Scope is this exact reviewed original sample and derivative metadata only; no service automation or broader scope is inferred."
+  },
+  "probe_contract": {
+    "mode": "none",
+    "operation": null,
+    "requires_credentials": false,
+    "expected_evidence": []
+  },
+  "implementation_decision": "document_only",
+  "reviewed_at": "2026-12-03",
+  "evidence_urls": [
+    "https://data.usgs.gov/datacatalog/data/USGS%3A3a81321b-c153-416f-98b7-cc8e5f0e17c3",
+    "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n36w083/USGS_13_n36w083.tif",
+    "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n36w083/USGS_13_n36w083.xml",
+    "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n36w083/USGS_13_n36w083_20220512.tif",
+    "https://www.usgs.gov/faqs/can-national-map-data-be-downloaded-direct-links"
+  ],
+  "notes": "Original range and metadata acquisition plus offline pixel read succeeded. Status remains documented_only for scheduled acquisition and no raw data bytes are retained in Git. For replay use research_runners/usgs_3dep_n36w083_native_window_v0.py with the three local response files."
+}
