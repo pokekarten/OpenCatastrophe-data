@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission evidence to qualify an original Japanese station-intensity product as a combined-event reference; explicitly block single-mainshock validation.",
+  "review_date": "2026-12-03",
+  "entries": [
+    {
+      "candidate_id": "jp.jma.seismological-bulletin.intensity.noto2024.group",
+      "name": "JMA Seismological Bulletin: combined 16:10 JST Noto station intensities",
+      "provider": "Japan Meteorological Agency",
+      "categories": ["japan", "earthquake", "observed_hazard", "seismic_intensity"],
+      "spatial_scope": "Japan station bulletin; 2846 distinct station codes in the selected combined group match the accompanying 7258-code station directory. Directory membership does not establish physical coverage or negative observations.",
+      "temporal_scope": "1 January 2024 at 16:10 JST (07:10 UTC). JMA lists origins at seconds 22.57, 09.54 and 08.33 in publication order. The first is not the USGS origin timestamp.",
+      "resolution_or_granularity": "96-byte records with a shared instrument-station sequence and categorical JMA intensity. JMA intensity is not Modified Mercalli Intensity, PGA or a rupture distance.",
+      "potential_roles": ["combined_event_station_intensity_reference", "exclude_unseparated_observations_from_single_event_holdout"],
+      "authoritative_url": "https://www.data.jma.go.jp/eqev/data/bulletin/shindo_e.html",
+      "access_class_hint": "jma_public_data_license_1_0_original_group_and_roster_replayed_no_admission",
+      "note": "Source: Japan Meteorological Agency website; derived summary, not official JMA output. Terms https://www.jma.go.jp/jma/en/copyright.html apply subject to specific notices and third-party rights; no redistribution of raw data or individual station rows. Exact original https://www.data.jma.go.jp/eqev/data/bulletin/data/shindo/i2024.zip, 2085102 bytes SHA-256 16b2a04accabdc87dc03c042ffa2fd80ccefd63ad319f64ef7d1c33672b89fd5, and directory https://www.data.jma.go.jp/eqev/data/bulletin/data/shindo/code_p.zip, 118682 bytes SHA-256 7eff32414c0f1fa47dfe6f5150e6a06cb2c015a63e3f6d70877cbe64e80cc506. The pinned bulletin has three consecutive B hypocenters; per https://www.data.jma.go.jp/eqev/data/bulletin/data/shindo/format_e.txt the intensities cannot be separated for these nearby earthquakes. 2846 distinct station codes match the first header count and all are found in the separately versioned directory. Published code counts 1:400, 2:1065, 3:962, 4:259, A:82, B:58, C:9, D:9, 7:2. Use research_runners/jma_noto_intensity_group_v0.py with the two local ZIPs. Do not assign these rows to USGS us6000m0xl alone, convert intensity to MMI/PGA, infer event-count coverage, or score a model. Next step: an independently attributable waveform or station observation with explicit rights and a compatible ground-motion measure; NIED waveform registration is a separate access gate.",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    }
+  ]
+}
