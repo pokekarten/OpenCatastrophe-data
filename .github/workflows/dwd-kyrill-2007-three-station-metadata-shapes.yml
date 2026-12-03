@@ -53,6 +53,40 @@ jobs:
             printf 'DWD_STATION_METADATA_ORIGINAL station=%s bytes=%s sha256=%s\n' \
               "$id" "$(wc -c < "$file")" "$(sha256sum "$file" | cut -d ' ' -f1)"
           done
+          # Compare only SHA-256 identities, not raw metadata or observation rows.
+          # The following diagnostic is intentionally non-admitting; the original
+          # byte-pin and complete historical receipt checks below remain mandatory.
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          from zipfile import ZipFile
+          from scripts.dwd_kyrill_2007_station_validity_v0 import PINNED_SHA
+          root = Path(os.environ['RUNNER_TEMP']) / 'dwd-kyrill-metadata-2007'
+          evidence = Path('docs/research/evidence/dwd-kyrill-2007-three-station-history-source-receipt-20261106.md').read_text(encoding='utf-8')
+          fence = chr(96) * 3
+          reviewed = json.loads(evidence.split(fence + 'json\\n', 1)[1].split('\\n' + fence, 1)[0])
+          by_id = {station['station_id']: station for station in reviewed['stations']}
+          assert set(by_id) == set(PINNED_SHA)
+          keys = (
+              ('geography', 'Metadaten_Geographie_{id}.txt', 'source_geography_member_sha256'),
+              ('device', 'Metadaten_Geraete_Windgeschwindigkeit_Maxwind_{id}.txt', 'source_maxwind_device_member_sha256'),
+              ('parameter', 'Metadaten_Parameter_{id}.txt', 'source_parameter_member_sha256'),
+          )
+          for station in sorted(PINNED_SHA):
+              raw = (root / f'Meta_Daten_zehn_min_fx_{station}.zip').read_bytes()
+              actual = hashlib.sha256(raw).hexdigest()
+              assert by_id[station]['source_original_metadata_zip_sha256'] == PINNED_SHA[station]
+              print(f'DWD_DRIFT_DIAGNOSTIC station={station} archive_equal={actual == PINNED_SHA[station]}')
+              with ZipFile(root / f'Meta_Daten_zehn_min_fx_{station}.zip') as z:
+                  assert z.testzip() is None, 'DWD metadata ZIP CRC failure'
+                  for label, template, key in keys:
+                      member = template.format(id=station)
+                      assert z.namelist().count(member) == 1, 'missing or duplicated historical member'
+                      item = z.getinfo(member)
+                      assert 0 < item.file_size <= 200000, 'unbounded historical member'
+                      member_hash = hashlib.sha256(z.read(item)).hexdigest()
+                      print(f'DWD_DRIFT_DIAGNOSTIC station={station} member={label} reviewed_equal={member_hash == by_id[station][key]} sha256={member_hash}')
+          PY
           python -m scripts.dwd_kyrill_2007_station_metadata_probe_v0 \
             --zip-00433 "$tmp/Meta_Daten_zehn_min_fx_00433.zip" \
             --zip-01262 "$tmp/Meta_Daten_zehn_min_fx_01262.zip" \
