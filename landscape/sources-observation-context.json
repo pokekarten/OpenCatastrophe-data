@@ -501,6 +501,31 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "EUBUCCO harmonises many government, OSM and Microsoft sources and mixes ground-truth, merged and ML-estimated attributes; downstream use must preserve per-source provenance, uncertainty and licence compatibility."
+    },
+    {
+      "candidate_id": "noaa.ndbc.stdmet",
+      "name": "NOAA NDBC Standard Meteorological buoy archives",
+      "provider": "NOAA National Data Buoy Center (NDBC)",
+      "categories": [
+        "wind",
+        "ocean_observations",
+        "validation"
+      ],
+      "spatial_scope": "station-specific marine points; first reviewed sample is NOAA buoy 42019 offshore Freeport, Texas (27.910 N, 95.345 W)",
+      "temporal_scope": "station- and archive-year dependent; replay 2024-07-07 18:00 to 2024-07-09 00:00 UTC inclusive",
+      "resolution_or_granularity": "sample has 10-minute timestamp grid; averaging and reporting cadence vary by field",
+      "potential_roles": [
+        "offshore_wind_station_reference",
+        "sea_level_pressure_context",
+        "significant_wave_height_context"
+      ],
+      "authoritative_url": "https://www.ndbc.noaa.gov/station_history.php?station=42019",
+      "access_class_hint": "public_https_download",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Exact NOAA/NDBC THREDDS 42019h2024.nc tested with research_runners/noaa_ndbc_42019_beryl_stdmet_v0.py; the root review statuses apply to the broader product, not just this NOAA-owned station sample. Beryl window has 181 consecutive UTC records, all populated for wind speed, gust and sea-level pressure; wind 24.3 m/s at 03:00Z, gust 33.3 m/s at 03:10Z, pressure 992.3 hPa at 03:30Z on July 8. Significant wave height 59 values and 122 archive fills (not zeros; cadence differs), maximum 6.83 m. NHC Table 3 gives event anemometer height 3.2 m and same-station 53 kt 1-minute wind (not the archived average) and 65 kt gust; neither is an independent holdout. Timestamp is a report label, not a reconstruction of instantaneous peak or exact integration interval. No 10 m land wind, spatial footprint or loss use."
     }
   ]
 }
