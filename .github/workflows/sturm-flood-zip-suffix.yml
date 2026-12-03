@@ -52,8 +52,34 @@ jobs:
       - name: One exact original HTTPS Range request (65557 bytes)
         run: python -m research_runners.sturm_flood_zip_suffix_v0
 
-      - name: Pinned original directory inventory (no member extraction)
-        run: python -m research_runners.sturm_flood_zip_directory_v0
+      - name: Pinned original directory inventory and image-mask membership (no member extraction)
+        run: |
+          python - <<'PY'
+          import json
+
+          from research_runners.sturm_flood_pairing_v0 import indexed_pairs, report
+          from research_runners.sturm_flood_csv_members_v0 import fetch
+          from research_runners.sturm_flood_zip_directory_v0 import COUNT, OFFSET, SIZE, SUFFIX_SHA
+          from research_runners.sturm_flood_zip_suffix_v0 import acquire as acquire_suffix
+
+          suffix = acquire_suffix()
+          if (suffix["suffix_sha256"], suffix["directory_claim_offset"],
+              suffix["directory_claim_size"], suffix["directory_claim_members"]) != (
+                  SUFFIX_SHA, OFFSET, SIZE, COUNT):
+              raise SystemExit("original suffix identity drift")
+
+          indexed = indexed_pairs(fetch(OFFSET, SIZE))
+          pairing = report(*indexed)
+          if (not pairing["complete_pairing"]
+              or pairing["pair_membership_sha256"] !=
+                  "c008e61388d28ec6413098bc96281e2817e33f6db1780a2856251ebfbac11e76"
+              or {sensor: counts["matched_pairs"] for sensor, counts in
+                  pairing["counts_by_sensor"].items()} != {"1": 21602, "2": 2675}
+              or (pairing["activations_union"], pairing["activations_shared"]) != (60, 16)):
+              raise SystemExit("pinned STURM-Flood pairing inventory drift")
+          print(json.dumps(indexed[0], sort_keys=True))
+          print(json.dumps(pairing, sort_keys=True))
+          PY
 
       - name: Pinned original CSV members (CRC, size, structure only)
         run: python -m research_runners.sturm_flood_csv_members_v0
