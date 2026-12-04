@@ -53,6 +53,15 @@ def verify_archive(raw):
             raise ValueError("ZIP CRC mismatch")
 
 
+def checked_union_area(sum_area, union_area):
+    """Reject nonfinite, inconsistent, or overlapping source polygons."""
+    if (not math.isfinite(sum_area) or not math.isfinite(union_area)
+            or sum_area <= 0 or union_area <= 0
+            or abs(sum_area - union_area) > 0.01):
+        raise ValueError("polygon union area invalid or polygons overlap")
+    return union_area
+
+
 def inspect(raw):
     verify_pin(raw)
     verify_archive(raw)
@@ -97,8 +106,7 @@ def inspect(raw):
         if union is None or union.IsEmpty() or not union.IsValid():
             raise ValueError("polygon union failed")
         union_area = union.GetArea()
-        if not math.isfinite(union_area) or union_area <= 0 or union_area - area > 0.01:
-            raise ValueError("polygon union area invalid")
+        checked_union_area(area, union_area)
         return {
             "evidence_class": "PINNED_ORIGINAL_OBSERVED_EXTENT_SCHEMA_AND_NATIVE_AREA_ONLY",
             "source_record": 22275184,
