@@ -140,6 +140,26 @@ class SwissCropHailSkillTests(unittest.TestCase):
                     pilot.exposure_and_observed(exposure, damage, [100])
 
 
+    def test_fractional_sparse_damage_indices_fail_closed(self):
+        import numpy as np
+        exposure = {"exposures": {
+            "block0_items": np.asarray([b"n_fields", b"latitude", b"longitude"]),
+            "block0_values": np.asarray([[1., 46., 8.]]),
+            "axis1": np.asarray([0]),
+        }}
+        base = {"coord_exp": np.asarray([[46., 8.]]),
+                "date": np.asarray([100]),
+                "imp_mat/indptr": np.asarray([0, 1]),
+                "imp_mat/indices": np.asarray([0]),
+                "imp_mat/data": np.asarray([1.])}
+        for field, malformed in (
+            ("imp_mat/indices", np.asarray([0.9])),
+            ("imp_mat/indptr", np.asarray([0., 1.])),
+        ):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(Blocked, "sparse impact matrix"):
+                    pilot.exposure_and_observed(exposure, {**base, field: malformed}, [100])
+
     @unittest.skipUnless(importlib.util.find_spec("h5py") and importlib.util.find_spec("scipy"),
                          "Requires scientific packages in dedicated source workflow")
     def test_hdf5_radar_axis_and_duplicate_sparse_cells(self):
