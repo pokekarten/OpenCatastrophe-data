@@ -8,7 +8,7 @@ on:
       - ".github/workflows/xws-kyrill-2007-fictional-policy-qs-xl-event-mc.yml"
       - "research_runners/xws_kyrill_nrw10k_fictional_policy_ri_event_mc_v0.py"
       - "tests/test_xws_kyrill_nrw10k_fictional_policy_ri_event_mc_v0.py"
-      - "research/observations/xws_kyrill_2007_fictional_one_event_mc_receipt_v0.toml"
+      - "research/observations/xws_kyrill_2007_nrw10k_fictional_policy_qs_xl_event_mc_v0.toml"
   workflow_dispatch:
 
 permissions:
