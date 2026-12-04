@@ -8,11 +8,14 @@ import json
 from pathlib import Path, PurePosixPath
 import stat
 import zipfile
+import xml.etree.ElementTree as ET
 
 SOURCE = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_OBAT_GLOBE_R2024A/GHS_OBAT_COUNTRYSTATS_GLOBE_R2024A/V1-0/GHS_OBAT_STATS_DEU_E2020_R2024A_V1_0.zip"
 MAX_ARCHIVE = 5_000_000
 MAX_EXPANDED = 40_000_000
 MAX_MEMBERS = 512
+MAX_REL_BYTES = 262_144
+REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
 
 
 def checked_members(z):
@@ -25,12 +28,37 @@ def checked_members(z):
     for m in members:
         name = m.filename
         path = PurePosixPath(name)
-        if (not name or name in seen or path.is_absolute() or ".." in path.parts
+        if (not name or name.casefold().rstrip("/") in seen or path.is_absolute()
+                or any(part in ("", ".", "..") for part in name.rstrip("/").split("/"))
                 or "\\" in name or ":" in name or m.flag_bits & 1
                 or stat.S_ISLNK(m.external_attr >> 16)):
             raise ValueError("unsafe or duplicate archive member")
-        seen.add(name)
+        seen.add(name.casefold().rstrip("/"))
     return members
+
+
+def check_relationships(book, entries):
+    for member in entries:
+        if not member.filename.lower().endswith(".rels"):
+            continue
+        if member.file_size > MAX_REL_BYTES:
+            raise ValueError("workbook relationship XML exceeds budget")
+        raw = book.read(member)
+        try:
+            text = raw.decode("utf-8-sig")
+            if "<!DOCTYPE" in text.upper() or "<!ENTITY" in text.upper() or "\x00" in text:
+                raise ValueError("unreviewed workbook relationship XML")
+            root = ET.fromstring(text)
+        except (UnicodeError, ET.ParseError) as exc:
+            raise ValueError("invalid workbook relationship XML") from exc
+        if root.tag != REL_NS + "Relationships":
+            raise ValueError("unexpected workbook relationship namespace")
+        for rel in root:
+            target = rel.get("Target", "")
+            if (rel.tag != REL_NS + "Relationship" or rel.get("TargetMode") not in (None, "Internal")
+                    or not target or ":" in target or target.startswith("//") or "\\" in target
+                    or "externalLink" in rel.get("Type", "") or "vbaProject" in rel.get("Type", "")):
+                raise ValueError("unreviewed external or macro workbook relationship")
 
 
 def inspect_archive(raw):
@@ -57,6 +85,7 @@ def inspect_archive(raw):
                     raise ValueError("missing workbook structure")
                 if any("vbaproject" in n.lower() or n.lower().startswith("xl/externallinks/") for n in names):
                     raise ValueError("unreviewed macros or external workbook links")
+                check_relationships(book, entries)
                 if book.testzip() is not None:
                     raise ValueError("workbook member CRC mismatch")
                 summaries.append({"sha256": hashlib.sha256(data).hexdigest(),
