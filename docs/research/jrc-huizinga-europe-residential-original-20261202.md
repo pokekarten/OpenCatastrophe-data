@@ -74,10 +74,17 @@ The report and workbook share lineage; their agreement is not independent
 validation. Callers must separately establish compatible local depth
 datum and residential applicability. Metres alone are insufficient.
 
-The new negative regression tests are synthetic; the original workbook
-has not been reacquired or replayed through the batch adapter in this
-follow-up. No model admission, licensing expansion, raw-data publication
-or monetary loss estimate follows from these changes.
+The negative regression tests are synthetic. At the time this batch adapter
+was introduced, the original workbook had not been reacquired or replayed
+through it. A later [original-data replay receipt (4 December 2026)](https://github.com/pokekarten/OpenCatastrophe-data/pull/1838#issuecomment-7399040275)
+reports a bounded reacquisition with the pinned byte length and SHA-256,
+execution of the batch adapter, an independent openpyxl comparison of all
+nine knots, four rational interpolation probes and ten focused tests. The
+receipt also identifies a derived research sample by SHA-256
+`0228211653c283c9f16b0c745ae9496645a524349e8ed4adff0db93e18e8563d`.
+This document cites that separately reported execution; it does not claim
+an additional independent replay here. No model admission, licensing
+expansion, raw-data publication or monetary loss estimate follows.
 
 ## Replaying the pinned original through the batch adapter
 
