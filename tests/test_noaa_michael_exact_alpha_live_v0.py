@@ -76,6 +76,28 @@ class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
         self.assertNotIn("private.invalid", repr(report))
         self.assertFalse(report["source_admitted"])
 
+    def test_stac_asset_shape_diagnostic_never_exposes_provider_keys(self):
+        expected = "20181011aC0853300w302100n"
+        secret = "PRIVATE-asset-key-and-URL"
+        cases = (
+            ({}, "missing", "0", False, False),
+            ({"id": expected, "assets": {}}, "dict", "0", False, True),
+            ({"id": expected, "assets": {secret: {"href": secret}}}, "dict", "1", False, True),
+            ({"id": expected, "assets": {expected: {"href": secret}}}, "dict", "1", True, True),
+            ({"id": secret, "assets": [secret]}, "list", "0", False, False),
+            ({"id": expected, "assets": {str(i): {} for i in range(11)}},
+             "dict", "11+", False, True),
+        )
+        for obj, kind, bucket, present, id_match in cases:
+            with self.subTest(kind=kind, bucket=bucket, present=present):
+                report = stac_failure_fingerprint(b"{}", obj)
+                self.assertEqual(report["asset_container_type"], kind)
+                self.assertEqual(report["asset_count_bucket"], bucket)
+                self.assertEqual(report["expected_asset_key_present"], present)
+                self.assertEqual(report["item_id_matches_expected_tile"], id_match)
+                self.assertNotIn(secret, repr(report))
+                self.assertFalse(report["source_admitted"])
+
     def test_stac_fingerprint_rejects_unknown_tokens_and_oversize(self):
         report = stac_failure_fingerprint(b"{}", {
             "type": "Feature\\nSECRET", "stac_version": "unknown-secret",
