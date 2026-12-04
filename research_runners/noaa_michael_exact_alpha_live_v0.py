@@ -16,6 +16,9 @@ import urllib.request
 import zlib
 from typing import Any, Callable
 
+from research_runners.noaa_michael_stac_preflight_v0 import (
+    STACPreflightError, preflight as stac_preflight,
+)
 from research_runners.noaa_michael_tiff_header_v0 import (
     _table, _vals, preflight as header_preflight,
 )
@@ -139,6 +142,29 @@ def fetch_range(
         raise SourceAlphaProbeError("NOAA original remote range inaccessible") from exc
 
 
+def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
+    """Bounded, non-content diagnostic for an unaccepted original STAC reply.
+
+    Only allowlisted schema tokens are disclosed; unknown provider strings,
+    URLs, IDs, JSON bodies and source image bytes are never logged.
+    """
+    if type(raw) is not bytes or len(raw) > 200_000:
+        raise SourceAlphaProbeError("invalid STAC diagnostic byte scope")
+    def token(value: Any, allowed: tuple[str, ...]) -> str:
+        return value if type(value) is str and value in allowed else "<unrecognized>"
+    obj = item if type(item) is dict else {}
+    return {
+        "stac_response_sha256": hashlib.sha256(raw).hexdigest(),
+        "stac_response_bytes": len(raw),
+        "json_top_level_type": type(item).__name__ if type(item) in
+            (dict, list, str, int, float, bool, type(None)) else "other",
+        "type": token(obj.get("type"), ("Feature", "Collection", "FeatureCollection")),
+        "stac_version": token(obj.get("stac_version"), ("1.0.0", "1.1.0")),
+        "stac_gate_passed": False,
+        "source_admitted": False,
+    }
+
+
 def run_bounded_original_probe() -> dict[str, Any]:
     """Opt-in online original source audit; never called in test discovery."""
     request = urllib.request.Request(
@@ -157,6 +183,14 @@ def run_bounded_original_probe() -> dict[str, Any]:
         item = json.loads(raw)
     except (ValueError, TypeError) as exc:
         raise SourceAlphaProbeError("source STAC JSON not parseable") from exc
+    try:
+        stac_preflight(item)
+    except STACPreflightError as exc:
+        fingerprint = stac_failure_fingerprint(raw, item)
+        raise SourceAlphaProbeError(
+            "original STAC gate rejected; diagnostic=" +
+            json.dumps(fingerprint, sort_keys=True)
+        ) from exc
     header, etag, total = fetch_range(0, 4096)
     identity = header_preflight(header, item)
     if identity["tile_id_from_stac_only"] != SOURCE_ID:
