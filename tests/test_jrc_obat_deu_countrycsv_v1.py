@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Synthetic CSV cases for the exact JRC Germany CountryStats replay."""
 
 import csv

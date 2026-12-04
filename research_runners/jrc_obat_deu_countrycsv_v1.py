@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Replay the exact DEU CountryStats CSV distribution, not the footprint CSV."""
 
 import argparse
