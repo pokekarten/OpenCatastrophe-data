@@ -86,5 +86,28 @@ class SnapshotTests(unittest.TestCase):
                 self.checked_fake_archive(archive(*entries))
 
 
+    def test_truncated_and_corrupt_bzip2_fail_closed(self):
+        valid = archive((subject.MEMBER, snapshot()))
+        for raw in (valid[:len(valid) // 2], b"not a bzip2 stream"):
+            with self.subTest(length=len(raw)), self.assertRaises(
+                (OSError, EOFError, tarfile.TarError, ValueError)
+            ):
+                self.checked_fake_archive(raw)
+
+    def test_target_xml_exceeding_byte_budget_is_rejected(self):
+        too_large = snapshot() + b" " * (subject.MAX_XML_BYTES + 1)
+        with self.assertRaises(ValueError):
+            self.checked_fake_archive(archive((subject.MEMBER, too_large)))
+
+    def test_member_count_and_total_uncompressed_budget(self):
+        raw = archive((subject.MEMBER, snapshot()), ("other.xml", b"extra"))
+        with patch.object(subject, "MAX_MEMBERS", 1):
+            with self.assertRaises(ValueError):
+                self.checked_fake_archive(raw)
+        with patch.object(subject, "MAX_MEMBER_BYTES_TOTAL", len(snapshot())):
+            with self.assertRaises(ValueError):
+                self.checked_fake_archive(raw)
+
+
 if __name__ == "__main__":
     unittest.main()
