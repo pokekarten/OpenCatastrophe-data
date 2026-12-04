@@ -5,12 +5,14 @@
 from __future__ import annotations
 
 import io
+import hashlib
 import unittest
 import urllib.error
 import zlib
 
 from research_runners.noaa_michael_exact_alpha_live_v0 import (
     SourceAlphaProbeError, TIFF_URL, fetch_range, measure_alpha,
+    stac_failure_fingerprint,
 )
 
 W = 512
@@ -57,6 +59,31 @@ class FakeResponse(io.BytesIO):
 
 
 class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
+    def test_rejected_stac_fingerprint_is_bounded_and_redacted(self):
+        raw = b'{"type":"FeatureCollection","stac_version":"1.1.0"}'
+        report = stac_failure_fingerprint(raw, {
+            "type": "FeatureCollection", "stac_version": "1.1.0",
+            "id": "PRIVATE-ID", "href": "https://private.invalid/secret",
+        })
+        self.assertEqual(report["stac_response_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(report["stac_response_bytes"], len(raw))
+        self.assertEqual(report["json_top_level_type"], "dict")
+        self.assertEqual(report["type"], "FeatureCollection")
+        self.assertEqual(report["stac_version"], "1.1.0")
+        self.assertNotIn("PRIVATE-ID", repr(report))
+        self.assertNotIn("private.invalid", repr(report))
+        self.assertFalse(report["source_admitted"])
+
+    def test_stac_fingerprint_rejects_unknown_tokens_and_oversize(self):
+        report = stac_failure_fingerprint(b"{}", {
+            "type": "Feature\\nSECRET", "stac_version": "unknown-secret",
+        })
+        self.assertEqual(report["type"], "<unrecognized>")
+        self.assertEqual(report["stac_version"], "<unrecognized>")
+        self.assertEqual(stac_failure_fingerprint(b"[]", [])["json_top_level_type"], "list")
+        with self.assertRaises(SourceAlphaProbeError):
+            stac_failure_fingerprint(b"x" * 200_001, {})
+
     def test_all_zero_decoded_alpha_is_not_by_itself_image_admission(self):
         report = measure_alpha(zlib.compress(bytes(SIZE)))
         self.assertEqual(report["valid_pixels"], W * H)
