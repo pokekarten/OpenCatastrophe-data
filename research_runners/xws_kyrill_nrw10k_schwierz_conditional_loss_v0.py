@@ -86,9 +86,17 @@ def _zip(path: Path, expected_sha: str, expected_files: set[str], max_bytes: int
     if hashlib.sha256(raw).hexdigest() != expected_sha:
         raise SensitivityBlocked("original research artifact ZIP SHA-256 mismatch")
     z = zipfile.ZipFile(io.BytesIO(raw))
-    if set(z.namelist()) != expected_files or z.testzip() is not None:
+    members = z.infolist()
+    if (len(members) != len(expected_files)
+        or {m.filename for m in members} != expected_files
+        or any(m.is_dir() or m.flag_bits & 1 or m.file_size > 16_000_000
+               or m.compress_size > max_bytes for m in members)
+        or sum(m.file_size for m in members) > 32_000_000):
         z.close()
-        raise SensitivityBlocked("archive member set or CRC mismatch")
+        raise SensitivityBlocked("unsafe, duplicate or oversized archive members")
+    if z.testzip() is not None:
+        z.close()
+        raise SensitivityBlocked("archive CRC mismatch")
     return z
 
 
