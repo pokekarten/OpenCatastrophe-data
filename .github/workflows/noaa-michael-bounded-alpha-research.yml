@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - 'research_runners/noaa_michael_exact_alpha_live_v0.py'
+      - 'research_runners/noaa_michael_stac_preflight_v0.py'
+      - 'tests/test_noaa_michael_stac_preflight_v0.py'
       - 'tests/test_noaa_michael_exact_alpha_live_v0.py'
       - 'research_runners/noaa_fema_exact_alpha_mask_v0.py'
       - 'tests/test_noaa_fema_exact_alpha_mask_v0.py'
@@ -26,6 +28,8 @@ jobs:
           python-version: '3.12'
       - name: Validate bounded offline TIFF/HTTP contract
         run: python -m unittest discover -s tests -p test_noaa_michael_exact_alpha_live_v0.py -v
+      - name: Validate strict STAC 1.0/1.1 synthetic metadata contract
+        run: python -m unittest discover -s tests -p test_noaa_michael_stac_preflight_v0.py -v
       - name: Audit exact NOAA original source blocks 324 and 344
         run: python -m research_runners.noaa_michael_exact_alpha_live_v0
       - name: Validate exact-alpha mask polygon synthetic raster rules
