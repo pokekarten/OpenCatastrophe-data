@@ -104,6 +104,35 @@ class SchwierzConditionalTests(unittest.TestCase):
             with self.assertRaisesRegex(m.SensitivityBlocked,"SHA-256 mismatch"):
                 m._zip(p,m.XWS_ZIP_SHA,{"any"},5000000)
 
+    def test_zip_duplicate_and_oversized_members_fail_before_decompression(self):
+        import hashlib
+        import io
+        import warnings
+        import zipfile
+        for kind in ("duplicate", "oversized"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as td:
+                p=Path(td)/"test.zip"
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", UserWarning)
+                    with zipfile.ZipFile(p,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                        z.writestr("source.csv",b"ok")
+                        if kind=="duplicate":
+                            z.writestr("source.csv",b"again")
+                if kind=="oversized":
+                    raw=bytearray(p.read_bytes())
+                    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                        offset=z.infolist()[0].header_offset
+                    # Patch local and central uncompressed size without inflating.
+                    import struct
+                    struct.pack_into("<I",raw,offset+22,16_000_001)
+                    central=raw.find(b"PK\\x01\\x02")
+                    self.assertGreaterEqual(central,0)
+                    struct.pack_into("<I",raw,central+24,16_000_001)
+                    p.write_bytes(raw)
+                digest=hashlib.sha256(p.read_bytes()).hexdigest()
+                with self.assertRaisesRegex(m.SensitivityBlocked,"unsafe, duplicate or oversized"):
+                    m._zip(p,digest,{"source.csv"},5_000_000)
+
     def test_no_site_level_hazard_republished_in_research_summary(self):
         wind,site=three_site_fixture()
         with tempfile.TemporaryDirectory() as td:
