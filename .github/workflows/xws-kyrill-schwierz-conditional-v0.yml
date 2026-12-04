@@ -36,6 +36,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Linux ulimit -f uses 1024-byte blocks: fail closed on oversized streams.
+          ulimit -f 5120
           gh api -H "Accept: application/vnd.github+json" \
             "repos/pokekarten/OpenCatastrophe-data/actions/artifacts/13452772144/zip" \
             > "${{ runner.temp }}/kyrill-2007-10k-source-hazard-only.zip"
@@ -44,6 +46,8 @@ jobs:
             > "${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip"
           test -s "${{ runner.temp }}/kyrill-2007-10k-source-hazard-only.zip"
           test -s "${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip"
+          test "$(stat -c %s "${{ runner.temp }}/kyrill-2007-10k-source-hazard-only.zip")" -le 5000000
+          test "$(stat -c %s "${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip")" -le 3000000
       - name: Exactly source-bound 12 conditional loss sensitivity totals, no annual CAT
         run: |
           python research_runners/xws_kyrill_nrw10k_schwierz_conditional_loss_v0.py \
