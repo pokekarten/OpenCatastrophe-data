@@ -61,6 +61,10 @@ def _depth(text: str) -> Decimal | None:
     value = text.strip()
     if not value or value == "-":
         return None
+    # Decimal accepts underscores (e.g. "1_0" as 10), which are not
+    # valid publisher worksheet numeric literals; reject them explicitly.
+    if "_" in value:
+        raise SourceStructureError("Unexpected non-numeric outside-depth code")
     try:
         num = Decimal(value)
     except InvalidOperation as exc:
