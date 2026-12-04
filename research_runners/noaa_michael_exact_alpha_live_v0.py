@@ -142,6 +142,49 @@ def fetch_range(
         raise SourceAlphaProbeError("NOAA original remote range inaccessible") from exc
 
 
+# Only exact, repository-owned validator messages may leave the workflow log.
+# Never print exception repr, source JSON, IDs, URLs or arbitrary provider values.
+_STAC_FAILURE_CODES = {
+    "STAC item lacks mandatory provider fields": "missing_required_fields",
+    "not a reviewed STAC 1.0.0/1.1.0 feature": "unsupported_feature_version",
+    "tile ID not in reviewed NOAA Michael naming family": "tile_identity",
+    "bbox must be four WGS84 numbers": "bbox_shape",
+    "invalid bbox envelope": "bbox_envelope",
+    "tile outside published NOAA Michael geographic envelope": "bbox_region",
+    "expected polygon spatial tile metadata": "geometry_type",
+    "polygon coordinates absent or unexpectedly complex": "geometry_rings",
+    "tile polygon must be a closed rectangle": "geometry_closure",
+    "tile ring must contain coordinate pairs": "geometry_pairs",
+    "tile geometry envelope disagrees with bbox": "geometry_bbox",
+    "missing STAC temporal and rights properties": "properties_shape",
+    "unverified acquisition date or source collection interval": "acquisition_interval",
+    "reviewed STAC item license value changed: verify provider": "license_identifier",
+    "tile image asset missing": "asset_missing",
+    "asset TIFF projection not as publicly inspected": "asset_projection",
+    "unreviewed asset origin, query or file path": "asset_origin",
+    "unexpected asset access parameters": "asset_parameters",
+    "invalid bounded GeoTIFF raster dimensions": "raster_dimensions",
+    "unexpected optical color and alpha channels": "optical_bands",
+    "raster band metadata unverified": "raster_bands",
+    "missing affine raster reference": "transform_shape",
+    "unexpected affine grid scale/orientation": "transform_orientation",
+    "raster geotransform disagrees with declared bbox": "transform_bbox",
+    "official STAC item self-link missing": "self_link",
+}
+
+
+def stac_failure_code(error: STACPreflightError) -> str:
+    """Map only repository-owned validation failures to non-sensitive codes."""
+    message = str(error)
+    if message in _STAC_FAILURE_CODES:
+        return _STAC_FAILURE_CODES[message]
+    if message.startswith("properties.datetime must ") or message.startswith("start_datetime must ") or message.startswith("end_datetime must "):
+        return "temporal_format"
+    if message.startswith("bbox must be ") or message.startswith("polygon coordinate must be ") or message.startswith("proj:transform must be "):
+        return "numeric_field"
+    return "unclassified_validation_failure"
+
+
 def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
     """Bounded, non-content diagnostic for an unaccepted original STAC reply.
 
@@ -187,6 +230,7 @@ def run_bounded_original_probe() -> dict[str, Any]:
         stac_preflight(item)
     except STACPreflightError as exc:
         fingerprint = stac_failure_fingerprint(raw, item)
+        fingerprint["validation_failure_code"] = stac_failure_code(exc)
         raise SourceAlphaProbeError(
             "original STAC gate rejected; diagnostic=" +
             json.dumps(fingerprint, sort_keys=True)
