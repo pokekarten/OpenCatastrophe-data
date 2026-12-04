@@ -194,6 +194,10 @@ class ReferenceCurveTests(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 curve.evaluate_json_depth_batch(self.parse(), self.batch(**changes))
 
+    def test_batch_json_rejects_invalid_utf8_as_value_error(self):
+        with self.assertRaisesRegex(ValueError, "UTF-8 JSON"):
+            curve.evaluate_json_depth_batch(self.parse(), b"\\xff")
+
     def test_batch_json_rejects_ambiguous_values_and_over_budget(self):
         raw = self.batch()
         for bad in (raw.replace(b'"depth": 0', b'"depth": 0, "depth": 1'),
