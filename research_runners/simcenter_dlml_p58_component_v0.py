@@ -88,7 +88,7 @@ def pinned_parameters(csv_bytes, metadata_bytes):
 
 
 def probabilities(params, drift):
-    if not math.isfinite(drift) or not 0 <= drift <= 1:
+    if type(drift) not in (int, float) or not math.isfinite(drift) or not 0 <= drift <= 1:
         raise ValueError("expected unitless drift ratio in [0,1], not percent or acceleration")
     if drift == 0:
         q1 = q2 = q3 = 0.0
