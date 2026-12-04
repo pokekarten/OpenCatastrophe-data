@@ -65,6 +65,30 @@ class ArchivePreflightTests(unittest.TestCase):
         with patch.object(probe, "MAX_EXPANDED", 9000), self.assertRaisesRegex(ValueError, "combined"):
             probe.inspect_archive(raw)
 
+    def test_path_aliases_rejected(self):
+        for path in ("./synthetic.xlsx", "folder//sample.xlsx", "folder/./sample.xlsx"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                probe.inspect_archive(archive([(path, b"bad")]))
+        with self.assertRaises(ValueError):
+            probe.inspect_archive(archive([("a.xlsx", b"x"), ("A.xlsx", b"y")]))
+
+    def test_relationship_content_rejects_external_even_without_external_link_member(self):
+        prefix = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        suffix = '</Relationships>'
+        for attrs in ('Target="https://example.invalid/a" TargetMode="External"',
+                      'Target="https://example.invalid/a"', 'Target="//example.invalid/a"',
+                      'Target="worksheets/a.xml" TargetMode="unknown"'):
+            xml = (prefix + '<Relationship Id="r1" Type="worksheet" ' + attrs + '/>' + suffix).encode()
+            with self.subTest(attrs=attrs), self.assertRaisesRegex(ValueError, "relationship"):
+                probe.inspect_archive(fixture([("xl/_rels/workbook.xml.rels", xml)]))
+        valid = (prefix + '<Relationship Id="r1" Type="worksheet" Target="worksheets/a.xml"/>' + suffix).encode()
+        self.assertEqual(len(probe.inspect_archive(fixture([("xl/_rels/workbook.xml.rels", valid)]))["workbooks"]), 1)
+
+    def test_relationship_xml_invalid_or_dtd(self):
+        for raw in (b"not XML", b"<!DOCTYPE x><x/>", b"<wrong/>", bytes([255])):
+            with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, "relationship"):
+                probe.inspect_archive(fixture([("_rels/.rels", raw)]))
+
     def test_not_zip(self):
         with self.assertRaises(zipfile.BadZipFile):
             probe.inspect_archive(b"not a zip")
