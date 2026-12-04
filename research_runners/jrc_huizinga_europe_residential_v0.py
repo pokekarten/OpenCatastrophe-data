@@ -17,6 +17,7 @@ BOOK = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 PKG = "{http://schemas.openxmlformats.org/package/2006/relationships}"
 DOC_LIMIT = 64_000
+REVIEWED_DEPTH_GRID_M = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0)
 
 
 def load_xml(package, name):
@@ -33,14 +34,17 @@ def load_xml(package, name):
 
 def checked_knots(depth_damage):
     knots = tuple(depth_damage)
-    if len(knots) != 9 or knots[0] != (0.0, 0.0) or knots[-1] != (6.0, 1.0):
-        raise ValueError("unexpected reference grid coverage or endpoint")
-    previous_depth, previous_ratio = -1.0, 0.0
-    for depth, ratio in knots:
-        if not (math.isfinite(depth) and math.isfinite(ratio) and depth > previous_depth
-                and previous_ratio <= ratio <= 1.0):
-            raise ValueError("reference grid must increase and fractions must be nondecreasing in [0,1]")
-        previous_depth, previous_ratio = depth, ratio
+    if len(knots) != len(REVIEWED_DEPTH_GRID_M):
+        raise ValueError("unexpected reference grid coverage")
+    previous_ratio = 0.0
+    for (depth, ratio), expected_depth in zip(knots, REVIEWED_DEPTH_GRID_M):
+        if type(depth) not in (int, float) or depth != expected_depth:
+            raise ValueError("depth knots must match the reviewed metre grid")
+        if type(ratio) not in (int, float) or not previous_ratio <= ratio <= 1.0:
+            raise ValueError("reference fractions must be numeric and nondecreasing in [0,1]")
+        previous_ratio = ratio
+    if knots[0][1] != 0.0 or knots[-1][1] != 1.0:
+        raise ValueError("unexpected reference fraction endpoint")
     return knots
 
 

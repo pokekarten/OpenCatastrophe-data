@@ -11,7 +11,7 @@ import zipfile
 from research_runners import jrc_huizinga_europe_residential_v0 as curve
 
 
-def fixture(region="EUROPE", unit="m", formula="", duplicate="", final="1", target=None):
+def fixture(region="EUROPE", unit="m", formula="", duplicate="", final="1", target=None, interior_depth=2):
     labels = ["Damage\nclass", f"Flood depth,\n[{unit}]", "Damage function", region,
               "Residential buildings", "Commercial buildings"]
 
@@ -20,7 +20,7 @@ def fixture(region="EUROPE", unit="m", formula="", duplicate="", final="1", targ
 
     tab = '<row r="2">' + "".join(cell(f"{col}2", i, ' t="s"') for i, col in enumerate("ABC")) + "</row>"
     tab += '<row r="3">' + cell("C3", 3, ' t="s"') + "</row>"
-    for i, depth in enumerate([0, .5, 1, 1.5, 2, 3, 4, 5, 6], 4):
+    for i, depth in enumerate([0, .5, 1, 1.5, interior_depth, 3, 4, 5, 6], 4):
         tab += f'<row r="{i}">'
         if i == 4:
             tab += cell("A4", 4, ' t="s"')
@@ -142,3 +142,22 @@ class ReferenceCurveTests(unittest.TestCase):
     def test_batch_replay_rejects_mismatched_reference_fraction(self):
         with self.assertRaisesRegex(ValueError, "batch replay differs"):
             curve.replay_reference_batch(self.parse())
+
+
+    def test_increasing_but_shifted_workbook_depth_grid_rejected(self):
+        with self.assertRaisesRegex(ValueError, "reviewed metre grid"):
+            self.parse(interior_depth=2.5)
+
+    def test_batch_refuses_shifted_grid_before_producing_fractions(self):
+        points = list(self.parse())
+        points[4] = (2.5, points[4][1])
+        with self.assertRaisesRegex(ValueError, "reviewed metre grid"):
+            curve.evaluate_model_depths(points, [
+                {"asset_id": "synthetic-at-reviewed-knot", "depth": 2, "unit": "m"}])
+
+    def test_boolean_knots_are_not_numeric_curve_values(self):
+        for index, replacement in ((0, (False, 0.0)), (0, (0.0, False)), (-1, (6.0, True))):
+            points = list(self.parse())
+            points[index] = replacement
+            with self.subTest(replacement=replacement), self.assertRaises(ValueError):
+                curve.checked_knots(points)
