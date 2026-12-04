@@ -77,6 +77,27 @@ class NOAAHurricaneMichaelSTACTests(unittest.TestCase):
         self.assertNotIn("https://", json.dumps(output))
         self.assertNotIn("bbox", json.dumps(output))
 
+    def test_stac_110_uses_identical_strict_provenance_gates(self):
+        old = fixture()
+        newer = deepcopy(old)
+        newer["stac_version"] = "1.1.0"
+        self.assertEqual(preflight(old), preflight(newer))
+        self.assertFalse(preflight(newer)["commercial_model_input_admitted"])
+        for change in ("license", "origin", "alpha", "bbox"):
+            with self.subTest(change=change):
+                p = deepcopy(newer)
+                tile = p["id"]
+                if change == "license":
+                    p["properties"]["license"] = "unknown"
+                elif change == "origin":
+                    p["assets"][tile]["href"] = "https://example.org/other.tif"
+                elif change == "alpha":
+                    p["assets"][tile]["eo:bands"][-1]["description"] = "nir"
+                else:
+                    p["bbox"][0] -= 0.1
+                with self.assertRaises(STACPreflightError):
+                    preflight(p)
+
     def test_reproducible_and_unaffected_by_field_order(self):
         p = fixture()
         before = preflight(p)
@@ -87,7 +108,8 @@ class NOAAHurricaneMichaelSTACTests(unittest.TestCase):
     def test_reject_wrong_item_identity_and_version(self):
         for field, val in (("id", "another-dataset"),
                            ("id", "20181010aC0855400w301330n"),
-                           ("type", "Catalog"), ("stac_version", "1.1.0")):
+                           ("type", "Catalog"), ("stac_version", "1.2.0"),
+                           ("stac_version", "0.9.0"), ("stac_version", None)):
             with self.subTest(field=field):
                 p = fixture()
                 p[field] = val
