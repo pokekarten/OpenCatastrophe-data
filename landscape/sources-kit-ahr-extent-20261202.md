@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-12-02`  
 **Purpose:** Non-admission evidence for the 2021 Ahr inundation reconstruction, simulated depth pair and a separate CEMS observation-support diagnostic.
 
-**Entries:** 3
+**Entries:** 4
 
 ## KIT Ahr July 2021 reconstructed inundation (Zenodo v1)
 
@@ -62,3 +62,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Copernicus Emergency Management Service (© 2021 European Union), [EMSR517] Bad Neuenahr-Ahrweiler (AOI15): Grading Monitoring 01. Exact r1 RTP01 v3 vector archive https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR517/EMSR517_AOI15_GRA_MONIT01_r1_RTP01_v3_vector.zip (5785961 bytes, SHA-256 dc65d1861a850c4bc6fb2985759d45c1f08cb45c8345cbe027eef160de216808). Selected vector/DBF members only, not raw Pléiades or DLR imagery. Per https://mapping.emergency.copernicus.eu/terms-and-conditions/ public mapping data use is subject to attribution and third-party rights; https://mapping.emergency.copernicus.eu/about/citation-guidelines/ applies. GDAL 3.10.3 replay: AOI 120.26876 square km; source-6 intersection 118.31729; its own 117 intersecting Not Analysed geometries remove 33.83703 after union, leaving 84.48026 provisional square km. ObservedEvent has separately attributed source 6 (23 Flooded area and 43 Flood trace) and source 7 (59 and 48). Source-6 mapped flooded area union 1.07075048 square km; 0.00076217 square km lies outside the provisional support, so do not equate the mask with verified classification coverage or treat unmarked areas as dry. The separated source-6 wet polygons are a date-specific positive reference only, not the KIT mosaic coverage, peak flood truth or an independent holdout. Reproduce from the local ZIP with research_runners/cems_ahr_source6_support_v0.py and GDAL Python bindings. No geometry redistributed, no negative labels, false-alarm score or model admission.
+
+## Ahr July 2021 image-interpreted structural building damage ratings (4TU v1)
+
+**Candidate ID:** `de.ahr.structural-damage.4tu.raters123.v1`  
+**Provider:** Samprogna Mohor et al. (2025) / 4TU.ResearchData; OpenStreetMap contributors (2022) for geometry  
+**Categories:** `germany`, `ahr`, `river_flood`, `building_damage`, `remote_sensing`, `ordinal_ratings`  
+**Spatial scope:** One published WGS84 EPSG:4326 shapefile for Ahrweiler district. 19,507 polygon roster records; coverage is not demonstrated for all exposed or affected buildings.  
+**Temporal scope:** July 2021 event; imagery 22 and 24–28 July 2021; reference geometry from OSM 2022 and visual rating work June 2022 to April 2023. Not pre-event building inventory.  
+**Resolution / granularity:** Building-level visual ratings D0–D6, up to three raters, ungraded blanks, separate later-demolition / not-a-building cases; no severity-to-cost conversion.  
+**Potential roles:** `structural_damage_ordinal_reference`, `candidate_for_spatial_damage_hypothesis_falsification`  
+**Access hint:** `publisher_open_odbl_1_0_exact_zip_offline_ordinal_counts_only`  
+**Authoritative source:** <https://doi.org/10.4121/8f7a21d3-9bb9-4808-ae51-761eb3fba986.v1>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Version 1 public dataset https://data.4tu.nl/datasets/8f7a21d3-9bb9-4808-ae51-761eb3fba986/1 explicitly licensed ODbL 1.0; contains information from Samprogna Mohor et al. (2025), 4TU and OpenStreetMap contributors. The exact ZIP (1543099 bytes, publisher MD5 138e48ba62452f6e7fd5f65255668be2, SHA-256 9acd6cebe4ebdab578cbcb8fde08242f490dfd070db6f322e0713814584663ba) and data description (37263 bytes, SHA-256 96973a748b4bc945777e480a35a8c10272d03f376f31baff6fee9a86553c19db) matched exact publisher metadata. Companion research article DOI 10.1111/jfr3.12983 restricts its underlying study data; this versioned open deposit does not confer access to those other records or the source imagery. Native DBF and GDAL agree: 19507 rows, direct D0–D6 coverage 1 row with no direct rater, 17790 with one, 1068 with two, 648 with three; 612 rows carry the published analysis flag, not the same cohort as three direct grades. Separate one literal not-a-building token, missing and later demolition D5b; do not map any to D0, D5 or D6. Ratings are an ordinal structural reference, not ground-truth repair cost, individual losses or an unbiased population rate. Do not rank model variants against them until reliable overlap, ascertainment and rating uncertainty are handled; no independent holdout proven. Offline runner research_runners/ahr_building_damage_raters_v0.py emits aggregates only; neither geometries nor row-level attributes are committed.

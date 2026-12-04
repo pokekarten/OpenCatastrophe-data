@@ -83,6 +83,33 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "de.ahr.structural-damage.4tu.raters123.v1",
+      "name": "Ahr July 2021 image-interpreted structural building damage ratings (4TU v1)",
+      "provider": "Samprogna Mohor et al. (2025) / 4TU.ResearchData; OpenStreetMap contributors (2022) for geometry",
+      "categories": [
+        "germany",
+        "ahr",
+        "river_flood",
+        "building_damage",
+        "remote_sensing",
+        "ordinal_ratings"
+      ],
+      "spatial_scope": "One published WGS84 EPSG:4326 shapefile for Ahrweiler district. 19,507 polygon roster records; coverage is not demonstrated for all exposed or affected buildings.",
+      "temporal_scope": "July 2021 event; imagery 22 and 24–28 July 2021; reference geometry from OSM 2022 and visual rating work June 2022 to April 2023. Not pre-event building inventory.",
+      "resolution_or_granularity": "Building-level visual ratings D0–D6, up to three raters, ungraded blanks, separate later-demolition / not-a-building cases; no severity-to-cost conversion.",
+      "potential_roles": [
+        "structural_damage_ordinal_reference",
+        "candidate_for_spatial_damage_hypothesis_falsification"
+      ],
+      "authoritative_url": "https://doi.org/10.4121/8f7a21d3-9bb9-4808-ae51-761eb3fba986.v1",
+      "access_class_hint": "publisher_open_odbl_1_0_exact_zip_offline_ordinal_counts_only",
+      "note": "Version 1 public dataset https://data.4tu.nl/datasets/8f7a21d3-9bb9-4808-ae51-761eb3fba986/1 explicitly licensed ODbL 1.0; contains information from Samprogna Mohor et al. (2025), 4TU and OpenStreetMap contributors. The exact ZIP (1543099 bytes, publisher MD5 138e48ba62452f6e7fd5f65255668be2, SHA-256 9acd6cebe4ebdab578cbcb8fde08242f490dfd070db6f322e0713814584663ba) and data description (37263 bytes, SHA-256 96973a748b4bc945777e480a35a8c10272d03f376f31baff6fee9a86553c19db) matched exact publisher metadata. Companion research article DOI 10.1111/jfr3.12983 restricts its underlying study data; this versioned open deposit does not confer access to those other records or the source imagery. Native DBF and GDAL agree: 19507 rows, direct D0–D6 coverage 1 row with no direct rater, 17790 with one, 1068 with two, 648 with three; 612 rows carry the published analysis flag, not the same cohort as three direct grades. Separate one literal not-a-building token, missing and later demolition D5b; do not map any to D0, D5 or D6. Ratings are an ordinal structural reference, not ground-truth repair cost, individual losses or an unbiased population rate. Do not rank model variants against them until reliable overlap, ascertainment and rating uncertainty are handled; no independent holdout proven. Offline runner research_runners/ahr_building_damage_raters_v0.py emits aggregates only; neither geometries nor row-level attributes are committed.",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
