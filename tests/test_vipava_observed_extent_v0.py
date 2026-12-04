@@ -46,6 +46,20 @@ class VipavaObservedExtentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "metadata"):
             probe.verify_archive(fixture(members))
 
+    def test_union_area_rejects_overlapping_polygons(self):
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            probe.checked_union_area(200.0, 175.0)
+
+    def test_union_area_accepts_disjoint_polygons(self):
+        self.assertEqual(probe.checked_union_area(200.0, 200.0), 200.0)
+
+    def test_union_area_rejects_inconsistent_or_nonfinite(self):
+        for total, union in ((200.0, 201.0), (float("nan"), 200.0),
+                             (200.0, float("inf")), (0.0, 0.0)):
+            with self.subTest(total=total, union=union):
+                with self.assertRaises(ValueError):
+                    probe.checked_union_area(total, union)
+
 
 if __name__ == "__main__":
     unittest.main()
