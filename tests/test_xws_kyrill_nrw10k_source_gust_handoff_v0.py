@@ -12,7 +12,7 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"research_runners"))
 from xws_kyrill_2022_nrw_10k_source_gust_handoff_v0 import (
-    nearest_rotated_position,original_fictional_oed,SourceBlocked,
+    nearest_rotated_position,original_fictional_oed,validate_oed_zip_envelope,SourceBlocked,
     EXPECTED_OED_ZIP_SHA,EXPECTED_HU_ORIGINAL_SHA,EXPECTED_MANIFEST_SHA,
     EXPECTED_SYNTH_TIV,SITE_COUNT,COUNTIES
 )
@@ -46,6 +46,29 @@ class XWSNRWSourceHandoffTests(unittest.TestCase):
                 z.writestr("untrusted.csv","hello")
             with self.assertRaisesRegex(SourceBlocked,"SHA"):
                 original_fictional_oed(p)
+
+    def test_zip_expansion_budget_rejects_bomb_and_duplicate_members(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"bomb.zip"
+            with zipfile.ZipFile(p,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                z.writestr("location.csv",b"X"*16_000_001)
+                for name in ("account.csv","physical_candidate_evidence.csv","manifest.json"):
+                    z.writestr(name,b"ok")
+            with zipfile.ZipFile(p) as z:
+                with self.assertRaisesRegex(SourceBlocked,"envelope"):
+                    validate_oed_zip_envelope(z)
+            p=Path(d)/"duplicate.zip"
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore",UserWarning)
+                with zipfile.ZipFile(p,"w") as z:
+                    z.writestr("location.csv",b"1")
+                    z.writestr("location.csv",b"2")
+                    z.writestr("account.csv",b"3")
+                    z.writestr("manifest.json",b"4")
+            with zipfile.ZipFile(p) as z:
+                with self.assertRaisesRegex(SourceBlocked,"duplicate"):
+                    validate_oed_zip_envelope(z)
 
     def test_synthetic_rotated_coordinate_nearest_source_cell(self):
         try:import numpy as np
