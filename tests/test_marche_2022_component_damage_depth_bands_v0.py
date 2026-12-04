@@ -50,7 +50,7 @@ class ComponentFrequencyTests(unittest.TestCase):
         self.assertIsNone(_depth(""))
 
     def test_bad_depth_is_fail_closed(self) -> None:
-        for s in ("-1", "NaN", "Infinity", "200", "1,4", "bad"):
+        for s in ("-1", "NaN", "Infinity", "200", "1,4", "1_0", "bad"):
             with self.subTest(value=s), self.assertRaises(SourceStructureError):
                 _depth(s)
 
