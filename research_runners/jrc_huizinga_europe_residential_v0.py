@@ -168,6 +168,8 @@ def evaluate_json_depth_batch(knots, raw):
     try:
         batch = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
                            parse_constant=reject_constant)
+    except UnicodeDecodeError as exc:
+        raise ValueError("depth batch must be UTF-8 JSON") from exc
     except RecursionError as exc:
         raise ValueError("depth batch exceeds JSON nesting limit") from exc
     if not isinstance(batch, dict) or set(batch) != {
