@@ -102,3 +102,45 @@ domain, batch records and explicit non-admission flags. No new external
 data are stored in Git. These synthetic identities are not exposure data.
 The command and its synthetic positive and negative regression controls
 do not establish that the original batch replay has already been executed.
+
+## Local input for a second research source
+
+The CLI also accepts `--depth-batch path/to/depths.json`. This offline
+interface requires the explicit depth reference and residential class;
+it does not infer a building's occupancy or convert elevations to depths.
+Input is capped at 1,000,000 bytes and 10,000 rows. The result binds the
+input byte hash and the original workbook hash, with no monetary values.
+
+```json
+{
+  "schema": "jrc-residential-depth-batch-v1",
+  "asset_class": "residential_buildings",
+  "depth_reference": "water_depth_above_local_ground",
+  "records": [
+    {"asset_id": "fictional-example", "depth": 0.75, "unit": "m"}
+  ]
+}
+```
+
+```sh
+python -m research_runners.jrc_huizinga_europe_residential_v0 \
+  --workbook /private/jrc-huizinga-2017.xlsx --depth-batch depths.json
+```
+
+An offline research replay used one previously verified 16 × 16 paired
+Ahr 2021 maximum-depth tile ([GFZ source, DOI 10.5880/GFZ.4.4.2021.005](https://doi.org/10.5880/GFZ.4.4.2021.005);
+Heiko Apel, GFZ Data Services, CC BY 4.0; see [qualification PR #1843](https://github.com/pokekarten/OpenCatastrophe-data/pull/1843)).
+Each native depth was converted from the verified integer-mm representation
+to metres, without resampling. The same 256 fictional residential
+receptors were assumed at model ground level for both simulations.
+The mean reference fraction was 0.187335546875 for the forecast forcing
+and 0.2718943359375 for the retrospectively corrected forcing. The paired
+fractions increased at 179 receptors, were unchanged at 77 and did not
+decrease at any receptor. An independent workbook reader and decimal
+interpolator agreed on all 512 evaluations to less than 1e-15.
+
+This deliberately selected diagnostic window is not representative of the
+Ahr valley. The receptors are not real buildings, no first-floor heights
+are known, and the corrected simulation is not an independent forecast.
+Neither the output fractions nor their differences are observed damage,
+monetary or insured loss, or an approval for operational model input.

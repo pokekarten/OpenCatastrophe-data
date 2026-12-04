@@ -1,8 +1,12 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 
+from contextlib import redirect_stdout, redirect_stderr
 import hashlib
 import io
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from xml.sax.saxutils import escape
@@ -161,3 +165,61 @@ class ReferenceCurveTests(unittest.TestCase):
             points[index] = replacement
             with self.subTest(replacement=replacement), self.assertRaises(ValueError):
                 curve.checked_knots(points)
+
+    @staticmethod
+    def batch(**changes):
+        return json.dumps(dict({
+            "schema": curve.BATCH_SCHEMA,
+            "asset_class": "residential_buildings",
+            "depth_reference": curve.DEPTH_REFERENCE,
+            "records": [
+                {"asset_id": "fictional-dry", "depth": 0, "unit": "m"},
+                {"asset_id": "fictional-wet", "depth": .75, "unit": "m"},
+            ],
+        }, **changes)).encode()
+
+    def test_batch_json_binds_datum_as_research_and_source_bytes(self):
+        raw = self.batch()
+        out = curve.evaluate_json_depth_batch(self.parse(), raw)
+        self.assertEqual(out["input_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(out["depth_reference"], curve.DEPTH_REFERENCE)
+        self.assertTrue(out["research_only"])
+        self.assertFalse(out["model_input_admitted"])
+        self.assertEqual([x["fraction_of_reference_max_damage"] for x in out["records"]], [0, .1875])
+
+    def test_batch_json_rejects_unreviewed_datum_occupancy_and_schema(self):
+        for changes in ({"depth_reference": "navd88_water_surface_elevation"},
+                        {"depth_reference": None}, {"asset_class": "commercial_buildings"},
+                        {"schema": "unreviewed"}, {"maximum_damage": 1000}, {"records": []}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                curve.evaluate_json_depth_batch(self.parse(), self.batch(**changes))
+
+    def test_batch_json_rejects_ambiguous_values_and_over_budget(self):
+        raw = self.batch()
+        for bad in (raw.replace(b'"depth": 0', b'"depth": 0, "depth": 1'),
+                    raw.replace(b'"depth": 0', b'"depth": NaN'),
+                    raw.replace(b'"depth": 0', b'"depth": 1e999'),
+                    raw.replace(b'"depth": 0', b'"depth": null'),
+                    raw.replace(b'"unit": "m"', b'"unit": "ft"'),
+                    b'['*2000+b']'*2000, b' '* (curve.BATCH_BYTE_LIMIT+1)):
+            with self.assertRaises(ValueError):
+                curve.evaluate_json_depth_batch(self.parse(), bad)
+        with patch.object(curve, "BATCH_RECORD_LIMIT", 1), self.assertRaisesRegex(ValueError, "records"):
+            curve.evaluate_json_depth_batch(self.parse(), raw)
+
+    def test_depth_batch_entrypoint_output_and_no_partial_result(self):
+        with TemporaryDirectory() as tmp:
+            workbook, batch = (Path(tmp)/name for name in ("fixture.xlsx", "depths.json"))
+            raw = fixture()
+            workbook.write_bytes(raw)
+            batch.write_bytes(self.batch())
+            with patch.object(curve, "XLSX_SIZE", len(raw)), patch.object(
+                    curve, "XLSX_SHA", hashlib.sha256(raw).hexdigest()), patch(
+                    "sys.argv", ["test", "--workbook", str(workbook), "--depth-batch", str(batch)]):
+                with redirect_stdout(io.StringIO()) as out:
+                    curve.main()
+                self.assertEqual(len(json.loads(out.getvalue())["depth_batch"]["records"]), 2)
+                batch.write_bytes(self.batch(depth_reference="water_surface_elevation"))
+                with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    curve.main()
+                self.assertEqual(out.getvalue(), "")

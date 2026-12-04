@@ -17,6 +17,10 @@ BOOK = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 PKG = "{http://schemas.openxmlformats.org/package/2006/relationships}"
 DOC_LIMIT = 64_000
+BATCH_BYTE_LIMIT = 1_000_000
+BATCH_RECORD_LIMIT = 10_000
+BATCH_SCHEMA = "jrc-residential-depth-batch-v1"
+DEPTH_REFERENCE = "water_depth_above_local_ground"
 REVIEWED_DEPTH_GRID_M = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0)
 
 
@@ -145,6 +149,42 @@ def evaluate_model_depths(knots, records):
             "maximum_damage_value_loaded": False, "records": output}
 
 
+def evaluate_json_depth_batch(knots, raw):
+    """Boundary for a local, explicitly research-only depth-to-fraction handoff."""
+    if len(raw) > BATCH_BYTE_LIMIT:
+        raise ValueError("depth batch exceeds the byte limit")
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate key in depth batch")
+            result[key] = value
+        return result
+
+    def reject_constant(_):
+        raise ValueError("nonfinite JSON token in depth batch")
+
+    try:
+        batch = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                           parse_constant=reject_constant)
+    except RecursionError as exc:
+        raise ValueError("depth batch exceeds JSON nesting limit") from exc
+    if not isinstance(batch, dict) or set(batch) != {
+            "schema", "asset_class", "depth_reference", "records"}:
+        raise ValueError("expected exact depth-batch envelope")
+    if batch["schema"] != BATCH_SCHEMA or batch["asset_class"] != "residential_buildings":
+        raise ValueError("expected the reviewed schema and residential building class")
+    if batch["depth_reference"] != DEPTH_REFERENCE:
+        raise ValueError("explicit water depth above local ground required; not water-surface elevation")
+    records = batch["records"]
+    if not isinstance(records, list) or not 1 <= len(records) <= BATCH_RECORD_LIMIT:
+        raise ValueError("depth batch must contain 1 to 10000 records")
+    result = evaluate_model_depths(knots, records)
+    return dict(result, depth_reference=DEPTH_REFERENCE, research_only=True,
+                input_sha256=hashlib.sha256(raw).hexdigest())
+
+
 def replay_reference_batch(knots):
     """Fixed synthetic asset identities; expected values from the pinned original receipt."""
     records = [
@@ -168,12 +208,17 @@ def main():
     mode.add_argument("--depth-m", type=float, help="optional explicit depth for a research sensitivity test")
     mode.add_argument("--batch-replay", action="store_true",
                       help="evaluate three fixed synthetic asset depths against the pinned reference")
+    mode.add_argument("--depth-batch", type=Path,
+                      help="evaluate a local research-only residential depth JSON batch")
     args = cli.parse_args()
     try:
         with args.workbook.open("rb") as stream:
             knots = read_original(stream.read(XLSX_SIZE + 1))
         value = None if args.depth_m is None else interpolate(knots, args.depth_m)
         batch = replay_reference_batch(knots) if args.batch_replay else None
+        if args.depth_batch is not None:
+            with args.depth_batch.open("rb") as stream:
+                batch = evaluate_json_depth_batch(knots, stream.read(BATCH_BYTE_LIMIT + 1))
     except (OSError, ValueError, ET.ParseError, zipfile.BadZipFile) as exc:
         cli.error(str(exc))
     result = {
@@ -185,7 +230,7 @@ def main():
         "maximum_damage_value_loaded": False, "model_input_admitted": False,
     }
     if batch is not None:
-        result["batch_replay"] = batch
+        result["batch_replay" if args.batch_replay else "depth_batch"] = batch
     print(json.dumps(result, allow_nan=False, sort_keys=True))
 
 
