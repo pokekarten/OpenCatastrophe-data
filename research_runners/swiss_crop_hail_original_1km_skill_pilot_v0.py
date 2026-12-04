@@ -123,6 +123,7 @@ def exposure_and_observed(ex, dm, hazard_dates, *, allow_unmatched: bool = False
     if (len(pointers) != len(dates) + 1 or int(pointers[0]) != 0 or
             int(pointers[-1]) != len(indices) or len(indices) != len(damage) or
             np.any(np.diff(pointers) < 0) or
+            pointers.dtype.kind not in "iu" or indices.dtype.kind not in "iu" or
             np.any(indices < 0) or np.any(indices >= len(locations)) or
             not np.isfinite(damage).all() or np.any(damage < 0)):
         raise Blocked("invalid reported 1 km sparse impact matrix")
