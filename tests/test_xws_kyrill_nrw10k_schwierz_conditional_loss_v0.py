@@ -133,6 +133,56 @@ class SchwierzConditionalTests(unittest.TestCase):
                 with self.assertRaisesRegex(m.SensitivityBlocked,"unsafe, duplicate or oversized"):
                     m._zip(p,digest,{"source.csv"},5_000_000)
 
+    def test_replay_file_bounds_and_symlinks(self):
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"source"; q=Path(td)/"link"
+            p.write_bytes(b"1234")
+            self.assertEqual(m._bounded_replay_file(p,4),b"1234")
+            with self.assertRaises(m.SensitivityBlocked):m._bounded_replay_file(p,3)
+            q.symlink_to(p)
+            with self.assertRaises(m.SensitivityBlocked):m._bounded_replay_file(q,4)
+            p.write_bytes(b"")
+            with self.assertRaises(m.SensitivityBlocked):m._bounded_replay_file(p,4)
+
+    def test_replay_requires_exact_source_and_rebuilt_geocoded_oed(self):
+        import hashlib
+        import json
+        raw=b"FictionalLocNumber\nSYN-ONLY\n"
+        digest=hashlib.sha256(raw).hexdigest()
+        receipt={
+            "status":"HISTORICAL_SOURCE_GUST_SITE_CROSSWALK_NOT_GERMANY_CAT_LOSS",
+            "historical_physical_storm_count":1,
+            "fictional_geocoded_source_physical_site_count":m.EXPECTED_N,
+            "fictional_Kreis_count":m.EXPECTED_COUNTIES,
+            "fictional_TIV_eur_conserved_not_real_RV":m.EXPECTED_TIV,
+            "fictional_OED_zip_SHA256":m.REPLAY_OED_ZIP_SHA,
+            "fictional_OED_manifest_SHA256":m.OED_MANIFEST_SHA,
+            "source_original_2022_HU_SHA256":m.HU22_SHA,
+            "site_hazard_csv_SHA256":digest,
+            "source_xws_original_NetCDF_SHA256":dict(m.ORIGINAL_SHA256),
+            "actual_RV_insured_site_identity_or_tiv_observed":False,
+            "annual_Gross_Net_OEP_AEP_authorized":False,
+            "native_Oasis_GUL_IL_RI_ran_for_Kyrill":False,
+        }
+        with tempfile.TemporaryDirectory() as td,patch.object(m,"XWS_CSV_SHA",digest):
+            p=Path(td)/"wind.csv"; q=Path(td)/"receipt.json"; o=Path(td)/"oed.zip"
+            p.write_bytes(raw); q.write_text(json.dumps(receipt),encoding="utf-8")
+            # Verify source/provenance routing independently of the unchanged OED validator.
+            with patch.object(m,"_validated_oed",return_value="validated") as validator:
+                self.assertEqual(m.replay_pair(p,q,o),"validated")
+                validator.assert_called_once_with(o,m.REPLAY_OED_ZIP_SHA,[{"FictionalLocNumber":"SYN-ONLY"}],receipt)
+            for key,bad in (("fictional_OED_zip_SHA256",m.OED_ZIP_SHA),
+                            ("source_xws_original_NetCDF_SHA256",{}),
+                            ("annual_Gross_Net_OEP_AEP_authorized",True)):
+                altered={**receipt,key:bad}
+                q.write_text(json.dumps(altered),encoding="utf-8")
+                with self.subTest(key=key),self.assertRaises(m.SensitivityBlocked):
+                    m.replay_pair(p,q,o)
+            q.write_text(json.dumps(receipt),encoding="utf-8")
+            p.write_bytes(raw+b"changed")
+            with self.assertRaisesRegex(m.SensitivityBlocked,"site gust CSV SHA"):
+                m.replay_pair(p,q,o)
+
     def test_no_site_level_hazard_republished_in_research_summary(self):
         wind,site=three_site_fixture()
         with tempfile.TemporaryDirectory() as td:

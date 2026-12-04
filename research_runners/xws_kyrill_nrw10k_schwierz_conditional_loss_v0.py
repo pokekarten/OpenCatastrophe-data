@@ -21,9 +21,12 @@ from pathlib import Path
 import sys
 import zipfile
 
+from xws_kyrill_original_netcdf_hazard_receipt_v0 import ORIGINAL_SHA256
+
 XWS_ZIP_SHA = "631ef3b4f25ac5512bb8c71d936fc2d1ee6922af2f3ab01df17ca3f987a0f918"
 XWS_CSV_SHA = "80ad88ddcb8860d7f2396a35a2e3ce57d3b73eb4b98353503e9a04bd3dac8cdf"
 OED_ZIP_SHA = "5b0055ce71314f7d7baf4f67008cd4abba3df28a4bce0690bbe9521a3cc35757"
+REPLAY_OED_ZIP_SHA = "d472810c5f7f0bd2d32f5791b7a9bb99a28391183863b31543b04f799a3b3669"
 OED_MANIFEST_SHA = "b4713a9a09a55193d39b64550bc1408ba588303d8a4e658f05536b3dbe14b416"
 HU22_SHA = "10e5b9fd1d299ef0efa883bfadce7c4c3fd2ed7b42076557cbdff887a0d277da"
 EXPECTED_N = 10000
@@ -109,29 +112,58 @@ def _rows(blob: bytes, *, cap=2000000) -> list[dict]:
     return list(parser)
 
 
+def _validated_winds(raw: bytes, receipt: dict, oed_sha: str) -> list[dict]:
+    if hashlib.sha256(raw).hexdigest() != XWS_CSV_SHA:
+        raise SensitivityBlocked("original four-product site gust CSV SHA mismatch")
+    winds=_rows(raw)
+    if (receipt.get("status")!="HISTORICAL_SOURCE_GUST_SITE_CROSSWALK_NOT_GERMANY_CAT_LOSS"
+        or receipt.get("historical_physical_storm_count")!=1
+        or receipt.get("fictional_geocoded_source_physical_site_count")!=EXPECTED_N
+        or receipt.get("fictional_Kreis_count")!=EXPECTED_COUNTIES
+        or receipt.get("fictional_TIV_eur_conserved_not_real_RV")!=EXPECTED_TIV
+        or receipt.get("fictional_OED_zip_SHA256")!=oed_sha
+        or receipt.get("fictional_OED_manifest_SHA256")!=OED_MANIFEST_SHA
+        or receipt.get("source_original_2022_HU_SHA256")!=HU22_SHA
+        or receipt.get("site_hazard_csv_SHA256")!=XWS_CSV_SHA
+        or receipt.get("actual_RV_insured_site_identity_or_tiv_observed") is not False
+        or receipt.get("annual_Gross_Net_OEP_AEP_authorized") is not False
+        or receipt.get("native_Oasis_GUL_IL_RI_ran_for_Kyrill") is not False):
+        raise SensitivityBlocked("original XWS source/insurer/model boundary changed")
+    return winds
+
+
+def _bounded_replay_file(path: Path, limit: int) -> bytes:
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > limit:
+        raise SensitivityBlocked("bounded local replay file required")
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    if not raw or len(raw) > limit:
+        raise SensitivityBlocked("empty or oversized replay file")
+    return raw
+
+
 def original_pair(xws: Path, oed: Path) -> tuple[list[dict], dict[str,tuple[int,str]], dict]:
     with _zip(xws, XWS_ZIP_SHA, {
         "xws-kyrill-2007-fictitious-nrw-10k-gust-only.csv",
         "xws-kyrill-2007-source-and-no-loss-receipt.json"}, 5000000) as z:
         raw=z.read("xws-kyrill-2007-fictitious-nrw-10k-gust-only.csv")
-        if hashlib.sha256(raw).hexdigest() != XWS_CSV_SHA:
-            raise SensitivityBlocked("original four-product site gust CSV SHA mismatch")
-        winds=_rows(raw)
         receipt=json.loads(z.read("xws-kyrill-2007-source-and-no-loss-receipt.json"))
-        if (receipt.get("status")!="HISTORICAL_SOURCE_GUST_SITE_CROSSWALK_NOT_GERMANY_CAT_LOSS"
-            or receipt.get("historical_physical_storm_count")!=1
-            or receipt.get("fictional_geocoded_source_physical_site_count")!=EXPECTED_N
-            or receipt.get("fictional_Kreis_count")!=EXPECTED_COUNTIES
-            or receipt.get("fictional_TIV_eur_conserved_not_real_RV")!=EXPECTED_TIV
-            or receipt.get("fictional_OED_zip_SHA256")!=OED_ZIP_SHA
-            or receipt.get("fictional_OED_manifest_SHA256")!=OED_MANIFEST_SHA
-            or receipt.get("source_original_2022_HU_SHA256")!=HU22_SHA
-            or receipt.get("site_hazard_csv_SHA256")!=XWS_CSV_SHA
-            or receipt.get("actual_RV_insured_site_identity_or_tiv_observed") is not False
-            or receipt.get("annual_Gross_Net_OEP_AEP_authorized") is not False
-            or receipt.get("native_Oasis_GUL_IL_RI_ran_for_Kyrill") is not False):
-            raise SensitivityBlocked("original XWS source/insurer/model boundary changed")
-    with _zip(oed,OED_ZIP_SHA,{"account.csv","location.csv","physical_candidate_evidence.csv","manifest.json"},3000000) as z:
+    winds=_validated_winds(raw,receipt,OED_ZIP_SHA)
+    return _validated_oed(oed,OED_ZIP_SHA,winds,receipt)
+
+
+def replay_pair(wind_csv: Path, receipt_json: Path, oed: Path) -> tuple[list[dict], dict[str,tuple[int,str]], dict]:
+    # Only the historical byte-identical CSV and rebuilt geocoded OED are accepted.
+    raw=_bounded_replay_file(wind_csv,2_000_000)
+    receipt=json.loads(_bounded_replay_file(receipt_json,256_000))
+    if not isinstance(receipt,dict) or receipt.get("source_xws_original_NetCDF_SHA256")!=ORIGINAL_SHA256:
+        raise SensitivityBlocked("replay original four NetCDF SHA mismatch")
+    winds=_validated_winds(raw,receipt,REPLAY_OED_ZIP_SHA)
+    return _validated_oed(oed,REPLAY_OED_ZIP_SHA,winds,receipt)
+
+
+def _validated_oed(oed: Path, oed_sha: str, winds: list[dict], receipt: dict) -> tuple[list[dict], dict[str,tuple[int,str]], dict]:
+    with _zip(oed,oed_sha,{"account.csv","location.csv","physical_candidate_evidence.csv","manifest.json"},3000000) as z:
         man_raw=z.read("manifest.json")
         if hashlib.sha256(man_raw).hexdigest()!=OED_MANIFEST_SHA:
             raise SensitivityBlocked("original OED scenario manifest SHA mismatch")
@@ -296,12 +328,24 @@ def main() -> int:
     parser.add_argument("original_HU22_10k_fictional_OED_zip",type=Path)
     parser.add_argument("new_summary_json",type=Path)
     parser.add_argument("new_county_sensitivity_csv",type=Path)
+    parser.add_argument("--replay-receipt",type=Path,help="local producer receipt; first positional input is the replayed wind CSV")
     args=parser.parse_args()
-    winds,values,_=original_pair(args.original_XWS_Kyrill_10k_hazard_only_zip,
-                                args.original_HU22_10k_fictional_OED_zip)
+    if args.replay_receipt is not None:
+        winds,values,_=replay_pair(args.original_XWS_Kyrill_10k_hazard_only_zip,
+                                   args.replay_receipt,args.original_HU22_10k_fictional_OED_zip)
+    else:
+        winds,values,_=original_pair(args.original_XWS_Kyrill_10k_hazard_only_zip,
+                                    args.original_HU22_10k_fictional_OED_zip)
     with localcontext() as ctx:
         ctx.prec=42
         report=simulate(winds,values)
+    if args.replay_receipt is not None:
+        # Never label newly replayed data as the expired historical ZIP.
+        del report["source_xws_site_wind_original_zip_sha256"]
+        report["source_xws_site_wind_csv_sha256"]=XWS_CSV_SHA
+        report["source_xws_original_netcdf_sha256"]=ORIGINAL_SHA256
+        report["source_replay_mode"]="ephemeral_original_source_reconstruction"
+        report["source_original_fictional_oed_zip_sha256"]=REPLAY_OED_ZIP_SHA
     write(args.new_summary_json,args.new_county_sensitivity_csv,report)
     print(json.dumps({k:report[k] for k in ("status","site_count","county_count","fictional_tiv_eur",
           "results","per_county_csv_sha256","gross_net_OEP_AEP_calibrated")},sort_keys=True))

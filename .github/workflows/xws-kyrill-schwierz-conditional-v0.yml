@@ -7,6 +7,8 @@ on:
     paths:
       - ".github/workflows/xws-kyrill-schwierz-conditional-v0.yml"
       - "research_runners/xws_kyrill_nrw10k_schwierz_conditional_loss_v0.py"
+      - "research_runners/xws_kyrill_2022_nrw_10k_source_gust_handoff_v0.py"
+      - "research_runners/xws_kyrill_original_netcdf_hazard_receipt_v0.py"
       - "tests/test_xws_kyrill_nrw10k_schwierz_conditional_loss_v0.py"
   workflow_dispatch:
 
@@ -17,7 +19,7 @@ permissions:
 jobs:
   exact-original-artifact-conditional-groundup-only:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - name: Exact read-only repository checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,29 +34,36 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_xws_kyrill_nrw10k_schwierz_conditional_loss_v0.py' -v
           python -m compileall -q research_runners/xws_kyrill_nrw10k_schwierz_conditional_loss_v0.py
-      - name: Re-acquire exact immutable previously source-verified research ZIPs
+      - name: Exact replay dependencies (same pins as the successful producer)
+        run: |
+          python -m pip install --disable-pip-version-check --no-input scipy==1.16.3 pyproj==3.7.2
+          python -m pip check
+      - name: Retrieve exact rebuilt geocoded fictional OED only
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Linux ulimit -f uses 1024-byte blocks: fail closed on oversized streams.
-          ulimit -f 5120
+          ulimit -f 2048
           gh api -H "Accept: application/vnd.github+json" \
-            "repos/pokekarten/OpenCatastrophe-data/actions/artifacts/13452772144/zip" \
-            > "${{ runner.temp }}/kyrill-2007-10k-source-hazard-only.zip"
-          gh api -H "Accept: application/vnd.github+json" \
-            "repos/pokekarten/OpenCatastrophe-data/actions/artifacts/13447603258/zip" \
+            "repos/pokekarten/OpenCatastrophe-data/actions/artifacts/15737948391/zip" \
             > "${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip"
-          test -s "${{ runner.temp }}/kyrill-2007-10k-source-hazard-only.zip"
           test -s "${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip"
-          test "$(stat -c %s "${{ runner.temp }}/kyrill-2007-10k-source-hazard-only.zip")" -le 5000000
-          test "$(stat -c %s "${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip")" -le 3000000
+          test "$(stat -c %s "${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip")" -le 2097152
+          echo "d472810c5f7f0bd2d32f5791b7a9bb99a28391183863b31543b04f799a3b3669  ${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip" | sha256sum --check --status
+      - name: Reconstruct original wind bytes ephemerally in this job
+        run: |
+          python research_runners/xws_kyrill_2022_nrw_10k_source_gust_handoff_v0.py \
+            "${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip" \
+            "${{ runner.temp }}/xws-kyrill-2007-fictitious-nrw-10k-gust-only.csv" \
+            "${{ runner.temp }}/xws-kyrill-2007-source-and-no-loss-receipt.json"
+          echo "80ad88ddcb8860d7f2396a35a2e3ce57d3b73eb4b98353503e9a04bd3dac8cdf  ${{ runner.temp }}/xws-kyrill-2007-fictitious-nrw-10k-gust-only.csv" | sha256sum --check --status
       - name: Exactly source-bound 12 conditional loss sensitivity totals, no annual CAT
         run: |
           python research_runners/xws_kyrill_nrw10k_schwierz_conditional_loss_v0.py \
-            "${{ runner.temp }}/kyrill-2007-10k-source-hazard-only.zip" \
+            "${{ runner.temp }}/xws-kyrill-2007-fictitious-nrw-10k-gust-only.csv" \
             "${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip" \
             "${{ runner.temp }}/xws-kyrill-10k-schwierz-summary.json" \
-            "${{ runner.temp }}/xws-kyrill-53kreis-conditional-scenarios.csv"
+            "${{ runner.temp }}/xws-kyrill-53kreis-conditional-scenarios.csv" \
+            --replay-receipt "${{ runner.temp }}/xws-kyrill-2007-source-and-no-loss-receipt.json"
       - name: Enforce no source promotion and check 12 scenario x 53 county totals
         run: |
           python - <<'PY'
@@ -77,7 +86,20 @@ jobs:
             "research/observations/xws_kyrill_2007_nrw10k_schwierz_one_event_sensitivity_v0.toml"
           ).read_text(encoding="utf-8"))
           assert source["results_per_county_csv_sha256"]==data["per_county_csv_sha256"]
-          assert source["results_machine_summary_json_sha256"]==hashlib.sha256(p.read_bytes()).hexdigest()
+          # Verify the full historical result after explicitly normalizing transport-only
+          # provenance IN MEMORY. The actual replay JSON retains its actual provenance.
+          assert data["source_replay_mode"]=="ephemeral_original_source_reconstruction"
+          assert data["source_original_fictional_oed_zip_sha256"]=="d472810c5f7f0bd2d32f5791b7a9bb99a28391183863b31543b04f799a3b3669"
+          assert data["source_xws_site_wind_csv_sha256"]=="80ad88ddcb8860d7f2396a35a2e3ce57d3b73eb4b98353503e9a04bd3dac8cdf"
+          assert "source_xws_site_wind_original_zip_sha256" not in data
+          historic=dict(data)
+          historic.pop("source_replay_mode")
+          historic.pop("source_xws_site_wind_csv_sha256")
+          historic.pop("source_xws_original_netcdf_sha256")
+          historic["source_xws_site_wind_original_zip_sha256"]=source["original_source_XWS_10k_hazard_zip_sha256"]
+          historic["source_original_fictional_oed_zip_sha256"]=source["source_fictional_NRW_10k_oed_zip_sha256"]
+          historical_projection=json.dumps(historic,ensure_ascii=True,sort_keys=True,indent=2).encode()+b"\n"
+          assert source["results_machine_summary_json_sha256"]==hashlib.sha256(historical_projection).hexdigest()
           assert source["source_annual_event_frequency_established"] is False
           assert source["annual_gross_net_OEP_AEP_authorized"] is False
           actual={r["historical_wind_source_variant"]:{} for r in data["results"]}
@@ -95,8 +117,10 @@ jobs:
           print("SCENARIO_SUMMARY_SHA256",hashlib.sha256(p.read_bytes()).hexdigest())
           PY
       - name: Do not persist original third-party or fictional site-level artifacts
+        if: always()
         run: |
-          rm -- "${{ runner.temp }}/kyrill-2007-10k-source-hazard-only.zip" \
+          rm -f -- "${{ runner.temp }}/xws-kyrill-2007-fictitious-nrw-10k-gust-only.csv" \
+            "${{ runner.temp }}/xws-kyrill-2007-source-and-no-loss-receipt.json" \
             "${{ runner.temp }}/nrw-2022-hu-10k-fictitious-original-oed.zip" \
             "${{ runner.temp }}/xws-kyrill-10k-schwierz-summary.json" \
             "${{ runner.temp }}/xws-kyrill-53kreis-conditional-scenarios.csv"
