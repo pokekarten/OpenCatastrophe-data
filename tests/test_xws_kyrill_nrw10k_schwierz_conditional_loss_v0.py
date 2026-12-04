@@ -125,7 +125,7 @@ class SchwierzConditionalTests(unittest.TestCase):
                     # Patch local and central uncompressed size without inflating.
                     import struct
                     struct.pack_into("<I",raw,offset+22,16_000_001)
-                    central=raw.find(b"PK\\x01\\x02")
+                    central=raw.find(b"PK\x01\x02")
                     self.assertGreaterEqual(central,0)
                     struct.pack_into("<I",raw,central+24,16_000_001)
                     p.write_bytes(raw)
