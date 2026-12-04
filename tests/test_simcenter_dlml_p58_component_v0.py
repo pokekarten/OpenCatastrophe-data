@@ -55,6 +55,6 @@ class ComponentTests(unittest.TestCase):
 
     def test_invalid_input_not_interpreted_as_drift(self):
         p = r.parameters(*fixture())
-        for drift in (-1, float("inf"), float("nan"), 4):
+        for drift in (-1, float("inf"), float("nan"), 4, True, False, None, "0.04", [], {}):
             with self.subTest(drift=drift), self.assertRaises(ValueError):
                 r.probabilities(p, drift)
