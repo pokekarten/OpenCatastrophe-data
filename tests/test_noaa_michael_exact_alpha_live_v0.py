@@ -10,9 +10,11 @@ import unittest
 import urllib.error
 import zlib
 
+from research_runners.noaa_michael_stac_preflight_v0 import STACPreflightError
+
 from research_runners.noaa_michael_exact_alpha_live_v0 import (
     SourceAlphaProbeError, TIFF_URL, fetch_range, measure_alpha,
-    stac_failure_fingerprint,
+    stac_failure_fingerprint, stac_failure_code,
 )
 
 W = 512
@@ -83,6 +85,20 @@ class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
         self.assertEqual(stac_failure_fingerprint(b"[]", [])["json_top_level_type"], "list")
         with self.assertRaises(SourceAlphaProbeError):
             stac_failure_fingerprint(b"x" * 200_001, {})
+
+    def test_stac_rejection_codes_are_allowlisted_and_redacted(self):
+        self.assertEqual(stac_failure_code(STACPreflightError(
+            "official STAC item self-link missing")), "self_link")
+        self.assertEqual(stac_failure_code(STACPreflightError(
+            "reviewed STAC item license value changed: verify provider")),
+            "license_identifier")
+        self.assertEqual(stac_failure_code(STACPreflightError(
+            "properties.datetime must be UTC, not a local/naive time")),
+            "temporal_format")
+        secret = "PRIVATE-URL=https://private.invalid/token"
+        self.assertEqual(stac_failure_code(STACPreflightError(secret)),
+                         "unclassified_validation_failure")
+        self.assertNotIn(secret, stac_failure_code(STACPreflightError(secret)))
 
     def test_all_zero_decoded_alpha_is_not_by_itself_image_admission(self):
         report = measure_alpha(zlib.compress(bytes(SIZE)))
