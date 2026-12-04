@@ -37,6 +37,19 @@ FIELDS = (
 )
 
 
+def validate_oed_zip_envelope(z: zipfile.ZipFile) -> None:
+    """Reject oversized or unsafe members before ZIP CRC/decompression."""
+    expected={"location.csv","account.csv","physical_candidate_evidence.csv","manifest.json"}
+    members=z.infolist()
+    if len(members)!=4 or {m.filename for m in members}!=expected:
+        raise SourceBlocked("unexpected or duplicate original derived OED ZIP members")
+    if any(m.is_dir() or m.flag_bits & 1 or m.file_size>16_000_000
+           or m.compress_size>2_000_000 for m in members):
+        raise SourceBlocked("unsafe original derived OED ZIP member envelope")
+    if sum(m.file_size for m in members)>32_000_000:
+        raise SourceBlocked("original derived OED ZIP decompression budget exceeded")
+
+
 def original_fictional_oed(path:Path) -> tuple[list[dict],dict]:
     if path.is_symlink() or not path.is_file() or path.stat().st_size>2_000_000:
         raise SourceBlocked("bounded existing original-derived synthetic OED required")
@@ -44,8 +57,8 @@ def original_fictional_oed(path:Path) -> tuple[list[dict],dict]:
     if hashlib.sha256(raw).hexdigest()!=EXPECTED_OED_ZIP_SHA:
         raise SourceBlocked("fictional OED source artifact byte SHA changed")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        expected={"location.csv","account.csv","physical_candidate_evidence.csv","manifest.json"}
-        if set(z.namelist())!=expected or z.testzip() is not None:
+        validate_oed_zip_envelope(z)
+        if z.testzip() is not None:
             raise SourceBlocked("unexpected or corrupted original derived OED ZIP")
         manifest_bytes=z.read("manifest.json")
         if hashlib.sha256(manifest_bytes).hexdigest()!=EXPECTED_MANIFEST_SHA:
