@@ -196,7 +196,26 @@ def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
     def token(value: Any, allowed: tuple[str, ...]) -> str:
         return value if type(value) is str and value in allowed else "<unrecognized>"
     obj = item if type(item) is dict else {}
+    assets = obj.get("assets")
+    asset_map = assets if type(assets) is dict else {}
+    tile_id = obj.get("id")
+    expected_asset = SOURCE_ID
+    # Only bounded structural facts: never provider asset keys, hrefs or IDs.
+    # An expected-key match is not source, rights or raster admission.
     return {
+        "asset_container_type": (
+            "dict" if type(assets) is dict else
+            "list" if type(assets) is list else
+            "missing" if assets is None else "other"
+        ),
+        "asset_count_bucket": (
+            "0" if not asset_map else "1" if len(asset_map) == 1
+            else "2-10" if len(asset_map) <= 10 else "11+"
+        ),
+        "expected_asset_key_present": expected_asset in asset_map,
+        "item_id_matches_expected_tile": (
+            type(tile_id) is str and tile_id == expected_asset
+        ),
         "stac_response_sha256": hashlib.sha256(raw).hexdigest(),
         "stac_response_bytes": len(raw),
         "json_top_level_type": type(item).__name__ if type(item) in
