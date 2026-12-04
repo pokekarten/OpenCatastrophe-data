@@ -8,6 +8,8 @@ on:
     paths:
       - 'scripts/probe_hr_dgu_buildings_gml_window_v0.py'
       - 'tests/test_probe_hr_dgu_buildings_gml_window_v0.py'
+      - 'scripts/probe_hr_dgu_topographic_buildings_atom_v0.py'
+      - 'tests/test_probe_hr_dgu_topographic_buildings_atom_v0.py'
       - 'docs/research/hr-dgu-cadastral-wfs-gml-geometry-gate-20261115.md'
       - '.github/workflows/hr-dgu-one-original-gml-semantics.yml'
   workflow_dispatch:
@@ -37,8 +39,8 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
-      - name: Offline GML envelope, CRS, semantic, XML and source-ID negatives
-        run: python -m unittest tests.test_probe_hr_dgu_buildings_gml_window_v0 -v
+      - name: Offline cadastral GML and topographic ATOM source semantics
+        run: python -m unittest tests.test_probe_hr_dgu_buildings_gml_window_v0 tests.test_probe_hr_dgu_topographic_buildings_atom_v0 -v
       - name: Manual one-feature original WFS audit only after default-branch review
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         run: python scripts/probe_hr_dgu_buildings_gml_window_v0.py --live --audit-semantics
