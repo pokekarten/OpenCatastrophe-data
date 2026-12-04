@@ -99,6 +99,22 @@ class TestSourceUnitDrift(unittest.TestCase):
   with self.assertRaisesRegex(DWDStationHistoryBlocked,'source unit changed'):
    validate_station_metadata(raw,station=station,override_digest=hashlib.sha256(raw).hexdigest())
 
+ def test_current_dwd_m_per_sec_spelling_stays_blocked_without_source_review(self):
+  # Observed in the exact-head source diagnostic for all three stations.
+  # A physically plausible spelling is not an authenticated source revision.
+  for station in STATIONS:
+   with self.subTest(station=station):
+    sid=str(int(station))
+    raw=fake(station,parameter=(
+      'Stations_ID;Von_Datum;Bis_Datum;Stationsname;Parameter;Parameterbeschreibung;Einheit\n'
+      f'{sid};20060101;20081231;TEST;FX_10;Maxwind;m/sec\n'))
+    with self.assertRaisesRegex(DWDStationHistoryBlocked,'source unit changed'):
+     validate_station_metadata(raw,station=station,
+                               override_digest=hashlib.sha256(raw).hexdigest())
+    # The source pin must independently reject the same synthetic archive.
+    with self.assertRaisesRegex(DWDStationHistoryBlocked,'SHA256'):
+     validate_station_metadata(raw,station=station)
+
  def test_missing_parameter_description_rejected(self):
   station='01262'
   raw=fake(station,parameter=(
