@@ -61,8 +61,8 @@ def preflight(item: Any) -> dict[str, Any]:
     """Check one source-native item and report only strict non-admission evidence."""
     if type(item) is not dict or not REQUIRED_KEYS <= set(item):
         raise STACPreflightError("STAC item lacks mandatory provider fields")
-    if item["type"] != "Feature" or item["stac_version"] != "1.0.0":
-        raise STACPreflightError("not a STAC 1.0.0 feature")
+    if item["type"] != "Feature" or item["stac_version"] not in ("1.0.0", "1.1.0"):
+        raise STACPreflightError("not a reviewed STAC 1.0.0/1.1.0 feature")
     tile_id = item["id"]
     if type(tile_id) is not str or not IDENTITY.fullmatch(tile_id):
         raise STACPreflightError("tile ID not in reviewed NOAA Michael naming family")
