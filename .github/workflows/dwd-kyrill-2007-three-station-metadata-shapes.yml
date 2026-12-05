@@ -1,0 +1,150 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+name: DWD Kyrill 2007 Three Station Original Metadata Shapes
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/dwd-kyrill-2007-three-station-metadata-shapes.yml'
+      - 'scripts/dwd_kyrill_2007_station_metadata_probe_v0.py'
+      - 'tests/test_dwd_kyrill_2007_station_metadata_probe_v0.py'
+      - 'scripts/dwd_kyrill_2007_station_validity_v0.py'
+      - 'tests/test_dwd_kyrill_2007_station_validity_v0.py'
+      - 'docs/research/dwd_kyrill_2007_three_station_metadata_probe_20261106.md'
+      - 'docs/research/evidence/dwd-kyrill-2007-three-station-history-source-receipt-20261106.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-station-metadata-shapes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout branch source without persisting credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Offline metadata ZIP security and provenance regression
+        run: |
+          python -m unittest tests.test_dwd_kyrill_2007_station_metadata_probe_v0 -v
+          python -m unittest tests.test_dwd_kyrill_2007_station_validity_v0 -v
+      - name: Acquire exactly three original DWD station metadata ZIPs and inspect shape
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          base='https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/extreme_wind/meta_data'
+          tmp="$RUNNER_TEMP/dwd-kyrill-metadata-2007"
+          mkdir -p "$tmp"
+          trap 'rm -rf "$tmp"' EXIT
+          for id in 00433 01262 03379; do
+            curl --fail --silent --show-error --noproxy '*' \
+              --proto '=https' --proto-redir '=https' --connect-timeout 20 \
+              --max-time 80 --retry 0 --max-filesize 30000 \
+              --output "$tmp/Meta_Daten_zehn_min_fx_${id}.zip" \
+              "$base/Meta_Daten_zehn_min_fx_${id}.zip"
+          done
+          # Original-byte drift diagnostics only. Never print ZIP members or rows.
+          for id in 00433 01262 03379; do
+            file="$tmp/Meta_Daten_zehn_min_fx_${id}.zip"
+            printf 'DWD_STATION_METADATA_ORIGINAL station=%s bytes=%s sha256=%s\n' \
+              "$id" "$(wc -c < "$file")" "$(sha256sum "$file" | cut -d ' ' -f1)"
+          done
+          # Compare only SHA-256 identities, not raw metadata or observation rows.
+          # The following diagnostic is intentionally non-admitting; the original
+          # byte-pin and complete historical receipt checks below remain mandatory.
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          from zipfile import ZipFile
+          from scripts.dwd_kyrill_2007_station_validity_v0 import PINNED_SHA
+          from scripts.dwd_kyrill_2007_station_metadata_probe_v0 import MetadataProbeBlocked
+          root = Path(os.environ['RUNNER_TEMP']) / 'dwd-kyrill-metadata-2007'
+          evidence = Path('docs/research/evidence/dwd-kyrill-2007-three-station-history-source-receipt-20261106.md').read_text(encoding='utf-8')
+          fence = chr(96) * 3
+          newline = chr(10)
+          assert evidence.count(fence + 'json' + newline) == 1, 'expected one pinned source JSON fence'
+          reviewed = json.loads(evidence.split(fence + 'json' + newline, 1)[1].split(newline + fence, 1)[0])
+          by_id = {station['station_id']: station for station in reviewed['stations']}
+          assert set(by_id) == set(PINNED_SHA)
+          keys = (
+              ('geography', 'Metadaten_Geographie_{id}.txt', 'source_geography_member_sha256'),
+              ('device', 'Metadaten_Geraete_Windgeschwindigkeit_Maxwind_{id}.txt', 'source_maxwind_device_member_sha256'),
+              ('parameter', 'Metadaten_Parameter_{id}.txt', 'source_parameter_member_sha256'),
+          )
+          for station in sorted(PINNED_SHA):
+              raw = (root / f'Meta_Daten_zehn_min_fx_{station}.zip').read_bytes()
+              actual = hashlib.sha256(raw).hexdigest()
+              assert by_id[station]['source_original_metadata_zip_sha256'] == PINNED_SHA[station]
+              print(f'DWD_DRIFT_DIAGNOSTIC station={station} archive_equal={actual == PINNED_SHA[station]}')
+              # A separate, explicitly non-admitting semantic diagnostic: re-parse
+              # the current source bytes using their own digest only to determine
+              # whether the exact 17–20 Jan 2007 join still matches reviewed fields.
+              # This NEVER replaces the strict pinned-source validation below.
+              from scripts.dwd_kyrill_2007_station_validity_v0 import (
+                  validate_station_metadata, DWDStationHistoryBlocked,
+              )
+              # Non-admitting unit diagnosis: never log raw source rows.
+              from scripts.dwd_kyrill_2007_station_validity_v0 import _rows, _on_window
+              with ZipFile(root / f'Meta_Daten_zehn_min_fx_{station}.zip') as unit_zip:
+                  unit_rows = _rows(unit_zip, f'Metadaten_Parameter_{station}.txt',
+                      ('Stations_ID','Von_Datum','Bis_Datum','Stationsname',
+                       'Parameter','Parameterbeschreibung','Einheit'))
+                  selected = _on_window(unit_rows, station, 1, 2, subset='FX_10')
+                  unit = selected[0][6]
+                  unit_class = {'m/s': 'exact_m_per_s', 'm / s': 'spaced_m_per_s',
+                                'km/h': 'km_per_h', 'm s-1': 'm_s_minus_one',
+                                'm/s.': 'punctuated_m_per_s'}.get(unit, 'other')
+                  print(f'DWD_FX10_UNIT_DIAGNOSTIC station={station} header_index=6 '
+                        f'unit_class={unit_class} token_length={len(unit)} '
+                        f'token_sha256={hashlib.sha256(unit.encode("utf-8")).hexdigest()} '
+                        'source_admitted=False')
+              try:
+                  candidate = validate_station_metadata(raw, station=station, override_digest=actual)
+              except (DWDStationHistoryBlocked, MetadataProbeBlocked) as exc:
+                  print(f'DWD_DRIFT_2007_JOIN station={station} candidate_pass=False reason={type(exc).__name__}: {exc}')
+              else:
+                  assert candidate['historical_2007_station_sensor_source_join_verified'] is False
+                  assert candidate['QN1_data_reclassified_as_QN3'] is False
+                  print(f'DWD_DRIFT_2007_JOIN station={station} candidate_pass=True source_admitted=False')
+              with ZipFile(root / f'Meta_Daten_zehn_min_fx_{station}.zip') as z:
+                  assert z.testzip() is None, 'DWD metadata ZIP CRC failure'
+                  for label, template, key in keys:
+                      member = template.format(id=station)
+                      assert z.namelist().count(member) == 1, 'missing or duplicated historical member'
+                      item = z.getinfo(member)
+                      assert 0 < item.file_size <= 200000, 'unbounded historical member'
+                      member_hash = hashlib.sha256(z.read(item)).hexdigest()
+                      print(f'DWD_DRIFT_DIAGNOSTIC station={station} member={label} reviewed_equal={member_hash == by_id[station][key]} sha256={member_hash}')
+          PY
+          python -m scripts.dwd_kyrill_2007_station_metadata_probe_v0 \
+            --zip-00433 "$tmp/Meta_Daten_zehn_min_fx_00433.zip" \
+            --zip-01262 "$tmp/Meta_Daten_zehn_min_fx_01262.zip" \
+            --zip-03379 "$tmp/Meta_Daten_zehn_min_fx_03379.zip" > "$tmp/source-schema-probe.json"
+          python -m scripts.dwd_kyrill_2007_station_validity_v0 \
+            --zip-00433 "$tmp/Meta_Daten_zehn_min_fx_00433.zip" \
+            --zip-01262 "$tmp/Meta_Daten_zehn_min_fx_01262.zip" \
+            --zip-03379 "$tmp/Meta_Daten_zehn_min_fx_03379.zip" > "$tmp/source-time-valid-2007.json"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import os
+          actual=json.loads((Path(os.environ['RUNNER_TEMP'])/'dwd-kyrill-metadata-2007'/'source-time-valid-2007.json').read_text())
+          source=Path('docs/research/evidence/dwd-kyrill-2007-three-station-history-source-receipt-20261106.md').read_text(encoding='utf-8')
+          nl=chr(10)
+          assert source.count('```json'+nl)==1
+          assert source.count(nl+'```'+nl)==1
+          expected=json.loads(source.split('```json'+nl,1)[1].split(nl+'```'+nl,1)[0])
+          assert actual==expected, 'time-valid original DWD geography/device/FX_10 research receipt drift'
+          assert len(actual['stations'])==3
+          assert [x['station_id'] for x in actual['stations']]==['00433','01262','03379']
+          assert [x['maxwind_instrument_sensor_height_over_ground_m'] for x in actual['stations']]==['10','10','29.28']
+          assert all(x['historical_2007_station_sensor_source_join_verified'] is True and
+                     x['QN1_data_reclassified_as_QN3'] is False for x in actual['stations'])
+          assert actual['scientific_model_admitted'] is False
+          print('ORIGINAL SOURCE VERIFIED three historical DWD sensor heights & FX_10 parameter dates: 10m, 10m, 29.28m; NOT calibrated wind')
+          PY
+          # All original metadata ZIPs stay ephemeral; no meteorological observations are read.
