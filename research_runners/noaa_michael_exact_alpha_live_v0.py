@@ -213,11 +213,6 @@ def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
             else "2-10" if len(asset_map) <= 10 else "11+"
         ),
         "expected_asset_key_present": expected_asset in asset_map,
-        "sole_asset_href_matches_expected_tiff": (
-            len(asset_map) == 1 and
-            type(next(iter(asset_map.values()))) is dict and
-            next(iter(asset_map.values())).get("href") == TIFF_URL
-        ),
         "item_id_matches_expected_tile": (
             type(tile_id) is str and tile_id == expected_asset
         ),
