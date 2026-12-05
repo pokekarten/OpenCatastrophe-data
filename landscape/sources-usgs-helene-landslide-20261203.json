@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission evidence: bounded original USGS landslide occurrence evidence for a 2024 Helene case study; not an observed absence, damage benchmark or model admission.",
+  "review_date": "2026-12-03",
+  "entries": [
+    {
+      "candidate_id": "us.usgs.helene.2024.landslides.swannanoa.point-service",
+      "name": "USGS Hurricane Helene landslide point service: bounded Swannanoa sample",
+      "provider": "U.S. Geological Survey Landslide Hazards Program / LASER and published mapping collaborators",
+      "categories": [
+        "united_states",
+        "landslide",
+        "observed_hazard",
+        "event_validation",
+        "gis"
+      ],
+      "spatial_scope": "WGS84 longitude/latitude envelope -82.44,35.58,-82.34,35.64 near Swannanoa, North Carolina; not the full Southern Appalachians inventory.",
+      "temporal_scope": "Occurrence attributed to the 25\u201327 September 2024 event window; selected service fields do not give point acquisition or failure times. Service mutable: dataLastEditDate reported 2025-09-08T16:08:39.240Z in checked layer metadata.",
+      "resolution_or_granularity": "Mapped occurrence points; source codes may combine multiple observation methods. No footprint, mapping-support mask, horizontal point uncertainty or time per observation proven.",
+      "potential_roles": [
+        "regional_positive_landslide_occurrence_reference",
+        "rain_triggered_landslide_susceptibility_spot_check_candidate"
+      ],
+      "authoritative_url": "https://www.usgs.gov/programs/landslide-hazards/science/2024-hurricane-helene-landslide-hazards",
+      "access_class_hint": "direct_official_usgs_linked_arcgis_original_bounded_public_point_query_no_admission",
+      "note": "Use the USGS-linked landslide point feature service (layer zero) and DOI https://doi.org/10.5066/P14CHGKS for related reviewed release context; not a claim that the mutable service is byte-identical to the ZIP or contains the same inventory. Source credit USGS and collaborators; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits covers USGS-produced data in the U.S. and excludes separately held third-party content. No underlying imagery or point coordinates redistributed and no downstream rights admission. Replaying two exact originals with research_runners/usgs_helene_landslide_sample_v0.py verified 6682-byte feature JSON (SHA-256 6361887780a404b0b288f6ecc99cdcc1689cf7b079c0dbdc200bf50151c4000f) and separate 12-byte count (SHA-256 4bb1c5565a7c3b37ff5b2fe88ab755ec966e906ebfb1983b2a9f2ac5836ca4f2). All 50 FIDs and point positions distinct; no transfer truncation. As-published impact labels Road 14, Building 11, Various 5, Other 1, NONE 6 and UNCLEAR 13; these are neither damage counts nor paid losses. Completeness of the matching query does not prove complete landslide detection. The USGS reviewed inventory documents small slides under canopy and imagery limits. A positive occurrence check is possible; map absence, independent holdout, spatial completeness, damage/depth and frequency scoring are not established. Before quantitative validation identify verified search coverage and avoid shared training sources.",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    }
+  ]
+}
