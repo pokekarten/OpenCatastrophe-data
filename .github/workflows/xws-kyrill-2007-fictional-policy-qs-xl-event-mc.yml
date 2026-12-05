@@ -7,6 +7,8 @@ on:
     paths:
       - ".github/workflows/xws-kyrill-2007-fictional-policy-qs-xl-event-mc.yml"
       - "research_runners/xws_kyrill_nrw10k_fictional_policy_ri_event_mc_v0.py"
+      - "research_runners/xws_kyrill_nrw10k_schwierz_conditional_loss_v0.py"
+      - "research_runners/xws_kyrill_2022_nrw_10k_source_gust_handoff_v0.py"
       - "tests/test_xws_kyrill_nrw10k_fictional_policy_ri_event_mc_v0.py"
       - "research/observations/xws_kyrill_2007_nrw10k_fictional_policy_qs_xl_event_mc_v0.toml"
   workflow_dispatch:
@@ -33,24 +35,35 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_xws_kyrill_nrw10k_fictional_policy_ri_event_mc_v0.py' -v
           python -m compileall -q research_runners/xws_kyrill_nrw10k_fictional_policy_ri_event_mc_v0.py
-      - name: Download the two immutable original-derived noninsurer research artifacts
+      - name: Exact replay dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --no-input scipy==1.16.3 pyproj==3.7.2
+          python -m pip check
+      - name: Download only SHA-locked geocoded synthetic OED
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ulimit -f 2048
           gh api -H "Accept: application/vnd.github+json" \
-            "repos/pokekarten/OpenCatastrophe-data/actions/artifacts/13452772144/zip" \
-            > "${{ runner.temp }}/original-Kyrill-real-hazard-on-fictional-NRW10k.zip"
-          gh api -H "Accept: application/vnd.github+json" \
-            "repos/pokekarten/OpenCatastrophe-data/actions/artifacts/13447603258/zip" \
+            "repos/pokekarten/OpenCatastrophe-data/actions/artifacts/15737948391/zip" \
             > "${{ runner.temp }}/original-NRW-physical-sites-fictional-OED.zip"
-          test -s "${{ runner.temp }}/original-Kyrill-real-hazard-on-fictional-NRW10k.zip"
           test -s "${{ runner.temp }}/original-NRW-physical-sites-fictional-OED.zip"
+          test "$(stat -c %s "${{ runner.temp }}/original-NRW-physical-sites-fictional-OED.zip")" -le 2097152
+          echo "d472810c5f7f0bd2d32f5791b7a9bb99a28391183863b31543b04f799a3b3669  ${{ runner.temp }}/original-NRW-physical-sites-fictional-OED.zip" | sha256sum --check --status
+      - name: Rebuild original XWS windsite in ephemeral workspace
+        run: |
+          python research_runners/xws_kyrill_2022_nrw_10k_source_gust_handoff_v0.py \
+            "${{ runner.temp }}/original-NRW-physical-sites-fictional-OED.zip" \
+            "${{ runner.temp }}/original-Kyrill-real-hazard-on-fictional-NRW10k.csv" \
+            "${{ runner.temp }}/original-Kyrill-real-hazard-receipt.json"
+          echo "80ad88ddcb8860d7f2396a35a2e3ce57d3b73eb4b98353503e9a04bd3dac8cdf  ${{ runner.temp }}/original-Kyrill-real-hazard-on-fictional-NRW10k.csv" | sha256sum --check --status
       - name: Execute conditional one-event fictional policy QS XL experiment with fixed trial seed
         run: |
           python research_runners/xws_kyrill_nrw10k_fictional_policy_ri_event_mc_v0.py \
-            "${{ runner.temp }}/original-Kyrill-real-hazard-on-fictional-NRW10k.zip" \
+            "${{ runner.temp }}/original-Kyrill-real-hazard-on-fictional-NRW10k.csv" \
             "${{ runner.temp }}/original-NRW-physical-sites-fictional-OED.zip" \
             "${{ runner.temp }}/fictional-Kyrill-2007-one-event-financial-mc-summary.json" \
+            --replay-receipt "${{ runner.temp }}/original-Kyrill-real-hazard-receipt.json" \
             --seed 20261105 --trials 2048
       - name: Check exact one-event model boundary and 2x financial experiments
         run: |
@@ -74,12 +87,22 @@ jobs:
           receipt=tomllib.loads(pathlib.Path(
             "research/observations/xws_kyrill_2007_nrw10k_fictional_policy_qs_xl_event_mc_v0.toml"
           ).read_text(encoding="utf-8"))
-          assert receipt["exact_machine_summary_json_sha256"]==hashlib.sha256(p.read_bytes()).hexdigest()
+          assert d["replay_provenance"]=="ephemeral_original_source_reconstruction"
+          assert d["fictional_NRW_OED_10k_zip_SHA256"]=="d472810c5f7f0bd2d32f5791b7a9bb99a28391183863b31543b04f799a3b3669"
+          assert d["XWS_original_site_wind_CSV_SHA256"]=="80ad88ddcb8860d7f2396a35a2e3ce57d3b73eb4b98353503e9a04bd3dac8cdf"
+          assert d["XWS_original_site_wind_zip_SHA256"] is None
+          historic=dict(d)
+          historic.pop("replay_provenance")
+          historic.pop("original_four_xws_netcdf_sha256")
+          historic["XWS_original_site_wind_zip_SHA256"]=receipt["source_original_xws_hazard_10k_zip_sha256"]
+          historic["fictional_NRW_OED_10k_zip_SHA256"]=receipt["source_original_oed_fictional_10k_zip_sha256"]
+          projection=(json.dumps(historic,sort_keys=True,indent=2,allow_nan=False)+"\n").encode()
+          assert receipt["exact_machine_summary_json_sha256"]==hashlib.sha256(projection).hexdigest()
           assert receipt["seed_for_this_research_only"]==d["fixed_rng_seed_for_this_research_only"]
           assert receipt["trials_per_dependence_case"]==d["n_trials_per_dependence_scenario"]
           assert receipt["original_previous_stochastic_unmodified_conditional_expected_gul_eur"]==d["conditional_marginal_expected_reference"]["original_Schwierz_one_event_reference_conditional_GUL_EUR"]
-          assert receipt["source_original_xws_hazard_10k_zip_sha256"]==d["XWS_original_site_wind_zip_SHA256"]
-          assert receipt["source_original_oed_fictional_10k_zip_sha256"]==d["fictional_NRW_OED_10k_zip_SHA256"]
+          assert receipt["source_original_xws_hazard_10k_zip_sha256"]==historic["XWS_original_site_wind_zip_SHA256"]
+          assert receipt["source_original_oed_fictional_10k_zip_sha256"]==historic["fictional_NRW_OED_10k_zip_SHA256"]
           actual=d["scenario_results"]
           for name,expect in receipt["scenario"].items():
             series=actual[name]["summary"]
@@ -96,7 +119,9 @@ jobs:
           print("HISTORICAL_SINGLE_STORM_MC_SUMMARY_SHA256",hashlib.sha256(p.read_bytes()).hexdigest())
           PY
       - name: Delete all original and derived temporary files; retain aggregate stdout receipts
+        if: always()
         run: |
-          rm -- "${{ runner.temp }}/original-Kyrill-real-hazard-on-fictional-NRW10k.zip" \
+          rm -f -- "${{ runner.temp }}/original-Kyrill-real-hazard-on-fictional-NRW10k.csv" \
+            "${{ runner.temp }}/original-Kyrill-real-hazard-receipt.json" \
             "${{ runner.temp }}/original-NRW-physical-sites-fictional-OED.zip" \
             "${{ runner.temp }}/fictional-Kyrill-2007-one-event-financial-mc-summary.json"

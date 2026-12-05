@@ -126,6 +126,23 @@ class EventFinancialMcTests(unittest.TestCase):
         self.assertNotIn("annual_ep",json.dumps(report).lower())
 
 
+    def test_replay_report_metadata_does_not_claim_expired_zip(self):
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        import json
+        with TemporaryDirectory() as td:
+            out=Path(td)/"summary.json"
+            original_argv=["runner",str(Path(td)/"wind.csv"),str(Path(td)/"oed.zip"),
+                           str(out),"--replay-receipt",str(Path(td)/"receipt.json"),
+                           "--trials","2"]
+            from unittest.mock import patch as mock
+            with mock("sys.argv",original_argv),mock.object(m,"replay_pair",return_value=([],{},{})),mock.object(m,"execute",return_value={"XWS_original_site_wind_zip_SHA256":m.XWS_ZIP_SHA,"fictional_NRW_OED_10k_zip_SHA256":m.OED_ZIP_SHA,"status":"TEST","fictional_sample_site_count":0,"historical_event_count":1,"conditional_marginal_expected_reference":{"original_Schwierz_one_event_reference_conditional_GUL_EUR":"0"},"scenario_results":{}}):
+                self.assertEqual(m.main(),0)
+            d=json.loads(out.read_text())
+            self.assertIsNone(d["XWS_original_site_wind_zip_SHA256"])
+            self.assertEqual(d["fictional_NRW_OED_10k_zip_SHA256"],m.REPLAY_OED_ZIP_SHA)
+            self.assertEqual(d["replay_provenance"],"ephemeral_original_source_reconstruction")
+
     def test_persisted_one_event_proof_is_source_locked_and_explicitly_nonannual(self):
         path=ROOT/"research/observations/xws_kyrill_2007_nrw10k_fictional_policy_qs_xl_event_mc_v0.toml"
         proof=tomllib.loads(path.read_text(encoding="utf-8"))

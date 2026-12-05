@@ -25,7 +25,7 @@ import sys
 from xws_kyrill_nrw10k_schwierz_conditional_loss_v0 import (
     EXPECTED_COUNTIES, EXPECTED_N, EXPECTED_TIV, HU22_SHA, OED_ZIP_SHA,
     XWS_CSV_SHA, XWS_ZIP_SHA, SensitivityBlocked, impact_parts,
-    original_pair, site_loss_cents,
+    original_pair, replay_pair, REPLAY_OED_ZIP_SHA, ORIGINAL_SHA256, site_loss_cents,
 )
 
 SCHEMA = "XWS_KYRILL_2007_ONE_EVENT_FICTIONAL_GUL_IL_QS_XL_MC_V0"
@@ -271,13 +271,23 @@ def main()->int:
     parser.add_argument("new_summary_json",type=Path)
     parser.add_argument("--seed",type=int,default=SEED)
     parser.add_argument("--trials",type=int,default=TRIALS)
+    parser.add_argument("--replay-receipt",type=Path,help="producer receipt for ephemeral source replay")
     args=parser.parse_args()
     out=args.new_summary_json
     if out.exists() or out.is_symlink() or not out.parent.is_dir():
         raise EventModelBlocked("fresh output JSON path required")
-    winds,values,_=original_pair(args.source_XWS_geocoded_10k_wind_zip,
-                                 args.source_original_NRW_HU_10k_fictional_OED_zip)
+    if args.replay_receipt is not None:
+        winds,values,_=replay_pair(args.source_XWS_geocoded_10k_wind_zip,
+                                   args.replay_receipt,args.source_original_NRW_HU_10k_fictional_OED_zip)
+    else:
+        winds,values,_=original_pair(args.source_XWS_geocoded_10k_wind_zip,
+                                     args.source_original_NRW_HU_10k_fictional_OED_zip)
     report=execute(winds,values,trials=args.trials,seed=args.seed)
+    if args.replay_receipt is not None:
+        report["XWS_original_site_wind_zip_SHA256"]=None
+        report["fictional_NRW_OED_10k_zip_SHA256"]=REPLAY_OED_ZIP_SHA
+        report["replay_provenance"]="ephemeral_original_source_reconstruction"
+        report["original_four_xws_netcdf_sha256"]=ORIGINAL_SHA256
     output=(json.dumps(report,sort_keys=True,indent=2,allow_nan=False)+"\n").encode()
     out.write_bytes(output)
     print(json.dumps({
