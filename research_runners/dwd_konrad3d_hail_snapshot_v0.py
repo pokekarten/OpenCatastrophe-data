@@ -91,7 +91,7 @@ def audit_archive(raw: bytes) -> dict:
                     or path.is_absolute() or ".." in path.parts or "\\" in info.name
                     or not (info.isfile() or info.isdir())):
                 raise ValueError("archive member outside structural budget")
-            if info.isfile() and path.name == MEMBER:
+            if info.isfile() and path.as_posix() == MEMBER:
                 if payload is not None or not 0 < info.size <= MAX_XML_BYTES:
                     raise ValueError("target snapshot repeated or outside byte budget")
                 file = archive.extractfile(info)
