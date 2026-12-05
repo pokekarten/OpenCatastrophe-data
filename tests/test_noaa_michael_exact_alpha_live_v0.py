@@ -98,6 +98,26 @@ class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
                 self.assertNotIn(secret, repr(report))
                 self.assertFalse(report["source_admitted"])
 
+    def test_single_asset_exact_tiff_href_diagnostic_is_redacted(self):
+        expected = "20181011aC0853300w302100n"
+        secret = "https://private.invalid/secret?token=redacted"
+        cases = (
+            ({}, False),
+            ({"x": {"href": TIFF_URL}}, True),
+            ({"x": {"href": secret}}, False),
+            ({"x": {"href": TIFF_URL + "?token=bad"}}, False),
+            ({"x": {"href": TIFF_URL}, "y": {"href": TIFF_URL}}, False),
+            ({"x": secret}, False),
+            ({expected: {"href": TIFF_URL}}, True),
+        )
+        for assets, match in cases:
+            with self.subTest(asset_count=len(assets), match=match):
+                report = stac_failure_fingerprint(b"{}", {"assets": assets})
+                self.assertIs(report["sole_asset_href_matches_expected_tiff"], match)
+                self.assertNotIn(secret, repr(report))
+                self.assertNotIn("token=bad", repr(report))
+                self.assertFalse(report["source_admitted"])
+
     def test_stac_fingerprint_rejects_unknown_tokens_and_oversize(self):
         report = stac_failure_fingerprint(b"{}", {
             "type": "Feature\\nSECRET", "stac_version": "unknown-secret",
