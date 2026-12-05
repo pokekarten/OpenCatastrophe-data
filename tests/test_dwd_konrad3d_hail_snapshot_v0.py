@@ -81,6 +81,7 @@ class SnapshotTests(unittest.TestCase):
             (("../" + subject.MEMBER, snapshot()),),
             ((subject.MEMBER, snapshot()), ("sub/" + subject.MEMBER, snapshot())),
             (("wrong.xml", snapshot()),),
+            (("sub/" + subject.MEMBER, snapshot()),),
         ):
             with self.subTest(entries=len(entries)), self.assertRaises(ValueError):
                 self.checked_fake_archive(archive(*entries))
