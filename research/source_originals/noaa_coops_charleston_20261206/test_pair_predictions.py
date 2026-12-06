@@ -40,6 +40,21 @@ class PairTests(unittest.TestCase):
         o,p = self.make()
         o["data"][0]["s"] = "NaN"
         with self.assertRaisesRegex(ValueError, "invalid level"): self.run_pair(o,p)
+    def test_duplicate_json_keys_in_original(self):
+        o,p = self.make()
+        original = json.dumps(o).encode()
+        ambiguous = original.replace(b'"v": "2.1"', b'"v": "2.1", "v": "9.9"', 1)
+        predicted = json.dumps(p).encode()
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            pair(ambiguous, predicted, hashlib.sha256(ambiguous).hexdigest(), hashlib.sha256(predicted).hexdigest())
+
+    def test_duplicate_json_keys_in_prediction(self):
+        o,p = self.make()
+        original = json.dumps(o).encode()
+        predicted = json.dumps(p).encode().replace(b'"v": "1.0"', b'"v": "1.0", "v": "9.9"', 1)
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            pair(original, predicted, hashlib.sha256(original).hexdigest(), hashlib.sha256(predicted).hexdigest())
+
     def test_hash(self):
         with self.assertRaises(ValueError): pair(b"{}",b"{}")
 
