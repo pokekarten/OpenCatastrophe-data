@@ -28,6 +28,9 @@ jobs:
           python-version: "3.12"
       - name: Install pinned public raster wheels
         run: python -m pip install --disable-pip-version-check --no-input --only-binary=:all: numpy==2.3.5 rasterio==1.5.1
+      - name: Synthetic raster decoding regression tests
+        working-directory: research/source_originals/glo30_public_20261206
+        run: python -m unittest -v raster_qc_selftest
       - name: Decode hash-pinned original raster and report aggregate QC
         working-directory: research/source_originals/glo30_public_20261206
         run: python glo30_raster_qc.py
