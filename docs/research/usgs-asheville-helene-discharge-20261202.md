@@ -109,6 +109,56 @@ They do not estimate general model bias/skill or prove independence
 from model calibration or meteorological forcing. Do not equate discharge
 with flood extent, building-level depth or insurance loss.
 
+## 6 December 2026 independent two-hour science and sample gate
+
+An independent arithmetic replay of the **rounded displayed** original-derived
+comparison above gives signed differences of +1,860.51 and +2,254.85 m³/s,
+with model/observed ratios 1.5919 and 1.7174. The two-point mean signed
+difference is +2,057.68 m³/s and the two-point root-mean-square difference
+is approximately 2,067.10 m³/s. These are **descriptive two-hour diagnostics,
+not an independent validation, calibrated bias estimate, or model skill
+score**. Both displayed observed values are 3,143.17 m³/s; observations are
+temporally correlated, and displayed rounding limits numerical precision.
+The 21:38 off-grid peak cannot substitute for either same-hour observation.
+
+The exact-head [CI run 47699777053](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47699777053)
+on commit `89fc16b80b3fb42f243a1e6374da23cb8066725f` executed
+`SyntheticNetCDFTests.test_raw_pack_decoded_once_and_exact_schema_rejections`
+as **ok**, not skipped, in the specialist job with netCDF4 1.7.5.1.post1;
+26 specialist tests passed. This establishes synthetic decoder coverage,
+not a new original-object download.
+
+A read-only SQL check of the authorized Neon research sample table on
+2026-12-06 returned **zero** rows for exact source IDs
+`usgs.water-data.asheville-helene-discharge.2024` and
+`noaa.nwm.asheville.helene.2024`:
+
+```sql
+SELECT sample_id, source_id,
+       to_jsonb(s)->>'sample_kind' AS sample_kind,
+       to_jsonb(s)->>'model_input_approved' AS approved
+FROM research.source_sample_v0 AS s
+WHERE source_id IN (
+  'usgs.water-data.asheville-helene-discharge.2024',
+  'noaa.nwm.asheville.helene.2024'
+)
+ORDER BY sample_id;
+-- 0 rows; no original Neon sample proven for either exact ID
+```
+
+The NOAA ID here is a **lookup candidate**, not a claim that a canonical
+NOAA source ID has been registered. A broader earlier substring lookup found
+an unrelated Asheville precipitation sample (ID 156), which must not be
+counted as USGS discharge. The absence of these exact IDs does not prove
+that no differently named historical receipt exists. No database write,
+rights promotion, or original sample admission occurred.
+
+**Next scientific gate:** reacquire and hash the exact bounded USGS and NOAA
+provider bytes under reviewed use rights; verify a genuine source-ID-matched
+original-data sample in Neon by read-back; then challenge the reach/time
+crosswalk with an independent reference and quantify observational and
+forcing uncertainty before any model input admission.
+
 For replay, save only the four explicitly pinned/bounded provider responses
 to a temporary local directory; cap the two generation-pinned NetCDF
 requests at their exact sizes (do not follow redirects). Use netCDF4
