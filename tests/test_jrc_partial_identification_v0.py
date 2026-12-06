@@ -52,15 +52,38 @@ def knots(v):
 
 def weights(rows):
     w = [F(0)]*9
-    assert sum(row[1] for row in rows)==256
+    if sum(row[1] for row in rows)!=256:
+        raise ValueError("unexpected number of original tile cells")
+    seen = set()
     for i,n,right,left in rows:
-        assert right+left == n*WIDTHS[i]
+        if (type(i) is not int or i not in range(len(WIDTHS)) or i in seen
+                or any(type(x) is not int for x in (n,right,left))
+                or n <= 0 or right < 0 or left < 0
+                or right+left != n*WIDTHS[i]):
+            raise ValueError("invalid or duplicate depth-bin aggregate")
+        seen.add(i)
         w[i] += F(left,WIDTHS[i]*256)
         w[i+1] += F(right,WIDTHS[i]*256)
-    assert sum(w)==1
+    if sum(w)!=1 or any(x<0 for x in w):
+        raise ValueError("invalid interpolation weights")
     return w
 
 class PartialIdentificationTests(unittest.TestCase):
+    def test_reject_corrupt_or_duplicate_aggregates(self):
+        valid = ROWS["forecast"]
+        invalid = (
+            valid + (valid[0],),
+            ((8,172,5689,80311),) + valid[1:],
+            ((0,172,-1,86001),) + valid[1:],
+            ((0,172,86001,-1),) + valid[1:],
+            ((0,172,5689,80310),) + valid[1:],
+            ((0,172,5689,80311),) + valid[1:-1] + (valid[0],),
+        )
+        for rows in invalid:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                weights(rows)
+
+
     def test_exact_bounds_and_previous_replay_containment(self):
         vs = vertices()
         self.assertEqual(len(vs),8)
