@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Bounded GFM STAC collection preflight: collection metadata is not model admission."""
+import argparse
+import hashlib
+import json
+from urllib.request import Request, urlopen
+
+URL = "https://stac.eodc.eu/api/v1/collections/GFM"
+LAYERS = {"ensemble_flood_extent", "exclusion_mask", "reference_water_mask", "advisory_flags"}
+MAX_BYTES = 262144
+
+def inspect(body):
+    obj = json.loads(body)
+    if obj.get("type") != "Collection" or obj.get("id") != "GFM" or obj.get("stac_version") != "1.0.0":
+        raise ValueError("GFM STAC collection identity/version mismatch")
+    assets = obj.get("item_assets", {})
+    if not LAYERS <= assets.keys():
+        raise ValueError("Required science layers absent")
+    if any("geotiff" not in assets[k].get("type", "").lower() for k in LAYERS):
+        raise ValueError("Required layers not GeoTIFF")
+    if not any(x.get("rel") == "license" and x.get("href", "").startswith("https://") for x in obj.get("links", [])):
+        raise ValueError("No HTTPS license link")
+    if not any(x.get("rel") == "items" and x.get("href", "").startswith("https://") for x in obj.get("links", [])):
+        raise ValueError("No HTTPS items link")
+    return {"source_id": "copernicus.cems.gfm.v4.1.1", "collection": "GFM",
+            "stac_version": obj["stac_version"], "collection_license": obj.get("license"),
+            "layers": sorted(LAYERS), "body_bytes": len(body),
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "original_scene_verified": False, "asset_rights_cleared": False,
+            "model_input_approved": False}
+
+def fetch():
+    req = Request(URL, headers={"Accept": "application/json",
+                               "User-Agent": "OpenCatastrophe-data-GFM-metadata-preflight/1.0"})
+    with urlopen(req, timeout=15) as response:
+        if response.status != 200 or "json" not in response.headers.get("Content-Type", "").lower():
+            raise ValueError("Unexpected HTTP status or content type")
+        body = response.read(MAX_BYTES + 1)
+    if len(body) > MAX_BYTES:
+        raise ValueError("Collection response exceeds byte limit")
+    return body
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", help="Offline original collection JSON path; otherwise bounded official GET")
+    args = parser.parse_args()
+    body = open(args.input, "rb").read(MAX_BYTES + 1) if args.input else fetch()
+    if len(body) > MAX_BYTES:
+        raise ValueError("Input exceeds byte limit")
+    print(json.dumps(inspect(body), sort_keys=True))
