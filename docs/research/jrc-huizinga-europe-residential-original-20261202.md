@@ -287,3 +287,65 @@ had successful [CI](https://github.com/pokekarten/OpenCatastrophe-data/actions/r
 (11 successful jobs, one skipped, no artifacts) and
 [BLD4](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47656236773).
 These runs do not establish original-data acquisition or approval.
+
+## Independent paired-depth integrity check (6 December 2026)
+
+A second, read-only Neon SQL check directly paired the two original-derived
+GFZ tile arrays by **both** row and column ordinality, rather than relying
+on separately aggregated marginal histograms. This is important: marginal
+histograms cannot establish which receptor became wetter. It produced
+256 distinct paired cells; 179 corrected depths greater than forecast,
+77 equal and **zero lower**. Forecast range: 0–2436 mm; corrected:
+0–2893 mm. The array values are the existing stored GFZ normalized
+integer-mm research sample #143; this is **not** a fresh provider download.
+No source sample was written or reclassified.
+
+```sql
+WITH s AS (
+  SELECT sample_json::jsonb AS j
+  FROM research.source_sample_v0 WHERE sample_id=143
+), f AS (
+  SELECT r.ord AS row_n, c.ord AS col_n,
+         (c.value #>> '{}')::int AS mm
+  FROM s
+  CROSS JOIN LATERAL
+    jsonb_array_elements(j->'values'->'forecast')
+    WITH ORDINALITY r(value,ord)
+  CROSS JOIN LATERAL
+    jsonb_array_elements(r.value) WITH ORDINALITY c(value,ord)
+), k AS (
+  SELECT r.ord AS row_n, c.ord AS col_n,
+         (c.value #>> '{}')::int AS mm
+  FROM s
+  CROSS JOIN LATERAL
+    jsonb_array_elements(j->'values'->'corrected_forecast')
+    WITH ORDINALITY r(value,ord)
+  CROSS JOIN LATERAL
+    jsonb_array_elements(r.value) WITH ORDINALITY c(value,ord)
+)
+SELECT count(*) AS joined,
+       count(DISTINCT (f.row_n,f.col_n)) AS distinct_cells,
+       count(*) FILTER (WHERE k.mm>f.mm) AS increased,
+       count(*) FILTER (WHERE k.mm=f.mm) AS unchanged,
+       count(*) FILTER (WHERE k.mm<f.mm) AS decreased,
+       min(f.mm) AS forecast_min_mm,
+       max(f.mm) AS forecast_max_mm,
+       min(k.mm) AS corrected_min_mm,
+       max(k.mm) AS corrected_max_mm
+FROM f JOIN k USING(row_n,col_n);
+```
+
+This supports the **direction** of the reference-fraction comparison
+for every monotone vulnerability curve at these paired modelled depths.
+It does not prove that every increased depth has a *strictly* increased
+damage fraction: a monotone curve can have flat segments. It also does
+not establish flood observations, real building identities, independent
+validation, or actual insured losses. For scientific gatekeeping, the
+paired depth QC and the exact-rational partial-identification bounds
+above are distinct evidence, not two independent original-data sources.
+
+The preceding code head `1e7d9795ca3b981d8f174b834faeff2f8f80590d`
+passed [CI](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47668172772)
+and [BLD4](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47668172834).
+Those checks do not replace the missing original JRC nine-knot sample
+or the licensing and independent-validation gates.
