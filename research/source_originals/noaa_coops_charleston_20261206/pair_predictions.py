@@ -14,11 +14,19 @@ PRED_SHA = "528f3ff6da19595a3c3b23ec46612d82f922f2727bb324644669bf4dda67a38e"
 OBS_URL = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240927&end_date=20240927&station=8665530&product=water_level&datum=MLLW&time_zone=gmt&units=metric&format=json"
 PRED_URL = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240927&end_date=20240927&station=8665530&product=predictions&datum=MLLW&time_zone=gmt&units=metric&interval=6&format=json"
 
+def _reject_duplicate_keys(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError("duplicate JSON key: " + key)
+        result[key] = value
+    return result
+
 def pair(obs, pred, obs_sha=OBS_SHA, pred_sha=PRED_SHA):
     for raw, expected in ((obs, obs_sha), (pred, pred_sha)):
         if len(raw) > 32768 or hashlib.sha256(raw).hexdigest() != expected:
             raise ValueError("unexpected source byte identity")
-    o, p = json.loads(obs), json.loads(pred)
+    o, p = (json.loads(raw, object_pairs_hook=_reject_duplicate_keys) for raw in (obs, pred))
     if o["metadata"]["id"] != "8665530":
         raise ValueError("wrong station")
     if len(o["data"]) != 240 or len(p["predictions"]) != 240:
