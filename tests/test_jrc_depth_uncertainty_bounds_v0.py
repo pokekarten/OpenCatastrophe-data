@@ -27,6 +27,16 @@ class DepthUncertaintyBoundsTests(unittest.TestCase):
             self.assertGreaterEqual(low,0)
             self.assertLessEqual(high,1)
 
+    def test_huge_integer_and_rounded_endpoint_rejected(self):
+        for depth, error in ((10**400, 0), (1, 10**400),
+                             (-(10**400), 0), (1, -(10**400)),
+                             (6, 1e-20), (0, 1e-300),
+                             (float("nan"), 0), (1, float("-inf"))):
+            with self.subTest(depth=depth,error=error), self.assertRaises(ValueError):
+                bounded_fraction(KNOTS, depth, error)
+        self.assertEqual(bounded_fraction(KNOTS, 3, 3), (0., 1.))
+        self.assertEqual(bounded_fraction(KNOTS, 6, 0), (1., 1.))
+
 
 if __name__=="__main__":
     unittest.main()
