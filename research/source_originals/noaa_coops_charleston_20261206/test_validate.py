@@ -10,8 +10,8 @@ class Test(unittest.TestCase):
   with self.assertRaises(ValueError):validate(self.sample())
  def test_flag(self):
   x=json.loads(self.sample());x['data'][4]['q']='p'
-  with self.assertRaises(AssertionError):validate(json.dumps(x).encode(),None)
+  with self.assertRaises(ValueError):validate(json.dumps(x).encode(),None)
  def test_missing(self):
   x=json.loads(self.sample());x['data'].pop()
-  with self.assertRaises(AssertionError):validate(json.dumps(x).encode(),None)
+  with self.assertRaises(ValueError):validate(json.dumps(x).encode(),None)
 if __name__=='__main__':unittest.main()
