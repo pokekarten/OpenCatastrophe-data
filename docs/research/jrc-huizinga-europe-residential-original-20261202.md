@@ -454,3 +454,68 @@ assessment. The exact preceding PR head
 [CI](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47686510110)
 and [BLD4](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47686510127);
 those workflows do not resolve this sample admission gate.
+
+## Live Neon-to-regression-fixture equality gate (6 December 2026, 21:36 CET)
+
+A fresh **read-only** SQL comparison against `insurance-risk-core`,
+`research.source_sample_v0` ID 143 compared all ten depth-bin aggregate
+rows directly with the exact constants in
+`tests/test_jrc_partial_identification_v0.py` at commit
+`10a6aa2137dec22183a9296c0aa88af2ec3fa6d0`. Unlike a standalone
+offline unit test, this detects whether the persisted normalized GFZ tile
+has drifted away from the test fixture.
+
+```sql
+WITH s AS (
+ SELECT sample_json::jsonb j FROM research.source_sample_v0 WHERE sample_id=143
+), d AS (
+ SELECT lane,(v.value #>> '{}')::int mm FROM s
+ CROSS JOIN LATERAL (VALUES
+ ('forecast',j->'values'->'forecast'),
+ ('corrected',j->'values'->'corrected_forecast')) l(lane,arr)
+ CROSS JOIN LATERAL jsonb_array_elements(arr) r
+ CROSS JOIN LATERAL jsonb_array_elements(r.value) v
+), g AS (
+ SELECT * FROM (VALUES (0,500),(500,1000),(1000,1500),
+ (1500,2000),(2000,3000),(3000,4000),(4000,5000),
+ (5000,6000)) a(lo,hi)
+), actual AS (
+ SELECT lane,lo,count(*)::int n,sum(mm-lo)::bigint right_numerator,
+ sum(hi-mm)::bigint left_numerator
+ FROM d JOIN g ON mm>=lo AND (mm<hi OR (hi=6000 AND mm=hi))
+ GROUP BY lane,lo
+), expected(lane,lo,n,right_numerator,left_numerator) AS (
+ VALUES
+ ('forecast',0,172,5689::bigint,80311::bigint),
+ ('forecast',500,11,2776,2724),('forecast',1000,14,3533,3467),
+ ('forecast',1500,24,6302,5698),('forecast',2000,35,6424,28576),
+ ('corrected',0,147,20973,52527),
+ ('corrected',500,27,3700,9800),('corrected',1000,9,2311,2189),
+ ('corrected',1500,16,3955,4045),('corrected',2000,57,28035,28965)
+), mismatch AS (
+ SELECT coalesce(a.lane,e.lane) lane,coalesce(a.lo,e.lo) lo
+ FROM actual a FULL JOIN expected e USING(lane,lo)
+ WHERE a.lane IS NULL OR e.lane IS NULL
+ OR (a.n,a.right_numerator,a.left_numerator)
+ IS DISTINCT FROM (e.n,e.right_numerator,e.left_numerator)
+)
+SELECT (SELECT count(*) FROM actual) actual_bins,
+ (SELECT count(*) FROM expected) expected_bins,
+ (SELECT count(*) FROM mismatch) mismatches,
+ (SELECT sum(n) FROM actual WHERE lane='forecast') forecast_cells,
+ (SELECT sum(n) FROM actual WHERE lane='corrected') corrected_cells;
+```
+
+**Executed result:** `actual_bins=10`, `expected_bins=10`,
+`mismatches=0`, `forecast_cells=256`,
+`corrected_cells=256`. Thus the test's aggregate coefficients
+are **currently identical to the stored normalized sample**.
+This does not independently verify GFZ provider bytes, the selection
+bias of the diagnostic tile, the original JRC knots, or local losses.
+It is a consistency gate, not a source-admission gate.
+
+The prior exact PR head `10a6aa2137dec22183a9296c0aa88af2ec3fa6d0`
+passed [CI 47692684649](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47692684649)
+and [BLD4 47692684723](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47692684723).
+No original-data artifact was downloaded in this work unit; direct
+Linux raw-GitHub DNS resolution failed. No Neon write or model admission.
