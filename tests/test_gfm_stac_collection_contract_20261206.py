@@ -43,6 +43,16 @@ class Tests(unittest.TestCase):
         x["links"][1]["href"] = "https://stac.eodc.eu/api/v1/collections/OTHER/items"
         with self.assertRaisesRegex(ValueError, "items"):
             inspect(json.dumps(x).encode())
+    def test_items_path_prefix_confusion(self):
+        x = fixture()
+        x["links"][1]["href"] = "https://stac.eodc.eu/api/v1/collections/GFM/items-malicious"
+        with self.assertRaisesRegex(ValueError, "items"):
+            inspect(json.dumps(x).encode())
+    def test_items_path_trailing_segment(self):
+        x = fixture()
+        x["links"][1]["href"] = "https://stac.eodc.eu/api/v1/collections/GFM/items/other"
+        with self.assertRaisesRegex(ValueError, "items"):
+            inspect(json.dumps(x).encode())
     def test_wrong_media(self):
         x = fixture()
         x["item_assets"]["advisory_flags"]["type"] = "application/json"
