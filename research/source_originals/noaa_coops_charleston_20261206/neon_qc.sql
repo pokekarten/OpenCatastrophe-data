@@ -1,3 +1,4 @@
+-- SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 -- SPDX-License-Identifier: Apache-2.0
 -- Read-only regression gate for the exact Charleston normalized original sample.
 -- Execute with psql -v ON_ERROR_STOP=1 -f neon_qc.sql against the authorized
