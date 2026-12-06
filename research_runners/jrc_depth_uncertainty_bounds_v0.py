@@ -25,4 +25,6 @@ def bounded_fraction(knots, depth_m, uncertainty_m):
     if not 0 <= uncertainty_m <= min(depth_m - domain_low, domain_high - depth_m):
         raise ValueError("depth uncertainty interval exceeds reviewed domain")
     lower, upper = depth_m - uncertainty_m, depth_m + uncertainty_m
+    if uncertainty_m > 0 and (lower == depth_m or upper == depth_m):
+        raise ValueError("positive depth uncertainty is below numeric resolution")
     return (interpolate(knots, lower), interpolate(knots, upper))
