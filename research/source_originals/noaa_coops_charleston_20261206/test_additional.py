@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 """Negative and positive shape tests; synthetic observations only."""
 import json,unittest,datetime as dt
