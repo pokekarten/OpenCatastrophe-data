@@ -27,5 +27,26 @@ class TestRights(unittest.TestCase):
                   {"entries": []})
 
 
+    def test_duplicate_gis(self):
+        entry = {"candidate_id": "uk.bristol.fabdem.v1-2",
+                 "access_class_hint": "noncommercial", "note": ""}
+        with self.assertRaisesRegex(ValueError, "Duplicate candidate ID in GIS"):
+            check({"entries": [entry, dict(entry)]}, {"entries": []})
+
+    def test_duplicate_upstream(self):
+        entry = {"candidate_id": "x", "note": "Includes FABDEM"}
+        with self.assertRaisesRegex(ValueError, "Duplicate candidate ID in upstream"):
+            check({"entries": []}, {"entries": [entry, dict(entry)]})
+
+    def test_duplicate_across_inventories(self):
+        entry = {"candidate_id": "x"}
+        with self.assertRaisesRegex(ValueError, "Duplicate candidate IDs across inventories"):
+            check({"entries": [entry]}, {"entries": [dict(entry)]})
+
+    def test_blank_id(self):
+        with self.assertRaisesRegex(ValueError, "Invalid candidate ID"):
+            check({"entries": [{"candidate_id": " "}]}, {"entries": []})
+
+
 if __name__ == "__main__":
     unittest.main()
