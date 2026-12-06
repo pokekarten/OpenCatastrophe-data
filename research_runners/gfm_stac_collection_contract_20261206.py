@@ -45,10 +45,23 @@ def inspect(body):
             "asset_rights_cleared": False,
             "model_input_approved": False}
 
+def valid_collection_url(href):
+    """Prevent redirected metadata reads from changing provider identity."""
+    try:
+        u = urlparse(href)
+        return (u.scheme == "https" and u.hostname == "stac.eodc.eu"
+                and u.port in (None, 443) and u.username is None and u.password is None
+                and u.path == "/api/v1/collections/GFM"
+                and not u.params and not u.query and not u.fragment)
+    except (ValueError, TypeError):
+        return False
+
 def fetch():
     req = Request(URL, headers={"Accept": "application/json",
                                "User-Agent": "OpenCatastrophe-data-GFM-metadata-preflight/1.0"})
     with urlopen(req, timeout=15) as response:
+        if not valid_collection_url(response.geturl()):
+            raise ValueError("Unexpected redirected collection URL")
         if response.status != 200 or "json" not in response.headers.get("Content-Type", "").lower():
             raise ValueError("Unexpected HTTP status or content type")
         body = response.read(MAX_BYTES + 1)
