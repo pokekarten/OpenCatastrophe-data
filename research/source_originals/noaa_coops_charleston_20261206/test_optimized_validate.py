@@ -30,6 +30,11 @@ class OptimizedValidator(unittest.TestCase):
                     else:
                         self.assertEqual(result.returncode, 0, result.stderr)
                         self.assertEqual(json.loads(result.stdout)['rows'], 240)
+            duplicate = json.dumps(base).replace('"v": "1.234"', '"v": "1.234", "v": "999"', 1)
+            path.write_text(duplicate, encoding='utf-8')
+            result = subprocess.run([sys.executable, '-O', str(script), str(path), '--no-pinned-sha'], env=env, capture_output=True, text=True, timeout=10)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('duplicate JSON key', result.stderr)
             result = subprocess.run([sys.executable, '-O', str(script), str(path)], env=env, capture_output=True, text=True, timeout=10)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('original byte SHA mismatch', result.stderr)
