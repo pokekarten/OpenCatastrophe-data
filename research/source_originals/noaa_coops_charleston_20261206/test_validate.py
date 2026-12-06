@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
 import json,unittest,datetime as dt
 from validate import validate
 class Test(unittest.TestCase):
