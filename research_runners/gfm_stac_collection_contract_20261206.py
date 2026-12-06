@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 from urllib.request import Request, urlopen
+from urllib.parse import urlparse
 
 URL = "https://stac.eodc.eu/api/v1/collections/GFM"
 LAYERS = {"ensemble_flood_extent", "exclusion_mask", "reference_water_mask", "advisory_flags"}
@@ -21,13 +22,18 @@ def inspect(body):
         raise ValueError("Required layers not GeoTIFF")
     if not any(x.get("rel") == "license" and x.get("href", "").startswith("https://") for x in obj.get("links", [])):
         raise ValueError("No HTTPS license link")
-    if not any(x.get("rel") == "items" and x.get("href", "").startswith("https://") for x in obj.get("links", [])):
+    if not any(x.get("rel") == "items" and urlparse(x.get("href", "")).scheme == "https"
+               and urlparse(x.get("href", "")).hostname == "stac.eodc.eu"
+               and urlparse(x.get("href", "")).path.startswith("/api/v1/collections/GFM/items")
+               for x in obj.get("links", [])):
         raise ValueError("No HTTPS items link")
     return {"source_id": "copernicus.cems.gfm.v4.1.1", "collection": "GFM",
             "stac_version": obj["stac_version"], "collection_license": obj.get("license"),
             "layers": sorted(LAYERS), "body_bytes": len(body),
             "sha256": hashlib.sha256(body).hexdigest(),
-            "original_scene_verified": False, "asset_rights_cleared": False,
+            "product_version_verified": False, "original_scene_verified": False,
+            "commercial_use_cleared": False, "redistribution_cleared": False,
+            "asset_rights_cleared": False,
             "model_input_approved": False}
 
 def fetch():
