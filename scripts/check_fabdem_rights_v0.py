@@ -11,9 +11,24 @@ from pathlib import Path
 FABDEM_ID = "uk.bristol.fabdem.v1-2"
 
 
+def index_entries(document, label):
+    indexed = {}
+    for entry in document["entries"]:
+        candidate_id = entry["candidate_id"]
+        if not isinstance(candidate_id, str) or not candidate_id.strip():
+            raise ValueError(f"Invalid candidate ID in {label}")
+        if candidate_id in indexed:
+            raise ValueError(f"Duplicate candidate ID in {label}: {candidate_id}")
+        indexed[candidate_id] = entry
+    return indexed
+
+
 def check(gis, upstream):
-    g = {x["candidate_id"]: x for x in gis["entries"]}
-    u = {x["candidate_id"]: x for x in upstream["entries"]}
+    g = index_entries(gis, "GIS")
+    u = index_entries(upstream, "upstream")
+    overlap = g.keys() & u.keys()
+    if overlap:
+        raise ValueError(f"Duplicate candidate IDs across inventories: {sorted(overlap)}")
     if FABDEM_ID not in g:
         raise ValueError("FABDEM canonical candidate missing")
     base = g[FABDEM_ID]
