@@ -7,13 +7,16 @@ from research_runners.gfm_stac_collection_contract_20261206 import inspect, LAYE
 def fixture():
     return {"id": "GFM", "type": "Collection", "stac_version": "1.0.0", "license": "other",
             "links": [{"rel": "license", "href": "https://example.org/terms"},
-                      {"rel": "items", "href": "https://example.org/items"}],
+                      {"rel": "items", "href": "https://stac.eodc.eu/api/v1/collections/GFM/items"}],
             "item_assets": {k: {"type": "image/tiff; application=geotiff; profile=cloud-optimized"} for k in LAYERS}}
 
 class Tests(unittest.TestCase):
     def test_valid(self):
         x = inspect(json.dumps(fixture()).encode())
         self.assertFalse(x["model_input_approved"])
+        self.assertFalse(x["product_version_verified"])
+        self.assertFalse(x["commercial_use_cleared"])
+        self.assertFalse(x["redistribution_cleared"])
         self.assertEqual(len(x["layers"]), 4)
     def test_missing_mask(self):
         x = fixture()
@@ -29,6 +32,16 @@ class Tests(unittest.TestCase):
         x = fixture()
         x["links"] = x["links"][1:]
         with self.assertRaisesRegex(ValueError, "license"):
+            inspect(json.dumps(x).encode())
+    def test_foreign_items_host(self):
+        x = fixture()
+        x["links"][1]["href"] = "https://evil.example/api/v1/collections/GFM/items"
+        with self.assertRaisesRegex(ValueError, "items"):
+            inspect(json.dumps(x).encode())
+    def test_wrong_collection_items_path(self):
+        x = fixture()
+        x["links"][1]["href"] = "https://stac.eodc.eu/api/v1/collections/OTHER/items"
+        with self.assertRaisesRegex(ValueError, "items"):
             inspect(json.dumps(x).encode())
     def test_wrong_media(self):
         x = fixture()
