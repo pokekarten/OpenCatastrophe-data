@@ -102,8 +102,11 @@ def paired_diagnostics(model_values, observed_grid):
                 or not math.isfinite(simulated) or simulated < 0):
             raise ValueError("missing or invalid same-hour observation or model discharge")
         error = simulated - observed
+        relative_error = 100 * (error / observed)
+        if not math.isfinite(error) or not math.isfinite(relative_error):
+            raise ValueError("nonfinite same-hour discharge diagnostic")
         rows.append({"valid_utc": t, "simulated_m3_s": simulated, "observed_m3_s": observed,
-                     "model_minus_observed_m3_s": error, "relative_error_pct": 100 * error / observed})
+                     "model_minus_observed_m3_s": error, "relative_error_pct": relative_error})
     return rows
 
 
