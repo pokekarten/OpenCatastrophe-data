@@ -51,6 +51,12 @@ class HeleneLandslideSampleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "out-of-scope"):
             sample.summarize(d, {"count": 2})
 
+    def test_rejects_duplicate_positions_with_distinct_ids(self):
+        d = fixture()
+        d["features"][1]["geometry"] = deepcopy(d["features"][0]["geometry"])
+        with self.assertRaisesRegex(ValueError, "repeated point position"):
+            sample.summarize(d, {"count": 2})
+
     def test_identical_count_query_envelope_and_original_bytes_required(self):
         urls = {k: parse_qs(urlsplit(v).query) for k, v in sample.query_urls().items()}
         for k in ("geometry", "inSR", "geometryType", "where", "spatialRel"):

@@ -66,6 +66,8 @@ def summarize(data, count):
         if (type(source) is not str or not source or type(impact) is not str or not impact
                 or any(not part or part != part.strip() for part in source.split(","))):
             raise ValueError("missing or malformed evidence label")
+        if (x, y) in points:
+            raise ValueError("repeated point position")
         ids.append(oid)
         points.add((x, y))
         impacts[impact] += 1
