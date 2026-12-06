@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 import json
 import unittest
-from research_runners.gfm_stac_collection_contract_20261206 import inspect, LAYERS
+from unittest.mock import patch
+from io import BytesIO
+from research_runners.gfm_stac_collection_contract_20261206 import inspect, LAYERS, fetch
 
 def fixture():
     return {"id": "GFM", "type": "Collection", "stac_version": "1.0.0", "license": "other",
@@ -68,6 +70,23 @@ class Tests(unittest.TestCase):
             x["links"][1]["href"] = href
             with self.subTest(href=href), self.assertRaisesRegex(ValueError, "items"):
                 inspect(json.dumps(x).encode())
+    def test_redirected_metadata_rejected_before_body_read(self):
+        class Response:
+            status = 200
+            headers = {"Content-Type": "application/json"}
+            def __init__(self, url): self.url = url; self.read_called = False
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def geturl(self): return self.url
+            def read(self, n): self.read_called = True; return b"{}"
+        for url in ("https://evil.example/api/v1/collections/GFM",
+                    "https://stac.eodc.eu/api/v1/collections/GFM?token=secret",
+                    "http://stac.eodc.eu/api/v1/collections/GFM"):
+            response = Response(url)
+            with self.subTest(url=url), patch("research_runners.gfm_stac_collection_contract_20261206.urlopen", return_value=response):
+                with self.assertRaisesRegex(ValueError, "redirected"):
+                    fetch()
+                self.assertFalse(response.read_called)
     def test_wrong_media(self):
         x = fixture()
         x["item_assets"]["advisory_flags"]["type"] = "application/json"
