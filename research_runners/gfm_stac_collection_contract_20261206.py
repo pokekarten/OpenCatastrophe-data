@@ -24,7 +24,7 @@ def inspect(body):
         raise ValueError("No HTTPS license link")
     if not any(x.get("rel") == "items" and urlparse(x.get("href", "")).scheme == "https"
                and urlparse(x.get("href", "")).hostname == "stac.eodc.eu"
-               and urlparse(x.get("href", "")).path.startswith("/api/v1/collections/GFM/items")
+               and urlparse(x.get("href", "")).path == "/api/v1/collections/GFM/items"
                for x in obj.get("links", [])):
         raise ValueError("No HTTPS items link")
     return {"source_id": "copernicus.cems.gfm.v4.1.1", "collection": "GFM",
