@@ -1,3 +1,4 @@
+-- SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 -- SPDX-License-Identifier: Apache-2.0
 -- Research-only bounded import. Run against the authorized insurance research DB only.
 -- psql -v ON_ERROR_STOP=1 -v original_b64="$(base64 -w0 response.json)" -f neon_import.sql
