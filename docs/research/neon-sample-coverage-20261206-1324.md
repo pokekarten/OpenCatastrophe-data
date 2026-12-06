@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Live Neon sample coverage reconciliation — 2026-12-06
 
 Scope: **read-only**, inventory-to-Neon coverage; no schema or data changes. Git main at start: `c65a0cd45e95ac135f4e9576fa26ef51b0b1b765`. Existing source-specific PRs #1866, #1865, #1864, #1844–#1834, #1563 checked for overlap; no competing change to this new SQL path.
