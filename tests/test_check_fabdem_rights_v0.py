@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 import unittest
 from scripts.check_fabdem_rights_v0 import check
