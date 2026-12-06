@@ -410,3 +410,47 @@ source tile and JRC original workbook, byte-hash validation, then a
 full original-to-normalized-to-reference-model replay with an independent
 observation/holdout. Retain `research-only` until those gates and
 commercial/model/redistribution rights are independently satisfied.
+
+## Neon source-sample semantic admission check (6 December 2026, 20:37 CET)
+
+Read-only SQL on the live `insurance-risk-core` Neon project
+(`research.source_sample_v0`) confirms **one** row for
+`ec.jrc.huizinga.flood-depth-damage.2017`, ID **152**. The stored
+`sample_kind` is `geospatial_preview`, but the actual payload is an
+array of **four derived interpolation evaluations** and contains **no**
+`original_knots` field. The kind label therefore must not be used as
+evidence of geospatial original bytes or nine native JRC curve knots.
+The current row explicitly has `research_only=true`,
+`model_input_approved=false`, and
+`source_byte_persistence_authorized=false`.
+
+Reproduction (read-only; returns exactly one row in this execution):
+
+```sql
+SELECT sample_id, source_id, sample_kind, research_only,
+       model_input_approved, source_byte_persistence_authorized,
+       jsonb_typeof(sample_json::jsonb->'evaluations') AS evaluations_type,
+       CASE WHEN jsonb_typeof(sample_json::jsonb->'evaluations')='array'
+            THEN jsonb_array_length(sample_json::jsonb->'evaluations')
+       END AS evaluation_count,
+       sample_json::jsonb ? 'original_knots' AS has_original_knots
+FROM research.source_sample_v0
+WHERE source_id='ec.jrc.huizinga.flood-depth-damage.2017'
+ORDER BY sample_id;
+```
+
+Observed: `152 | geospatial_preview | true | false | false |
+array | 4 | false`. This is a **sample-classification mismatch**,
+not a new original-data acquisition or independent validation.
+No database update was attempted: correcting an existing shared
+classification must be coordinated with the sample registry owner
+without overwriting another slot's row or weakening rights gates.
+Source status remains **research-only / not admitted**. The next
+scientific test is a rights-safe byte-pinned original workbook replay
+against independently validated local depth and residential damage
+basis, followed by separate commercial/model/redistribution rights
+assessment. The exact preceding PR head
+`ae4f59f779e05bcf7c6201b5dc1a4139c9f2c075` passed
+[CI](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47686510110)
+and [BLD4](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47686510127);
+those workflows do not resolve this sample admission gate.
