@@ -11,6 +11,17 @@ URL = "https://stac.eodc.eu/api/v1/collections/GFM"
 LAYERS = {"ensemble_flood_extent", "exclusion_mask", "reference_water_mask", "advisory_flags"}
 MAX_BYTES = 262144
 
+def valid_items_link(href):
+    """Reject credentials, alternate ports and hidden query/fragment on canonical route."""
+    try:
+        u = urlparse(href)
+        return (u.scheme == "https" and u.hostname == "stac.eodc.eu"
+                and u.port in (None, 443) and u.username is None and u.password is None
+                and u.path == "/api/v1/collections/GFM/items"
+                and not u.params and not u.query and not u.fragment)
+    except ValueError:
+        return False
+
 def inspect(body):
     obj = json.loads(body)
     if obj.get("type") != "Collection" or obj.get("id") != "GFM" or obj.get("stac_version") != "1.0.0":
@@ -22,9 +33,7 @@ def inspect(body):
         raise ValueError("Required layers not GeoTIFF")
     if not any(x.get("rel") == "license" and x.get("href", "").startswith("https://") for x in obj.get("links", [])):
         raise ValueError("No HTTPS license link")
-    if not any(x.get("rel") == "items" and urlparse(x.get("href", "")).scheme == "https"
-               and urlparse(x.get("href", "")).hostname == "stac.eodc.eu"
-               and urlparse(x.get("href", "")).path == "/api/v1/collections/GFM/items"
+    if not any(x.get("rel") == "items" and valid_items_link(x.get("href", ""))
                for x in obj.get("links", [])):
         raise ValueError("No HTTPS items link")
     return {"source_id": "copernicus.cems.gfm.v4.1.1", "collection": "GFM",
