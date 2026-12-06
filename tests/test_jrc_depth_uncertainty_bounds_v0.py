@@ -37,6 +37,14 @@ class DepthUncertaintyBoundsTests(unittest.TestCase):
         self.assertEqual(bounded_fraction(KNOTS, 3, 3), (0., 1.))
         self.assertEqual(bounded_fraction(KNOTS, 6, 0), (1., 1.))
 
+    def test_positive_uncertainty_must_survive_float_rounding(self):
+        # A nonzero uncertainty must not silently become a zero-width interval.
+        for error in (1e-320, 1e-20, 1e-16):
+            with self.subTest(error=error), self.assertRaises(ValueError):
+                bounded_fraction(KNOTS, 3.0, error)
+        self.assertEqual(bounded_fraction(KNOTS, 3.0, 0), (.7, .7))
+        self.assertEqual(bounded_fraction(KNOTS, .75, .25), (.2, .4))
+
 
 if __name__=="__main__":
     unittest.main()
