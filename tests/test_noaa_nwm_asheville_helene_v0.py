@@ -38,7 +38,9 @@ class ExactHourTests(unittest.TestCase):
         self.assertEqual([x["relative_error_pct"] for x in rows], [10., 25.])
         for series, gauge in (([(t21, 100.), (off_grid, 200.)], obs), ([(t21, 100.), (t21, 200.)], obs),
                               ([(t21, 100.), (t22, 200.)], {t21: 100., t22: 0.}),
-                              ([(t21, 100.), (t22, float("nan"))], obs)):
+                              ([(t21, 100.), (t22, float("nan"))], obs),
+                              ([(t21, 1e308), (t22, 200.)], {t21: 1e-300, t22: 200.}),
+                              ([(t21, 1e308), (t22, 200.)], {t21: 1., t22: 200.})):
             with self.assertRaises(ValueError):
                 nwm.paired_diagnostics(series, gauge)
 
