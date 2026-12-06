@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+-- SPDX-License-Identifier: Apache-2.0
 -- Read-only live Neon coverage reconciliation; executed 2026-12-06 12:28 UTC
 -- Project insurance-risk-core / database insurance / research schema.
 -- Counts inventory records, not distinct source IDs; one source ID is shared
