@@ -6,7 +6,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 OBS_SHA = "a8fa45bc4417feb222355506ba87d856b30989643b495354fe1eaf79cc6209b6"
@@ -30,8 +30,12 @@ def pair(obs, pred, obs_sha=OBS_SHA, pred_sha=PRED_SHA):
             raise ValueError("timestamp mismatch or duplicate")
         if a["q"] != "v" or a["f"] != "0,0,0,0":
             raise ValueError("unverified observation")
-        x, y = Decimal(a["v"]), Decimal(b["v"])
-        if not all(v.is_finite() and -20 < v < 30 for v in (x, y)):
+        try:
+            x, y = Decimal(a["v"]), Decimal(b["v"])
+            sigma = Decimal(a["s"])
+        except (InvalidOperation, KeyError, TypeError, ValueError) as exc:
+            raise ValueError("invalid numeric source field") from exc
+        if not all(v.is_finite() and -20 < v < 30 for v in (x, y)) or not sigma.is_finite() or sigma < 0:
             raise ValueError("invalid level")
         rows.append((t, x, y, x-y))
     peak = max(rows, key=lambda x: x[3])
