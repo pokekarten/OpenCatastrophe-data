@@ -349,3 +349,64 @@ passed [CI](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/4766
 and [BLD4](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47668172834).
 Those checks do not replace the missing original JRC nine-knot sample
 or the licensing and independent-validation gates.
+
+## Independent stored-array shape and unit-domain gate (6 December 2026)
+
+Read-only SQL on the designated Neon project `insurance-risk-core`,
+`research.source_sample_v0` sample ID 143 checked the stored arrays
+**before** interpreting the 256 paired cells as a rectangular spatial tile.
+Both lanes have exactly 16 rows, each with 16 columns, 256 scalar JSON
+numbers, zero nonnumeric values, zero non-integer textual representations
+and nonnegative integer-mm ranges (forecast 0–2436; corrected 0–2893).
+This verifies the persisted **normalized** sample's shape and numeric
+domain, not its source-byte identity or the original provider raster.
+
+```sql
+WITH s AS (
+  SELECT sample_json::jsonb j
+  FROM research.source_sample_v0 WHERE sample_id=143
+), a AS (
+  SELECT lane,arr FROM s CROSS JOIN LATERAL
+  (VALUES ('forecast',j->'values'->'forecast'),
+          ('corrected',j->'values'->'corrected_forecast')) q(lane,arr)
+), rows AS (
+  SELECT lane,r.ordinality AS row_n,r.value AS row_json
+  FROM a CROSS JOIN LATERAL
+       jsonb_array_elements(arr) WITH ORDINALITY r(value,ordinality)
+), cells AS (
+  SELECT lane,row_n,c.ordinality AS col_n,c.value AS val
+  FROM rows CROSS JOIN LATERAL
+       jsonb_array_elements(row_json) WITH ORDINALITY c(value,ordinality)
+)
+SELECT lane,
+       (SELECT jsonb_array_length(arr) FROM a aa
+        WHERE aa.lane=cells.lane) AS nrows,
+       count(DISTINCT row_n) AS observed_rows,
+       min((SELECT jsonb_array_length(row_json) FROM rows rr
+            WHERE rr.lane=cells.lane AND rr.row_n=cells.row_n)) AS min_cols,
+       max((SELECT jsonb_array_length(row_json) FROM rows rr
+            WHERE rr.lane=cells.lane AND rr.row_n=cells.row_n)) AS max_cols,
+       count(*) AS cells,
+       count(*) FILTER (WHERE jsonb_typeof(val)<>'number') AS nonnumeric,
+       count(*) FILTER (WHERE (val #>> '{}') !~ '^[0-9]+$')
+           AS noninteger_text,
+       min((val #>> '{}')::int) AS min_mm,
+       max((val #>> '{}')::int) AS max_mm
+FROM cells GROUP BY lane ORDER BY lane;
+```
+
+| Lane | Rows | Min/max columns | Cells | Non-numeric | Non-integer text | Range (mm) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| forecast | 16 | 16/16 | 256 | 0 | 0 | 0–2436 |
+| corrected | 16 | 16/16 | 256 | 0 | 0 | 0–2893 |
+
+The query is intended for this already-verified bounded research sample.
+It does not prove that the original GFZ raster is 16 × 16, nor that the
+modelled water depth has an independently validated local ground datum.
+It does not establish a JRC raw-knot sample. Reproduction requires read
+access to the named Neon table; no database mutation was performed.
+The next scientific gate is rights-safe reacquisition of the pinned GFZ
+source tile and JRC original workbook, byte-hash validation, then a
+full original-to-normalized-to-reference-model replay with an independent
+observation/holdout. Retain `research-only` until those gates and
+commercial/model/redistribution rights are independently satisfied.
