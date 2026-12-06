@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Original NOAA CO-OPS Charleston water-level probe — 2026-12-06
 
 Source ID (research-only, **not admitted**): `us.noaa.coops.charleston-8665530.water-level.20240927`.
