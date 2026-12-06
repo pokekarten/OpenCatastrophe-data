@@ -144,3 +144,146 @@ Ahr valley. The receptors are not real buildings, no first-floor heights
 are known, and the corrected simulation is not an independent forecast.
 Neither the output fractions nor their differences are observed damage,
 monetary or insured loss, or an approval for operational model input.
+
+## Partial-identification check using stored research samples (6 December 2026)
+
+A read-only Neon replay of `research.source_sample_v0`, sample IDs 143
+(GFZ normalized paired tile) and 152 (four **derived** JRC evaluations),
+cannot verify the nine original JRC knots. Instead, it bounds the range
+of possible mean reference fractions under the documented monotone,
+piecewise-linear nine-knot grid, exact reported midpoint ratios and
+fixed 0/1 endpoints. No original workbook values are reconstructed or
+asserted. This is a mathematical identifiability range, not a confidence
+interval or physical-model uncertainty estimate.
+
+The SQL below aggregates interpolation weights from all 512 stored
+integer-mm depths without exporting raw cell values. Each lane returned
+256 in-domain depths. The GFZ tile is a deliberately selected diagnostic
+window, not an observed exposure population.
+
+```sql
+WITH s AS (
+  SELECT sample_json::jsonb j
+  FROM research.source_sample_v0 WHERE sample_id=143
+), d AS (
+  SELECT lane, (v.value #>> '{}')::int AS mm
+  FROM s CROSS JOIN LATERAL
+    (VALUES ('forecast',j->'values'->'forecast'),
+            ('corrected',j->'values'->'corrected_forecast')) l(lane,arr)
+  CROSS JOIN LATERAL jsonb_array_elements(arr) r
+  CROSS JOIN LATERAL jsonb_array_elements(r.value) v
+), g AS (
+  SELECT * FROM (VALUES (0,500),(500,1000),(1000,1500),
+    (1500,2000),(2000,3000),(3000,4000),(4000,5000),(5000,6000)) a(lo,hi)
+)
+SELECT lane,lo,hi,count(*) n,sum(mm-lo) right_numerator,
+       sum(hi-mm) left_numerator,min(mm) min_mm,max(mm) max_mm
+FROM d JOIN g ON mm>=lo AND (mm<hi OR (hi=6000 AND mm=hi))
+GROUP BY lane,lo,hi ORDER BY lane,lo;
+```
+
+The independent local exact-rational calculation enumerated all
+intersections of three active constraints in the following bounded
+three-dimensional polytope, retaining feasible vertices only.
+Let x, y, z denote hypothetical fractions at 1.5, 2 and 4 m.
+The four stored midpoint constraints and monotonicity imply
+x >= 2/5, x <= y, y <= 27/40, y+z >= 27/20, and
+4/5 <= z <= 9/10. Each of the eight feasible vertices satisfies all
+four stored evaluations and all nine monotone-knot constraints.
+
+Reproducible compact calculation from aggregate weights (not raw data):
+
+```python
+from fractions import Fraction as F
+from itertools import combinations
+
+rows = {
+    "forecast": [(0,172,5689,80311),(1,11,2776,2724),
+                 (2,14,3533,3467),(3,24,6302,5698),(4,35,6424,28576)],
+    "corrected": [(0,147,20973,52527),(1,27,3700,9800),
+                  (2,9,2311,2189),(3,16,3955,4045),(4,57,28035,28965)],
+}
+widths = (500,500,500,500,1000,1000,1000,1000)
+constraints = [
+    ((-1,0,0),F(-2,5)), ((1,-1,0),F(0)),
+    ((0,1,0),F(27,40)), ((0,-1,-1),F(-27,20)),
+    ((0,0,1),F(9,10)), ((0,0,-1),F(-4,5)),
+]
+def solve(equalities):
+    m = [[F(a) for a in v]+[b] for v,b in equalities]
+    for i in range(3):
+        pivot = next((j for j in range(i,3) if m[j][i]),None)
+        if pivot is None:
+            return None
+        m[i],m[pivot] = m[pivot],m[i]
+        d = m[i][i]
+        m[i] = [a/d for a in m[i]]
+        for j in range(3):
+            if i != j:
+                d = m[j][i]
+                m[j] = [a-d*b for a,b in zip(m[j],m[i])]
+    return tuple(r[-1] for r in m)
+def dot(a,b):
+    return sum(x*y for x,y in zip(a,b))
+vertices = set()
+for c in combinations(constraints,3):
+    v = solve(c)
+    if v is not None and all(dot(a,v)<=b for a,b in constraints):
+        vertices.add(v)
+assert len(vertices)==8
+def knots(v):
+    x,y,z = v
+    k = (F(0),F(1,4),F(2,5),x,y,F(27,20)-y,z,F(9,5)-z,F(1))
+    assert all(a<=b for a,b in zip(k,k[1:]))
+    assert tuple((k[i]+k[i+1])/2 for i in (0,1,4,6)) == (
+        F(1,8),F(13,40),F(27,40),F(9,10))
+    return k
+def weights(data):
+    w = [F(0)]*9
+    assert sum(r[1] for r in data)==256
+    for i,n,right,left in data:
+        assert right+left==n*widths[i]
+        w[i] += F(left,widths[i]*256)
+        w[i+1] += F(right,widths[i]*256)
+    assert sum(w)==1
+    return w
+wf,wc = map(weights,(rows["forecast"],rows["corrected"]))
+wd = [c-f for f,c in zip(wf,wc)]
+for label,w,previous in [
+    ("forecast",wf,F("0.187335546875")),
+    ("corrected",wc,F("0.2718943359375")),
+    ("paired difference",wd,F("0.0845587890625")),
+]:
+    vals = [dot(w,knots(v)) for v in vertices]
+    lo,hi = min(vals),max(vals)
+    assert lo<=previous<=hi
+    print(label,lo,hi,float(lo),float(hi))
+```
+
+Local execution of the equivalent exact-rational calculation passed the
+weight, monotonicity, midpoint and prior-result containment checks:
+
+| Mean reference fraction | Lower | Upper |
+| --- | ---: | ---: |
+| Forecast | 0.159758984375 | 0.2101384765625 |
+| Corrected | 0.2617490234375 | 0.2831740234375 |
+| Corrected minus forecast (same curve) | 0.073035546875 | 0.1019900390625 |
+
+The paired difference is positive for every compatible curve, but its
+exact magnitude is not identified by the stored evaluations. The prior
+reported full-workbook replay difference 0.0845587890625 lies inside the
+range; this does not independently reproduce that exact value.
+The bounds are exact for the stated assumptions, not for arbitrary
+vulnerability curves, real assets, observed flood depths or insured losses.
+No new provider bytes, Neon writes, licensing expansion, independent
+local validation or model admission. The JRC raw-knot original-sample
+gate remains blocked by the documented rights scope and missing local
+workbook. Next causal gate: explicitly authorized ephemeral original
+workbook replay, then independent local calibration and permissible
+original-sample persistence if separately established.
+
+The exact preceding code head `da13f66417bccacc7a5fdc93000e3e321c32957f`
+had successful [CI](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47656236763)
+(11 successful jobs, one skipped, no artifacts) and
+[BLD4](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47656236773).
+These runs do not establish original-data acquisition or approval.
