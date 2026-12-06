@@ -229,17 +229,17 @@
       "name": "Copernicus DEM GLO-30",
       "provider": "Copernicus Data Space Ecosystem / ESA / European Union",
       "categories": ["terrain", "surface_model", "baseline_geography"],
-      "spatial_scope": "global",
+      "spatial_scope": "Global product; AWS GLO-30 Public has land-tile coverage gaps, and Sentinel Hub COPERNICUS_30 can fill missing public 30 m tiles with GLO-90",
       "temporal_scope": "TanDEM-X acquisition basis 2011-2015 with maintained releases",
       "resolution_or_granularity": "30 m digital surface model",
       "potential_roles": ["terrain_features", "flood_and_landslide_covariates", "elevation_baseline"],
       "authoritative_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
-      "access_class_hint": "registered_public_access",
+      "access_class_hint": "cdse_30m_view_authorized_ccm_users_aws_public_2021_cog_unsigned_tile_access_license_review_pending",
       "candidate_status": "evidence_checked",
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
-      "note": "Digital surface model includes buildings, infrastructure and vegetation; do not treat it as bare-earth terrain without review."
+      "note": "DSM includes buildings, infrastructure and vegetation; not bare-earth terrain or flood depth. CDSE 30 m View Service restricted to authorized CCM categories since 2026-08-25: https://dataspace.copernicus.eu/news/2026-8-25-copernicus-dem-30m-view-service-update. Separately, AWS GLO-30 Public 2021 release offers unsigned COG tile access, with limited land coverage: https://registry.opendata.aws/copernicus-dem/. CDSE Sentinel Hub documentation currently specifies COPERNICUS_30 as default, with GLO-90 infill where public 30 m tiles are unavailable: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM.html. Do not equate API output pixel spacing with native source resolution or infer ocean zero from an arbitrary missing land tile. Provider describes WGS84 horizontal coordinates, EGM2008 orthometric vertical datum and metres; verify actual tile metadata. Product-specific free-license attribution and modification notices apply; confirm exact file/license before sample import, redistribution or commercial model use. No original tile, QC or admission established."
     },
     {
       "candidate_id": "ec-jrc.global-surface-water.1984-2024",
