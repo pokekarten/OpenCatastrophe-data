@@ -1,0 +1,11 @@
+<!--
+SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+# Charleston matched astronomical tide diagnostic — 2026-12-06
+
+Same source scope as #1866, canonical ID noaa.coops.water-levels. Re-fetched both public NOAA CO-OPS original JSON responses via public byte retrieval intermediary and executed read-only PostgreSQL SHA256, JSON extraction and exact timestamp join on authorized research DB.
+
+Observation URL in validate.py, SHA256 a8fa45bc4417feb222355506ba87d856b30989643b495354fe1eaf79cc6209b6. Prediction URL in pair_predictions.py, 9116 bytes, SHA256 528f3ff6da19595a3c3b23ec46612d82f922f2727bb324644669bf4dda67a38e. Same explicit request station 8665530, MLLW, GMT, metric, six-minute prediction interval, 2024-09-27. Predictions lack station metadata in response; identity relies on pinned request and bytes. 240 observations, 240 predictions, 240 unique prediction times, 240 matched, zero invalid observation flags, zero missing prediction values. 00:00–23:54 GMT. Residual min 0.027 m, max 1.064 m at 10:54 GMT (observed 2.254, predicted 1.190 m); maximum observed level 2.445 m at 09:24 GMT with prediction 1.502 m and residual 0.943 m. Do not equate the two peak times.
+
+This is observed-minus-astronomical-tide residual, not independent hydrodynamic validation, directly measured storm surge or flood depth. Coordinate discrepancy remains unresolved. Rights for exact Charleston observed sample in previous receipt do not automatically extend to predictions. Official federal products are generally public domain unless annotated otherwise, but no new scoped prediction rights record or sample inserted in this run. No raw bytes committed; no new model admission. SQL diagnostic executed; Python counterpart and synthetic regression tests provided but not yet independently executed locally. No new Actions acquisition artifact. Earlier CI failure was missing SPDX metadata on seven source files; repaired at 6cdeb5242a42258736974a71b3d73465b34776de, CI 47658391756 queued at observation. Next: replay exact pinned bytes in Python, confirm prediction scope rights and import only authorized normalized paired observations, then independently compare modeled total water level to station observation.
