@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
 """Bounded original NOAA CO-OPS water-level JSON validator (stdlib only)."""
 import argparse, datetime as dt, hashlib, json, math, pathlib
 STATION='8665530'
