@@ -45,9 +45,11 @@ def vertices():
 def knots(v):
     x,y,z = v
     k = (F(0),F(1,4),F(2,5),x,y,F(27,20)-y,z,F(9,5)-z,F(1))
-    assert all(a<=b for a,b in zip(k,k[1:]))
-    assert tuple((k[i]+k[i+1])/2 for i in (0,1,4,6)) == (
-        F(1,8),F(13,40),F(27,40),F(9,10))
+    if not all(a<=b for a,b in zip(k,k[1:])):
+        raise ValueError("candidate damage curve is not monotone")
+    if tuple((k[i]+k[i+1])/2 for i in (0,1,4,6)) != (
+            F(1,8),F(13,40),F(27,40),F(9,10)):
+        raise ValueError("candidate curve violates stored JRC evaluations")
     return k
 
 def weights(rows):
@@ -69,6 +71,15 @@ def weights(rows):
     return w
 
 class PartialIdentificationTests(unittest.TestCase):
+    def test_invalid_curve_rejected_even_with_optimized_python(self):
+        # A caller may use knots() independently of vertices(); no assert-only gate.
+        for candidate in ((F(1,10),F(1,2),F(4,5)),
+                          (F(1,2),F(2,5),F(4,5)),
+                          (F(1,2),F(3,5),F(1,2))):
+            with self.subTest(candidate=candidate), self.assertRaises(ValueError):
+                knots(candidate)
+
+
     def test_reject_corrupt_or_duplicate_aggregates(self):
         valid = ROWS["forecast"]
         invalid = (
