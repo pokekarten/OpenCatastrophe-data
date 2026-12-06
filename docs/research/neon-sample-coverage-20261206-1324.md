@@ -36,3 +36,16 @@ Re-executed duplicate-safe source coverage SQL on authorized `insurance-risk-cor
 Executed `research_runners/sql/neon_sample_evidence_tiers_readonly_20261206.sql` against `research.source_sample_quality_audit_v1`: 61 geospatial preview rows (52 persistence-not-authorized / 9 authorized), 124 observed rows (115 / 9), 95 metadata rows (93 / 2), all 280 structurally passing. Thus **18 candidate rows across at most 12 source IDs** have persistence authorization; no evidence here of independently authenticated original bytes. Authorization is neither proof of retained original bytes nor of scientific/rights approval. Do not count these 12 IDs as approved originals. Slot 48's source-specific exceptions (rolling Dresden period, DLR PNG previews, reformatted Atlas14) still require source-owner remediation. No Neon writes.
 
 The earlier CI blocker was missing SPDX metadata on this document and the initial inventory-lane SQL. Both headers were added without weakening checks; verify the new exact-head CI before integration.
+
+## 2026-12-06 — duplicate identity resolved by live SQL (Slot 00)
+
+Executed read-only SQL against the authorized Neon project `insurance-risk-core` (`square-resonance-68106861`), database `insurance`:
+
+```sql
+SELECT source_id, count(*) AS inventory_records,
+       string_agg(DISTINCT record_type, ', ' ORDER BY record_type) AS lanes
+FROM research.all_source_inventory_v0
+GROUP BY source_id HAVING count(*) > 1 ORDER BY source_id;
+```
+
+Result: exactly **one duplicated ID**, `copernicus.cems.gfm.v4.1.1`, with **two inventory records** in `admitted_manifest` and `landscape_candidate`. This is a **cross-lane identity overlap**, not proof of two independent products or an error requiring deletion. Source-specific metadata, version and rights must be reconciled before changing either canonical JSON/MD projection. The existing distinct-ID SQL already prevents double-counting; no destructive deduplication, Neon write, sample promotion, or model admission was attempted. Handoff: inventory owner to inspect both canonical records and decide whether the landscape entry is a deliberate discovery alias or a stale duplicate; only then regenerate the verified views.
