@@ -6,10 +6,18 @@ import argparse, datetime as dt, hashlib, json, math, pathlib
 STATION='8665530'
 EXPECTED_SHA='a8fa45bc4417feb222355506ba87d856b30989643b495354fe1eaf79cc6209b6'
 URL='https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240927&end_date=20240927&station=8665530&product=water_level&datum=MLLW&time_zone=gmt&units=metric&format=json'
+def _unique_keys(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError('duplicate JSON key: ' + key)
+        result[key] = value
+    return result
+
 def validate(raw, expected_sha=EXPECTED_SHA):
     sha=hashlib.sha256(raw).hexdigest()
     if expected_sha and sha!=expected_sha: raise ValueError('original byte SHA mismatch')
-    doc=json.loads(raw);meta=doc['metadata']
+    doc=json.loads(raw, object_pairs_hook=_unique_keys);meta=doc['metadata']
     if meta['id']!=STATION: raise ValueError('wrong station')
     if not (abs(float(meta['lat'])-32.7808)<1e-7 and abs(float(meta['lon'])+79.9236)<1e-7): raise ValueError('wrong station coordinates')
     rows=doc['data']
