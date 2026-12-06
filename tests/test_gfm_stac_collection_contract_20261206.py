@@ -53,6 +53,21 @@ class Tests(unittest.TestCase):
         x["links"][1]["href"] = "https://stac.eodc.eu/api/v1/collections/GFM/items/other"
         with self.assertRaisesRegex(ValueError, "items"):
             inspect(json.dumps(x).encode())
+    def test_items_link_hidden_credentials_or_query(self):
+        for suffix in ("?token=secret", "#other"):
+            x = fixture()
+            x["links"][1]["href"] += suffix
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, "items"):
+                inspect(json.dumps(x).encode())
+        for href in (
+            "https://user:pass@stac.eodc.eu/api/v1/collections/GFM/items",
+            "https://stac.eodc.eu:444/api/v1/collections/GFM/items",
+            "https://stac.eodc.eu:invalid/api/v1/collections/GFM/items",
+        ):
+            x = fixture()
+            x["links"][1]["href"] = href
+            with self.subTest(href=href), self.assertRaisesRegex(ValueError, "items"):
+                inspect(json.dumps(x).encode())
     def test_wrong_media(self):
         x = fixture()
         x["item_assets"]["advisory_flags"]["type"] = "application/json"
