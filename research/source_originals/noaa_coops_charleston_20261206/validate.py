@@ -9,15 +9,18 @@ URL='https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=202409
 def validate(raw, expected_sha=EXPECTED_SHA):
     sha=hashlib.sha256(raw).hexdigest()
     if expected_sha and sha!=expected_sha: raise ValueError('original byte SHA mismatch')
-    doc=json.loads(raw);meta=doc['metadata'];assert meta['id']==STATION
-    assert abs(float(meta['lat'])-32.7808)<1e-7 and abs(float(meta['lon'])+79.9236)<1e-7
-    rows=doc['data'];assert len(rows)==240, f'expected 240, got {len(rows)}'
+    doc=json.loads(raw);meta=doc['metadata']
+    if meta['id']!=STATION: raise ValueError('wrong station')
+    if not (abs(float(meta['lat'])-32.7808)<1e-7 and abs(float(meta['lon'])+79.9236)<1e-7): raise ValueError('wrong station coordinates')
+    rows=doc['data']
+    if len(rows)!=240: raise ValueError(f'expected 240, got {len(rows)}')
     values=[];timestamps=[]
     for i,r in enumerate(rows):
         timestamp=dt.datetime.strptime(r['t'],'%Y-%m-%d %H:%M')
-        assert timestamp==dt.datetime(2024,9,27)+dt.timedelta(minutes=6*i)
-        assert r['q']=='v' and r['f']=='0,0,0,0', 'unverified quality flag'
-        value=float(r['v']);assert math.isfinite(value) and -20<value<30
+        if timestamp!=dt.datetime(2024,9,27)+dt.timedelta(minutes=6*i): raise ValueError('timestamp cadence mismatch')
+        if r['q']!='v' or r['f']!='0,0,0,0': raise ValueError('unverified quality flag')
+        value=float(r['v'])
+        if not (math.isfinite(value) and -20<value<30): raise ValueError('invalid water level')
         values.append(value);timestamps.append(timestamp.isoformat()+'Z')
     return dict(source_id='us.noaa.coops.charleston-8665530.water-level.20240927',provider='NOAA CO-OPS',station=STATION,utc_date='2024-09-27',units='m',vertical_datum='MLLW',time_zone='GMT',crs='EPSG:4326 station point only',rows=len(rows),first_utc=timestamps[0],last_utc=timestamps[-1],min_m=min(values),max_m=max(values),sha256=sha,original_url=URL,model_use='station-point coastal water-level observation; not a surge-only signal or inundation raster',status='original accessed; QC pending independent rerun and legal/Neon gate')
 if __name__=='__main__':
