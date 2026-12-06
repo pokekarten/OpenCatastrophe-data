@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -31,6 +32,21 @@ class AcquisitionTests(unittest.TestCase):
     def test_unapproved_host(self):
         with self.assertRaisesRegex(ValueError, "unapproved"):
             acquire("https://example.org/x", "0"*64, lambda req, timeout: None)
+    def test_non_json_with_matching_hash(self):
+        data = b"not-json"
+        with self.assertRaises(json.JSONDecodeError):
+            acquire(self.URL, hashlib.sha256(data).hexdigest(),
+                    lambda req, timeout: Response(data, req.full_url))
+    def test_array_root_with_matching_hash(self):
+        data = b"[]"
+        with self.assertRaisesRegex(ValueError, "unexpected JSON root"):
+            acquire(self.URL, hashlib.sha256(data).hexdigest(),
+                    lambda req, timeout: Response(data, req.full_url))
+    def test_empty_response_with_matching_hash(self):
+        data = b""
+        with self.assertRaises(json.JSONDecodeError):
+            acquire(self.URL, hashlib.sha256(data).hexdigest(),
+                    lambda req, timeout: Response(data, req.full_url))
     def test_no_partial_output_on_failed_second_hash(self):
         with tempfile.TemporaryDirectory() as d:
             with patch("acquire_pinned.OBS_SHA", hashlib.sha256(b"{}").hexdigest()):
