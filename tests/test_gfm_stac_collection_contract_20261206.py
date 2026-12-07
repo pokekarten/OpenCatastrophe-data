@@ -159,5 +159,15 @@ class Tests(unittest.TestCase):
             with self.subTest(href=href), self.assertRaisesRegex(ValueError, "license link"):
                 inspect(json.dumps(x).encode())
 
+    def test_malformed_collection_and_links_fail_closed(self):
+        for payload in (None, [], 42, "not a collection"):
+            with self.subTest(payload=payload), self.assertRaisesRegex(ValueError, "must be an object"):
+                inspect(json.dumps(payload).encode())
+        for links in (None, 42, "invalid", {}, [None], ["invalid"], [42]):
+            x = fixture()
+            x["links"] = links
+            with self.subTest(links=links), self.assertRaisesRegex(ValueError, "list of objects"):
+                inspect(json.dumps(x).encode())
+
 if __name__ == "__main__":
     unittest.main()
