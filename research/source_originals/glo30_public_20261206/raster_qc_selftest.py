@@ -28,6 +28,8 @@ class RasterTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'shape'): self.run_fixture(size=1200)
     def test_invalid_height(self):
         with self.assertRaisesRegex(ValueError,'height'): self.run_fixture(value=99999)
+    def test_other_geographic_crs_rejected(self):
+        with self.assertRaisesRegex(ValueError,'CRS'): self.run_fixture(crs='EPSG:4269')
     def test_wrong_crs(self):
         with self.assertRaisesRegex(ValueError,'CRS'): self.run_fixture(crs='EPSG:3857')
 
