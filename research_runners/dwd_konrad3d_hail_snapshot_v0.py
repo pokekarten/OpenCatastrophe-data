@@ -92,9 +92,9 @@ def audit_archive(raw: bytes) -> dict:
                     or not (info.isfile() or info.isdir())):
                 raise ValueError("archive member outside structural budget")
             # Reject a shadow copy of the pinned basename in any subdirectory.
-            if info.isfile() and path.name == MEMBER and path.as_posix() != MEMBER:
+            if info.isfile() and path.name == MEMBER and info.name != MEMBER:
                 raise ValueError("target snapshot at unexpected archive path")
-            if info.isfile() and path.as_posix() == MEMBER:
+            if info.isfile() and info.name == MEMBER:
                 if payload is not None or not 0 < info.size <= MAX_XML_BYTES:
                     raise ValueError("target snapshot repeated or outside byte budget")
                 file = archive.extractfile(info)
