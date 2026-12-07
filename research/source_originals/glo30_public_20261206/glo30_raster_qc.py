@@ -17,6 +17,8 @@ def qc(path):
     with rasterio.open(path) as ds:
         if (ds.width, ds.height, ds.count) != (3600,3600,1):
             raise ValueError("Unexpected raster shape")
+        if ds.dtypes != ("float32",):
+            raise ValueError("Unexpected raster dtype (requires Float32)")
         if ds.crs is None or ds.crs != CRS.from_epsg(4326):
             raise ValueError("Unexpected CRS (requires EPSG:4326)")
         if ds.transform.b != 0 or ds.transform.d != 0:
