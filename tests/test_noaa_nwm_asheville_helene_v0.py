@@ -47,7 +47,7 @@ class ExactHourTests(unittest.TestCase):
 
 @unittest.skipIf(Dataset is None, "optional netCDF4 binding not installed")
 class SyntheticNetCDFTests(unittest.TestCase):
-    def make(self, reach_ids=(nwm.REACH, 200), nudge=0, minutes=28_791_180):
+    def make(self, reach_ids=(nwm.REACH, 200), nudge=0, minutes=28_791_180, streamflow=3000):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "fixture.nc"
             with Dataset(path, "w") as nc:
@@ -65,7 +65,7 @@ class SyntheticNetCDFTests(unittest.TestCase):
                 v = nc.createVariable("feature_id", "i8", ("feature_id",))
                 v.comment = "NHDPlusv2 ComIDs within CONUS"
                 v[:] = reach_ids
-                for name, value, low in (("streamflow", 3000, 0), ("nudge", nudge, -5_000_000)):
+                for name, value, low in (("streamflow", streamflow, 0), ("nudge", nudge, -5_000_000)):
                     v = nc.createVariable(name, "i4", ("feature_id",), fill_value=nwm.FILL)
                     v.setncatts({"units": "m3 s-1", "valid_range": [low, 5_000_000],
                                 "scale_factor": nwm.SCALE, "add_offset": 0., "missing_value": nwm.FILL})
@@ -86,6 +86,6 @@ class SyntheticNetCDFTests(unittest.TestCase):
         self.assertAlmostEqual(value, 30., places=5)
         for kw, error in (({"nudge": 10}, "nonzero"), ({"minutes": 28_791_179}, "UTC hour"),
                           ({"reach_ids": (nwm.REACH, nwm.REACH)}, "exactly one"),
-                          ({"reach_ids": (100, 200)}, "exactly one")):
+                          ({"reach_ids": (100, 200)}, "exactly one"),\n                          ({"streamflow": nwm.FILL}, "missing/out-of-range"),\n                          ({"streamflow": -1}, "missing/out-of-range"),\n                          ({"nudge": nwm.FILL}, "missing/out-of-range")):
             with self.subTest(kw=kw), self.assertRaisesRegex(ValueError, error):
                 self.parse(**kw)
