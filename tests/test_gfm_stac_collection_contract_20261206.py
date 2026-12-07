@@ -105,5 +105,25 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "GeoTIFF"):
             inspect(json.dumps(x).encode())
 
+    def test_false_geotiff_substring_rejected(self):
+        x = fixture()
+        x["item_assets"]["advisory_flags"]["type"] = "application/json; comment=geotiff"
+        with self.assertRaisesRegex(ValueError, "GeoTIFF"):
+            inspect(json.dumps(x).encode())
+
+    def test_missing_collection_license_rejected(self):
+        x = fixture()
+        del x["license"]
+        with self.assertRaisesRegex(ValueError, "collection license"):
+            inspect(json.dumps(x).encode())
+
+    def test_malformed_license_url_rejected(self):
+        for href in ("https://", "https://user:pass@example.org/terms",
+                     "https://example.org/terms#fragment", "http://example.org/terms"):
+            x = fixture()
+            x["links"][0]["href"] = href
+            with self.subTest(href=href), self.assertRaisesRegex(ValueError, "license link"):
+                inspect(json.dumps(x).encode())
+
 if __name__ == "__main__":
     unittest.main()
