@@ -24,14 +24,15 @@ def valid_items_link(href):
         return False
 
 def valid_license_link(href):
-    """Require a parseable HTTPS authority without credentials or URL fragments."""
+    """Pin official GFM product terms URL; link identity is not rights clearance."""
     if not isinstance(href, str):
         return False
     try:
         u = urlparse(href)
-        return (u.scheme == "https" and bool(u.hostname) and u.username is None
-                and u.password is None and u.port in (None, 443)
-                and not u.fragment)
+        return (u.scheme == "https" and u.hostname == "global-flood.emergency.copernicus.eu"
+                and u.username is None and u.password is None and u.port in (None, 443)
+                and u.path == "/terms-of-service/" and not u.params
+                and not u.query and not u.fragment)
     except (ValueError, TypeError):
         return False
 
