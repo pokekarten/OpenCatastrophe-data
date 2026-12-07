@@ -111,6 +111,16 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "GeoTIFF"):
             inspect(json.dumps(x).encode())
 
+    def test_conflicting_geotiff_application_parameter_rejected(self):
+        for media in (
+            "image/tiff; application=geotiff; application=not-geotiff",
+            "image/tiff; application=not-geotiff; application=geotiff",
+        ):
+            x = fixture()
+            x["item_assets"]["advisory_flags"]["type"] = media
+            with self.subTest(media=media), self.assertRaisesRegex(ValueError, "GeoTIFF"):
+                inspect(json.dumps(x).encode())
+
     def test_missing_collection_license_rejected(self):
         x = fixture()
         del x["license"]
