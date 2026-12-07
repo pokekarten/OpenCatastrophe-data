@@ -300,3 +300,14 @@ use case need independent assessments after fixed API shape passes.
 Every future provider run must be individually source-reviewed and its exact
 asset scope and licensing documented. Public GitHub actions success alone
 never grants insurer CAT model permissions.
+
+
+## Canonical baseline reconciliation (2026-12-07)
+
+The embedded queue body is now synchronized exactly to the merged canonical
+`sql/research_all_source_evidence_decision_queue_v0.sql` (Git blob
+`80f73d2d1bd7ac15508074b02523c42c4cd27736`). A repository regression test requires exact body parity;
+any future canonical change must be reconciled explicitly. The historical
+707-entry results above belong to the earlier query and date, not this new
+baseline. No database query, DDL, seed execution or fresh result is claimed
+by this source-code change. All rights and model non-admission gates remain.

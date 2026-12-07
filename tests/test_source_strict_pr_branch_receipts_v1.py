@@ -155,6 +155,14 @@ class StrictBranchReceiptContractTests(unittest.TestCase):
         self.assertIn("separately_trusted_main_range_exists", sql)
         self.assertIn("separately_trusted_main_metadata_exists", sql)
 
+    def test_embedded_baseline_matches_current_canonical_query(self):
+        canonical = (ROOT.parents[1] / "sql" / "research_all_source_evidence_decision_queue_v0.sql").read_text(encoding="utf-8")
+        overlay = (ROOT / "insurance_707_source_original_pr_branch_priority_overlay_v1.sql").read_text(encoding="utf-8")
+        self.assertTrue(canonical.rstrip().endswith(";"))
+        expected = canonical[canonical.index("\nWITH\n") + 1:].rstrip()[:-1]
+        actual = overlay.split("WITH original_prioritized AS (\n", 1)[1].split("\n),\nexpected_exact(", 1)[0]
+        self.assertEqual(actual, expected, "Canonical queue drift: synchronize and review overlay")
+
     def test_full_707_source_queue_overlay_is_readonly_and_non_promoting(self):
         """Queue keeps historical P1 but uses scoped original response proof."""
         sql = (ROOT / "insurance_707_source_original_pr_branch_priority_overlay_v1.sql").read_text()
