@@ -86,6 +86,9 @@ class SyntheticNetCDFTests(unittest.TestCase):
         self.assertAlmostEqual(value, 30., places=5)
         for kw, error in (({"nudge": 10}, "nonzero"), ({"minutes": 28_791_179}, "UTC hour"),
                           ({"reach_ids": (nwm.REACH, nwm.REACH)}, "exactly one"),
-                          ({"reach_ids": (100, 200)}, "exactly one"),\n                          ({"streamflow": nwm.FILL}, "missing/out-of-range"),\n                          ({"streamflow": -1}, "missing/out-of-range"),\n                          ({"nudge": nwm.FILL}, "missing/out-of-range")):
+                          ({"reach_ids": (100, 200)}, "exactly one"),
+                          ({"streamflow": nwm.FILL}, "missing/out-of-range"),
+                          ({"streamflow": -1}, "missing/out-of-range"),
+                          ({"nudge": nwm.FILL}, "missing/out-of-range")):
             with self.subTest(kw=kw), self.assertRaisesRegex(ValueError, error):
                 self.parse(**kw)
