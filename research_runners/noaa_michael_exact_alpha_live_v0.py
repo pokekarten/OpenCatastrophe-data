@@ -205,7 +205,21 @@ def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
     expected_asset = SOURCE_ID
     # Only bounded structural facts: never provider asset keys, hrefs or IDs.
     # An expected-key match is not source, rights or raster admission.
+    exact_asset = next(iter(asset_map.values())) if len(asset_map) == 1 else None
+    projection = exact_asset if type(exact_asset) is dict else {}
+    # Emit only allowlisted comparisons, never raw projection strings or URLs.
     return {
+        "sole_asset_media_type_exact_tiff": projection.get("type") == "image/tiff",
+        "sole_asset_media_type_tiff_with_parameters": (
+            type(projection.get("type")) is str
+            and projection["type"].split(";", 1)[0].strip() == "image/tiff"
+            and projection["type"] != "image/tiff"
+        ),
+        "sole_asset_epsg_integer_4326": type(projection.get("proj:epsg")) is int and projection["proj:epsg"] == 4326,
+        "sole_asset_epsg_string_4326": projection.get("proj:epsg") == "4326",
+        "sole_asset_proj_code_epsg_4326": projection.get("proj:code") == "EPSG:4326",
+        "sole_asset_proj_code_present": "proj:code" in projection,
+        "sole_asset_proj_epsg_present": "proj:epsg" in projection,
         "asset_container_type": (
             "dict" if type(assets) is dict else
             "list" if type(assets) is list else

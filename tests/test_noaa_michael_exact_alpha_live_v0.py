@@ -143,6 +143,23 @@ class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
                     module + ".PINNED_ALIAS_STAC_SHA256", hashlib.sha256(data).hexdigest()):
                 self.assertEqual(normalize_pinned_stac_alias(data), (bad, False))
 
+    def test_projection_diagnostic_is_boolean_only(self):
+        item = {"assets": {"alternate": {"href": TIFF_URL,
+                "type": "image/tiff; application=geotiff",
+                "proj:code": "EPSG:4326"}}}
+        report = stac_failure_fingerprint(b"{}", item)
+        self.assertTrue(report["sole_asset_media_type_tiff_with_parameters"])
+        self.assertFalse(report["sole_asset_media_type_exact_tiff"])
+        self.assertTrue(report["sole_asset_proj_code_epsg_4326"])
+        self.assertFalse(report["sole_asset_proj_epsg_present"])
+        self.assertFalse(report["sole_asset_epsg_integer_4326"])
+        self.assertFalse(report["sole_asset_epsg_string_4326"])
+        item["assets"]["alternate"]["proj:code"] = "PRIVATE-UNKNOWN"
+        report = stac_failure_fingerprint(b"{}", item)
+        self.assertFalse(report["sole_asset_proj_code_epsg_4326"])
+        self.assertNotIn("PRIVATE-UNKNOWN", repr(report))
+        self.assertFalse(report["source_admitted"])
+
     def test_stac_fingerprint_rejects_unknown_tokens_and_oversize(self):
         report = stac_failure_fingerprint(b"{}", {
             "type": "Feature\\nSECRET", "stac_version": "unknown-secret",
