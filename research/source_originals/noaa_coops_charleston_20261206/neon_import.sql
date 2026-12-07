@@ -1,0 +1,28 @@
+-- SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+-- SPDX-License-Identifier: Apache-2.0
+-- Research-only bounded import. Run against the authorized insurance research DB only.
+-- psql -v ON_ERROR_STOP=1 -v original_b64="$(base64 -w0 response.json)" -f neon_import.sql
+-- The base64 argument must be the exact original downloaded response, not reserialized JSON.
+-- No data or schema changes if the hash, shape, cadence, or existing rights conflict.
+BEGIN;
+WITH raw AS (SELECT decode(:'original_b64','base64') AS bytes),
+parsed AS (SELECT encode(sha256(bytes),'hex') AS sha,octet_length(bytes) AS bytes_n,convert_from(bytes,'UTF8')::jsonb AS j FROM raw),
+vals AS (SELECT v,ord FROM parsed,jsonb_array_elements(j->'data') WITH ORDINALITY AS x(v,ord)),
+good AS (SELECT * FROM parsed WHERE sha='a8fa45bc4417feb222355506ba87d856b30989643b495354fe1eaf79cc6209b6' AND bytes_n=18040 AND j->'metadata'->>'id'='8665530' AND (SELECT count(*) FROM vals)=240 AND NOT EXISTS (SELECT 1 FROM vals WHERE v->>'t' IS DISTINCT FROM to_char(timestamp '2024-09-27' + (ord-1)*interval '6 minutes','YYYY-MM-DD HH24:MI') OR v->>'q' IS DISTINCT FROM 'v' OR v->>'f' IS DISTINCT FROM '0,0,0,0' OR v->>'v' IS NULL OR v->>'s' IS NULL OR (v->>'v')::numeric NOT BETWEEN -20 AND 30 OR (v->>'s')::numeric<0)),
+rights AS (INSERT INTO research.source_usage_rights_v0(source_id,product_scope,use_case,rights_result,evidence_url,evidence_observed_on,rationale)
+SELECT 'noaa.coops.water-levels','CO-OPS 8665530 Charleston, 2024-09-27 GMT, verified 6-minute MLLW metric water_level; twelve normalized observations only',u,'allowed','https://www.tidesandcurrents.noaa.gov/disclaimers.html',date '2026-12-06','Official NOAA CO-OPS verified federal station observations, exact public API response; NOAA credit, no endorsement or modified official product. Internal research sample only; raw Git publication and commercial CAT admission not authorized.'
+FROM good CROSS JOIN (VALUES ('internal_research'),('internal_neon_source_sample')) AS t(u) ON CONFLICT DO NOTHING RETURNING use_case),
+payload AS (SELECT sha,jsonb_build_object('schema','noaa_coops_charleston_20240927_normalized_v0','station_id','8665530','station_name','Charleston','api_station_lat_lon',jsonb_build_array(j->'metadata'->>'lat',j->'metadata'->>'lon'),'coordinate_note','Provider API point, approximate station location; not independently surveyed or reconciled to benchmark sheet','horizontal_crs','EPSG:4326 assumed for geographic API coordinates; no spatial admission','datum','MLLW','unit','m','timezone','GMT','original_day','2024-09-27','original_records',240,'original_bytes',18040,'cadence_minutes',6,'sample_cadence_minutes',120,'min_level_m',(SELECT min((v->>'v')::numeric) FROM vals),'max_level_m',(SELECT max((v->>'v')::numeric) FROM vals),'records',(SELECT jsonb_agg(v ORDER BY ord) FROM vals WHERE (ord-1)%20=0),'sigma_definition','Native s retained; not calibrated water-level uncertainty','model_input_approved',false,'source_byte_persistence_authorized',false,'scientific_warning','Observed total water level; not surge residual, inundation depth or gridded hazard') AS j FROM good WHERE (SELECT count(*) FROM rights)+(SELECT count(*) FROM research.source_usage_rights_v0 WHERE source_id='noaa.coops.water-levels' AND product_scope='CO-OPS 8665530 Charleston, 2024-09-27 GMT, verified 6-minute MLLW metric water_level; twelve normalized observations only' AND use_case IN ('internal_research','internal_neon_source_sample') AND rights_result='allowed')=2),
+ins AS (INSERT INTO research.source_sample_v0(source_id,source_url,sample_kind,sample_json,provider_response_sha256,sample_sha256,provider_license,licence_evidence_url,rights_scope,product_version,request_identity,retrieved_at,research_only,model_input_approved,source_byte_persistence_authorized)
+SELECT 'noaa.coops.water-levels','https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240927&end_date=20240927&station=8665530&product=water_level&datum=MLLW&time_zone=gmt&units=metric&format=json','observed_values',j,sha,encode(sha256(convert_to(j::text,'UTF8')),'hex'),'NOAA/NOS/CO-OPS US federal public domain unless annotated otherwise','https://www.tidesandcurrents.noaa.gov/disclaimers.html','CO-OPS 8665530 Charleston, 2024-09-27 GMT, verified 6-minute MLLW metric water_level; twelve normalized observations only','CO-OPS Data API v1; fixed historic response SHA256','GET https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240927&end_date=20240927&station=8665530&product=water_level&datum=MLLW&time_zone=gmt&units=metric&format=json',now(),true,false,false FROM payload ON CONFLICT (source_id,sample_sha256,sample_kind) DO NOTHING RETURNING sample_id,sample_sha256)
+SELECT (SELECT count(*) FROM good) AS verified_original,(SELECT count(*) FROM rights) AS rights_inserted,(SELECT count(*) FROM ins) AS samples_inserted,(SELECT jsonb_agg(to_jsonb(ins)) FROM ins) AS inserted;
+COMMIT;
+-- Separate read-back: exact sample identity (not a hardcoded sample ID)
+SELECT s.sample_id,s.source_id,s.provider_response_sha256,s.sample_sha256,
+ jsonb_array_length(s.sample_json->'records') AS observations,
+ (SELECT count(DISTINCT r->>'t') FROM jsonb_array_elements(s.sample_json->'records') r) AS unique_times,
+ s.sample_sha256=encode(sha256(convert_to(s.sample_json::text,'UTF8')),'hex') AS sample_hash_matches,
+ s.research_only,s.model_input_approved,s.source_byte_persistence_authorized,
+ q.structural_checks_pass,q.review_flags
+FROM research.source_sample_v0 s JOIN research.source_sample_quality_audit_v1 q USING(sample_id)
+WHERE s.source_id='noaa.coops.water-levels' AND s.sample_sha256='32b65656a02f8dd5e5f30fac9d4551812bcf22816fccb87ecc827e738b29330e';
