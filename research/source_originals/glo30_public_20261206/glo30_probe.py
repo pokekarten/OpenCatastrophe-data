@@ -61,6 +61,8 @@ def inspect_tiff(path):
                 raise ValueError('Duplicate TIFF tag')
             tags[tag] = (typ, count, value)
         def scalar(tag):
+            if tag not in tags:
+                raise ValueError(f'Missing required TIFF tag {tag}')
             typ, count, value = tags[tag]
             if count != 1 or typ not in (3, 4):
                 raise ValueError('Invalid scalar tag')
