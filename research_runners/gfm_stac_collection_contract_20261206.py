@@ -52,9 +52,9 @@ def inspect(body):
     if not isinstance(obj.get("license"), str) or not obj["license"].strip():
         raise ValueError("Missing collection license declaration")
     assets = obj.get("item_assets", {})
-    if not LAYERS <= assets.keys():
+    if not isinstance(assets, dict) or not LAYERS <= assets.keys():
         raise ValueError("Required science layers absent")
-    if any(not valid_geotiff_media(assets[k].get("type", "")) for k in LAYERS):
+    if any(not isinstance(assets[k], dict) or not valid_geotiff_media(assets[k].get("type", "")) for k in LAYERS):
         raise ValueError("Required layers not GeoTIFF")
     if not any(x.get("rel") == "license" and valid_license_link(x.get("href", "")) for x in obj.get("links", [])):
         raise ValueError("No HTTPS license link")
