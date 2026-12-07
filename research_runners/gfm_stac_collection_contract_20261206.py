@@ -23,16 +23,37 @@ def valid_items_link(href):
     except ValueError:
         return False
 
+def valid_license_link(href):
+    """Require a parseable HTTPS authority without credentials or URL fragments."""
+    if not isinstance(href, str):
+        return False
+    try:
+        u = urlparse(href)
+        return (u.scheme == "https" and bool(u.hostname) and u.username is None
+                and u.password is None and u.port in (None, 443)
+                and not u.fragment)
+    except (ValueError, TypeError):
+        return False
+
+def valid_geotiff_media(value):
+    """Check media type and exact application parameter, not substring matches."""
+    if not isinstance(value, str):
+        return False
+    parts = [part.strip().lower() for part in value.split(";")]
+    return parts[0] == "image/tiff" and "application=geotiff" in parts[1:]
+
 def inspect(body):
     obj = json.loads(body)
     if obj.get("type") != "Collection" or obj.get("id") != "GFM" or obj.get("stac_version") != "1.0.0":
         raise ValueError("GFM STAC collection identity/version mismatch")
+    if not isinstance(obj.get("license"), str) or not obj["license"].strip():
+        raise ValueError("Missing collection license declaration")
     assets = obj.get("item_assets", {})
     if not LAYERS <= assets.keys():
         raise ValueError("Required science layers absent")
-    if any("geotiff" not in assets[k].get("type", "").lower() for k in LAYERS):
+    if any(not valid_geotiff_media(assets[k].get("type", "")) for k in LAYERS):
         raise ValueError("Required layers not GeoTIFF")
-    if not any(x.get("rel") == "license" and x.get("href", "").startswith("https://") for x in obj.get("links", [])):
+    if not any(x.get("rel") == "license" and valid_license_link(x.get("href", "")) for x in obj.get("links", [])):
         raise ValueError("No HTTPS license link")
     if not any(x.get("rel") == "items" and valid_items_link(x.get("href", ""))
                for x in obj.get("links", [])):
