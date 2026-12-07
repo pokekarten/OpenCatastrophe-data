@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Paired offline replay of NOAA NWM open-loop and USGS Asheville discharge."""
+"""Paired offline replay of NOAA NWM object and USGS Asheville discharge."""
 import argparse
 import base64
 from dataclasses import dataclass
@@ -87,7 +87,7 @@ def model_payload(raw, pin):
 
         streamflow = decode("streamflow", (0, 5_000_000))
         if decode("nudge", (-5_000_000, 5_000_000)) != 0:
-            raise ValueError("nonzero streamflow nudge at target reach in pinned open-loop output")
+            raise ValueError("nonzero streamflow nudge at target reach in pinned NOAA output")
     return valid.isoformat(), streamflow
 
 
@@ -115,6 +115,7 @@ def replay(continuous, annual, t21, t22):
     modeled = (model_payload(t21, T21), model_payload(t22, T22))
     return {"gauge": usgs.SITE, "noaa_nwm_comid": REACH, "nwm_version": "v3.0",
             "source_variant": "analysis_and_assimilation",
+            "object_path_variant": "analysis_assim_no_da",
             "target_reach_nudge_zero_only": True,
             "assimilation_independence_established": False,
             "model_object_sha256": [T21.sha, T22.sha],
