@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Read-only EIOPA exposure sample #298: paired peril exposure is NOT additive TIV.
 -- Research-only EIOPA attribution. No loss, policy or full-market inference.
+-- Per-region min/max are descriptive only, NOT mathematically established overlap/union bounds.
 WITH src AS (
  SELECT sample_json AS j FROM research.source_sample_v0
  WHERE sample_id=298 AND source_id='eiopa.catastrophe-data-hub.exposure.2023-12-05'
@@ -27,8 +28,8 @@ WITH src AS (
  FROM rec
 ), pairs AS (
  SELECT count(*) AS complete_pairs,count(*) FILTER(WHERE n<>2 OR perils<>2 OR regions<>1 OR countries<>1 OR years<>1 OR invalid<>0 OR flood IS NULL OR wind IS NULL) AS bad_pairs,
- sum(least(flood,wind)) AS lower_overlap_bound_eur,
- sum(greatest(flood,wind)) AS upper_union_bound_eur
+ sum(least(flood,wind)) AS sum_of_smaller_peril_eur,
+ sum(greatest(flood,wind)) AS sum_of_larger_peril_eur
  FROM grouped
 )
 SELECT t.*,p.*,
