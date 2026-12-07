@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+-- SPDX-License-Identifier: Apache-2.0
 -- Slot 24: product_version is a free-text label, not necessarily a canonical dataset release.
 -- Read-only diagnostic; different strings do not by themselves prove data drift.
 -- Run against insurance-risk-core / research.source_sample_v0.
