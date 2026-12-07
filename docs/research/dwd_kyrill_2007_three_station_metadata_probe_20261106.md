@@ -30,3 +30,24 @@ The separate `scripts/dwd_kyrill_2007_station_validity_v0.py` now uses exactly t
 [Original provider source execution](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/42246305755) proved three distinct historical locations and sensors; the later [strict source-evidence replay](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/42246731206) completed **success**. The pinned machine-readable output, three archive SHA-256 values, individual member hashes and time validity intervals are retained in `docs/research/evidence/dwd-kyrill-2007-three-station-history-source-receipt-20261106.md`. A new workflow step checks the exact full JSON against this receipt each time original metadata bytes are fetched. Original ZIPs and raw gust observations remain outside Git.
 
 Scientific interpretation: **Berlin-Tempelhof 10 m/QN1**, **Munich Airport 10 m/QN1**, **Munich City 29.28 m/QN3**. These QN flags originate from the **separate, earlier original FX_10 observation archives**, not the metadata ZIP; the latter establishes historical sensor/geography validity only. Geographic distance from our deliberately fictional CLIMK points is approximately 5.84/29.84/4.26 km respectively. Thus source history is verified, but a matched-grid wind-model performance estimate or adjustment for 29.28 m is not. No observed building loss, frequency, insurer expected loss or annual EP is implied.
+
+
+## Mutable archive versions: 2026-12-04 and 2026-12-07
+
+The historical 2026-11-06 pins are unchanged. The later original runs
+[47237664820](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47237664820)
+and [47942441280](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47942441280)
+returned distinct ZIPs for all three stations. The historical geography
+member SHA-256 remained equal for all three; each instrument and parameter
+member changed. The latter run passed 23 focused offline tests but rejected
+all three archives as the earlier December candidate. The original November
+and December 4 bytes are not recoverable from the listed artifacts (none).
+
+The validator now selects an independently observed candidate by exact
+station-specific archive digest and observation date (both December sets
+retained). The candidate path checks the historical field values and
+separately marks unit-spelling review required, never asserts original
+historical byte equivalence or model admission. Unknown new versions are
+reported as unreviewed. The strict historical source gate still fails when
+its exact archive is unavailable. The December 7 candidate field checks
+have not yet completed against original bytes. No raw bytes or admission.

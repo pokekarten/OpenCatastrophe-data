@@ -122,19 +122,37 @@ class TestSourceUnitDrift(unittest.TestCase):
     'Stations_ID;Von_Datum;Bis_Datum;Stationsname;Parameter;Parameterbeschreibung;Einheit\n'
     '433;20060101;20081231;TEST;FX_10;Maxwind;m/sec\n'))
   with self.assertRaisesRegex(DWDStationHistoryBlocked,'candidate version SHA256'):
-   validate_station_metadata(raw,station=station,candidate_20261204=True)
+   validate_station_metadata(raw,station=station,candidate_version='2026-12-04')
   module='scripts.dwd_kyrill_2007_station_validity_v0.CANDIDATE_20261204_SHA'
   with patch(module,{station:hashlib.sha256(raw).hexdigest()}):
-   result=validate_station_metadata(raw,station=station,candidate_20261204=True)
+   result=validate_station_metadata(raw,station=station,candidate_version='2026-12-04')
    self.assertTrue(result['candidate_fields_match_reviewed_2007'])
    self.assertTrue(result['candidate_unit_spelling_review_required'])
    self.assertFalse(result['historical_2007_station_sensor_source_join_verified'])
    self.assertFalse(result['scientific_model_admitted'])
    with self.assertRaisesRegex(DWDStationHistoryBlocked,'candidate version SHA256'):
-    validate_station_metadata(raw,station=station,candidate_20261204=True,
+    validate_station_metadata(raw,station=station,candidate_version='2026-12-04',
                               override_digest=hashlib.sha256(raw).hexdigest())
   with self.assertRaisesRegex(DWDStationHistoryBlocked,'SHA256'):
    validate_station_metadata(raw,station=station)
+
+ def test_candidate_versions_are_distinct_and_not_interchangeable(self):
+  from scripts.dwd_kyrill_2007_station_validity_v0 import observed_candidate_versions, PINNED_SHA
+  versions=observed_candidate_versions()
+  self.assertEqual(set(versions),{'2026-12-04','2026-12-07'})
+  for station in STATIONS:
+   self.assertEqual(len({PINNED_SHA[station],*(x[station] for x in versions.values())}),3)
+  raw=fake('00433',parameter=(
+    'Stations_ID;Von_Datum;Bis_Datum;Stationsname;Parameter;Parameterbeschreibung;Einheit\n'
+    '433;20060101;20081231;TEST;FX_10;Maxwind;m/sec\n'))
+  module='scripts.dwd_kyrill_2007_station_validity_v0.CANDIDATE_20261207_SHA'
+  with patch(module,{'00433':hashlib.sha256(raw).hexdigest()}):
+   result=validate_station_metadata(raw,station='00433',candidate_version='2026-12-07')
+   self.assertEqual(result['candidate_version'],'2026-12-07')
+   self.assertFalse(result['historical_2007_station_sensor_source_join_verified'])
+   for wrong in ('2026-12-04','unknown'):
+    with self.assertRaisesRegex(DWDStationHistoryBlocked,'candidate version SHA256'):
+     validate_station_metadata(raw,station='00433',candidate_version=wrong)
 
  def test_missing_parameter_description_rejected(self):
   station='01262'
