@@ -191,6 +191,27 @@ class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
             with self.assertRaises(STACPreflightError):
                 preflight(normalized)
 
+    def test_extended_prefix_is_explicit_and_preserves_full_metadata_gate(self):
+        from tests.test_noaa_michael_tiff_header_v0 import synthetic_tiff, item, modify_tag
+        from research_runners.noaa_michael_tiff_header_v0 import preflight, TIFFHeaderError
+        import struct
+        original = synthetic_tiff()
+        n = struct.unpack_from("<H", original, 8)[0]
+        start = next(struct.unpack_from("<I", original, 18 + 12*i)[0]
+                     for i in range(n) if struct.unpack_from("<H", original, 10 + 12*i)[0] == 325)
+        # Reposition the 1444-byte tile-length array to its observed offset.
+        extended = bytearray(original + bytes(4762 - len(original)))
+        extended[3318:4762] = original[start:start+1444]
+        extended = modify_tag(bytes(extended), 325, new_offset=3318)
+        with self.assertRaises(TIFFHeaderError):
+            preflight(extended, item())
+        result = preflight(extended, item(), allow_live_prefix=True)
+        self.assertEqual(result["range_bytes_read"], 4762)
+        self.assertFalse(result["original_full_file_hash_verified"])
+        self.assertFalse(result["model_input_admitted"])
+        with self.assertRaises(TIFFHeaderError):
+            preflight(extended[:-1], item(), allow_live_prefix=True)
+
     def test_nested_declared_self_link_requires_explicit_pinned_context(self):
         from tests.test_noaa_michael_stac_preflight_v0 import fixture
         from research_runners.noaa_michael_stac_preflight_v0 import preflight

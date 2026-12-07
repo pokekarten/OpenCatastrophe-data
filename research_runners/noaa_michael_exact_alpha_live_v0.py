@@ -21,7 +21,7 @@ from research_runners.noaa_michael_stac_preflight_v0 import (
     STACPreflightError, preflight as stac_preflight,
 )
 from research_runners.noaa_michael_tiff_header_v0 import (
-    _table, _vals, preflight as header_preflight,
+    _table, _vals, _LIVE_HEADER_LEN, preflight as header_preflight,
 )
 
 SOURCE_ID = "20181011aC0853300w302100n"
@@ -353,11 +353,15 @@ def run_bounded_original_probe() -> dict[str, Any]:
             "original STAC gate rejected; diagnostic=" +
             json.dumps(fingerprint, sort_keys=True)
         ) from exc
-    header, etag, total = fetch_range(0, 4096)
-    identity = header_preflight(header, item, allow_pinned_nested_self=alias_normalized)
+    # Exact original IFD inspection: tag 325 contains 361 LONG values
+    # at byte 3318; exclusive end 4762. One bounded HTTP206 prefix read.
+    # No full-file download or relaxation of the default offline 4KiB gate.
+    header, etag, total = fetch_range(0, _LIVE_HEADER_LEN)
+    identity = header_preflight(header, item, allow_pinned_nested_self=alias_normalized,
+                                allow_live_prefix=True)
     if identity["tile_id_from_stac_only"] != SOURCE_ID:
         raise SourceAlphaProbeError("original source TIFF id drift")
-    tags = _table(header)
+    tags = _table(header, allow_live_prefix=True)
     if _vals(header, tags, 317, 3) != (2,) or _vals(header, tags, 338, 3) != (2,):
         raise SourceAlphaProbeError("TIFF predictor/straight-alpha sample profile drift")
     if [identity["raster_height_pixels"], identity["raster_width_pixels"]] != [
@@ -395,6 +399,7 @@ def run_bounded_original_probe() -> dict[str, Any]:
             type(link) is dict and link.get("rel") == "self" and link.get("href") == STAC_URL
             for link in item["links"]),
         "original_first_ifd_sha256": hashlib.sha256(header).hexdigest(),
+        "original_first_ifd_range_bytes": len(header),
         "http206_reported_total_file_length": total,
         "source_etag_present": bool(etag),
         "full_original_asset_sha256_verified": False,

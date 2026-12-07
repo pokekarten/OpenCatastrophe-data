@@ -18,6 +18,8 @@ from typing import Any
 from research_runners.noaa_michael_stac_preflight_v0 import preflight as stac_preflight
 
 _HEADER_LEN = 4096
+# Independently observed original first-IFD block-length table end.
+_LIVE_HEADER_LEN = 4762
 _TYPE_SIZES = {2: 1, 3: 2, 4: 4, 12: 8}
 _REQUIRED = (256, 257, 258, 259, 262, 277, 284, 306, 322, 323, 324, 325, 338, 33550, 33922, 34735)
 _MAX_TAGS = 96
@@ -27,9 +29,10 @@ class TIFFHeaderError(ValueError):
     """Incomplete or contradictory original image-header evidence."""
 
 
-def _table(data: bytes) -> dict[int, tuple[int, int, int, int]]:
-    if len(data) != _HEADER_LEN or data[:4] != b"II*\x00":
-        raise TIFFHeaderError("expected exactly 4096 original little-endian classic TIFF header bytes")
+def _table(data: bytes, *, allow_live_prefix: bool = False) -> dict[int, tuple[int, int, int, int]]:
+    expected_len = _LIVE_HEADER_LEN if allow_live_prefix else _HEADER_LEN
+    if len(data) != expected_len or data[:4] != b"II*\x00":
+        raise TIFFHeaderError("expected exactly 4096 original header bytes or explicit 4762-byte live evidence")
     ifd = struct.unpack_from("<I", data, 4)[0]
     if not 8 <= ifd <= 256 or ifd + 2 > len(data):
         raise TIFFHeaderError("invalid TIFF first IFD pointer")
@@ -48,7 +51,7 @@ def _table(data: bytes) -> dict[int, tuple[int, int, int, int]]:
             # Original header might legally refer to data outside the first
             # 4 KiB; it simply cannot meet this bounded proof contract.
             if tag in _REQUIRED:
-                raise TIFFHeaderError("required TIFF metadata is outside the 4 KiB evidence")
+                raise TIFFHeaderError("required TIFF metadata is outside the bounded header evidence")
         tags[tag] = (typ, count, value_start, size)
     for tag in _REQUIRED:
         if tag not in tags:
@@ -71,7 +74,8 @@ def _single(data: bytes, tags: dict, tag: int, typ: int) -> int:
     return vals[0]
 
 
-def preflight(header: Any, stac_item: Any, *, allow_pinned_nested_self: bool = False) -> dict[str, Any]:
+def preflight(header: Any, stac_item: Any, *, allow_pinned_nested_self: bool = False,
+              allow_live_prefix: bool = False) -> dict[str, Any]:
     """Compare exact TIFF header fields to an already constrained NOAA item."""
     if type(header) is not bytes:
         raise TIFFHeaderError("original TIFF 4096-byte range must be bytes")
@@ -79,7 +83,7 @@ def preflight(header: Any, stac_item: Any, *, allow_pinned_nested_self: bool = F
         stac = stac_preflight(stac_item, allow_pinned_nested_self=allow_pinned_nested_self)
     except (ValueError, TypeError, KeyError) as exc:
         raise TIFFHeaderError("upstream STAC metadata failed its own gate") from exc
-    tags = _table(header)
+    tags = _table(header, allow_live_prefix=allow_live_prefix)
     width, height = _single(header, tags, 256, 3), _single(header, tags, 257, 3)
     if [height, width] != stac["raster_dimensions"]:
         raise TIFFHeaderError("original TIFF width/height differ from STAC projected shape")
@@ -95,7 +99,7 @@ def preflight(header: Any, stac_item: Any, *, allow_pinned_nested_self: bool = F
         raise TIFFHeaderError("unexpected original raster tile block dimensions")
     tiles = ((width + tw - 1) // tw) * ((height + th - 1) // th)
     offsets, sizes = _vals(header, tags, 324, 4), _vals(header, tags, 325, 4)
-    if len(offsets) != tiles or len(sizes) != tiles or any(x < _HEADER_LEN for x in offsets) or any(x <= 0 for x in sizes):
+    if len(offsets) != tiles or len(sizes) != tiles or any(x < len(header) for x in offsets) or any(x <= 0 for x in sizes):
         raise TIFFHeaderError("original TIFF offset/byte-count array does not match its tile grid")
     # The largest TIFF IFD tile endpoint is a hard minimum for the file
     # containing this IFD. It is NOT the full asset Content-Length and
@@ -144,9 +148,10 @@ def preflight(header: Any, stac_item: Any, *, allow_pinned_nested_self: bool = F
         raise TIFFHeaderError("TIFF DateTime day differs from source STAC acquisition day")
 
     return {
-        "profile": "noaa_michael_2018_4k_tiff_source_header_v0",
+        "profile": ("noaa_michael_2018_4762_byte_tiff_source_header_v0" if allow_live_prefix
+                    else "noaa_michael_2018_4k_tiff_source_header_v0"),
         "tile_id_from_stac_only": stac["tile_id"],
-        "range_bytes_read": _HEADER_LEN,
+        "range_bytes_read": len(header),
         "partial_header_sha256": hashlib.sha256(header).hexdigest(),
         "original_tiff_format_valid": True,
         "original_raster_and_georeference_match_stac": True,
