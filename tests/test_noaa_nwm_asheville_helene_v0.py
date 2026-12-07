@@ -40,7 +40,10 @@ class ExactHourTests(unittest.TestCase):
                               ([(t21, 100.), (t22, 200.)], {t21: 100., t22: 0.}),
                               ([(t21, 100.), (t22, float("nan"))], obs),
                               ([(t21, 1e308), (t22, 200.)], {t21: 1e-300, t22: 200.}),
-                              ([(t21, 1e308), (t22, 200.)], {t21: 1., t22: 200.})):
+                              ([(t21, 1e308), (t22, 200.)], {t21: 1., t22: 200.}),
+                              ([(t21, 100.), (t22, 200.)], {t21: float("inf"), t22: 200.}),
+                              ([(t21, float("inf")), (t22, 200.)], obs),
+                              ([(t21, -1.), (t22, 200.)], obs)):
             with self.assertRaises(ValueError):
                 nwm.paired_diagnostics(series, gauge)
 
