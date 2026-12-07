@@ -308,25 +308,18 @@ def normalize_pinned_stac_alias(raw: bytes) -> tuple[Any, bool]:
             and type(asset.get("proj:epsg")) is int and asset["proj:epsg"] == 4326):
         asset = {**asset, "type": "image/tiff"}
     projected = {**item, "assets": {SOURCE_ID: asset}}
-    # STAC affine coefficients may be in matrix order rather than GDAL
-    # geotransform order. Never guess based on a single scale coefficient:
-    # the complete strict validator must accept the alternate orientation,
-    # including both bounding-box axes, pixel count and all other fields.
-    try:
-        stac_preflight(projected)
-    except STACPreflightError as exc:
-        transform = asset.get("proj:transform")
-        if (stac_failure_code(exc) == "transform_orientation"
-                and type(transform) is list and len(transform) == 6):
-            a, b, c, d, e, f = transform
-            alternate = {**projected, "assets": {SOURCE_ID: {
-                **asset, "proj:transform": [c, a, b, f, d, e]}}}
-            try:
-                stac_preflight(alternate)
-            except STACPreflightError:
-                pass  # Preserve original rejection; no partial relaxation.
-            else:
-                projected = alternate
+    # Run 47944075687/job 147064816350 proved that the exact original
+    # uses matrix order and agrees with both bbox axes. Convert the
+    # representation only when GDAL order fails and matrix order agrees.
+    # The caller STILL runs the complete strict preflight; a downstream
+    # rejection must not mask this independently verified conversion.
+    diag = transform_diagnostic(asset, item.get("bbox"))
+    if (not diag["gdal_orientation_matches"]
+            and diag["matrix_orientation_matches"]
+            and diag["matrix_bbox_matches"]):
+        a, b, c, d, e, f = asset["proj:transform"]
+        projected = {**projected, "assets": {SOURCE_ID: {
+            **asset, "proj:transform": [c, a, b, f, d, e]}}}
     return projected, True
 
 
