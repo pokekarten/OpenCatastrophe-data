@@ -47,7 +47,7 @@ class ExactHourTests(unittest.TestCase):
 
 @unittest.skipIf(Dataset is None, "optional netCDF4 binding not installed")
 class SyntheticNetCDFTests(unittest.TestCase):
-    def make(self, reach_ids=(nwm.REACH, 200), nudge=0, minutes=28_791_180, streamflow=3000):
+    def make(self, reach_ids=(nwm.REACH, 200), nudge=0, minutes=28_791_180, streamflow=3000, reference_minutes=28_791_000, flow_units="m3 s-1"):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "fixture.nc"
             with Dataset(path, "w") as nc:
@@ -56,7 +56,7 @@ class SyntheticNetCDFTests(unittest.TestCase):
                               "model_configuration": "analysis_and_assimilation", "station_dimension": "feature_id",
                               "model_output_valid_time": "2024-09-27_21:00:00",
                               "model_initialization_time": "2024-09-27_18:00:00"})
-                for key, value in (("time", minutes), ("reference_time", 28_791_000)):
+                for key, value in (("time", minutes), ("reference_time", reference_minutes)):
                     nc.createDimension(key, 1)
                     v = nc.createVariable(key, "i4", (key,))
                     v.units = nwm.TIME_UNITS
@@ -67,7 +67,7 @@ class SyntheticNetCDFTests(unittest.TestCase):
                 v[:] = reach_ids
                 for name, value, low in (("streamflow", streamflow, 0), ("nudge", nudge, -5_000_000)):
                     v = nc.createVariable(name, "i4", ("feature_id",), fill_value=nwm.FILL)
-                    v.setncatts({"units": "m3 s-1", "valid_range": [low, 5_000_000],
+                    v.setncatts({"units": flow_units if name == "streamflow" else "m3 s-1", "valid_range": [low, 5_000_000],
                                 "scale_factor": nwm.SCALE, "add_offset": 0., "missing_value": nwm.FILL})
                     v.set_auto_maskandscale(False)
                     v[:] = [value, 1]
@@ -89,6 +89,8 @@ class SyntheticNetCDFTests(unittest.TestCase):
                           ({"reach_ids": (100, 200)}, "exactly one"),
                           ({"streamflow": nwm.FILL}, "missing/out-of-range"),
                           ({"streamflow": -1}, "missing/out-of-range"),
-                          ({"nudge": nwm.FILL}, "missing/out-of-range")):
+                          ({"nudge": nwm.FILL}, "missing/out-of-range"),
+                          ({"reference_minutes": 28_790_999}, "UTC hour"),
+                          ({"flow_units": "ft3 s-1"}, "schema changed")):
             with self.subTest(kw=kw), self.assertRaisesRegex(ValueError, error):
                 self.parse(**kw)
