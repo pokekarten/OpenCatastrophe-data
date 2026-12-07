@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-08-10`  
 **Purpose:** Non-admission discovery registry of potentially useful catastrophe-risk data sources.
 
-**Entries:** 31
+**Entries:** 32
 
 ## GEBCO_2026 Grid
 
@@ -218,15 +218,15 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Candidate ID:** `copernicus.dem.glo-30`  
 **Provider:** Copernicus Data Space Ecosystem / ESA / European Union  
 **Categories:** `terrain`, `surface_model`, `baseline_geography`  
-**Spatial scope:** global  
+**Spatial scope:** Global product; AWS GLO-30 Public has land-tile coverage gaps, and Sentinel Hub COPERNICUS_30 can fill missing public 30 m tiles with GLO-90  
 **Temporal scope:** TanDEM-X acquisition basis 2011-2015 with maintained releases  
 **Resolution / granularity:** 30 m digital surface model  
 **Potential roles:** `terrain_features`, `flood_and_landslide_covariates`, `elevation_baseline`  
-**Access hint:** `registered_public_access`  
+**Access hint:** `cdse_30m_view_authorized_ccm_users_aws_public_2021_cog_unsigned_tile_access_license_review_pending`  
 **Authoritative source:** <https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM>  
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
-**Note:** Digital surface model includes buildings, infrastructure and vegetation; do not treat it as bare-earth terrain without review.
+**Note:** DSM includes buildings, infrastructure and vegetation; not bare-earth terrain or flood depth. CDSE 30 m View Service restricted to authorized CCM categories since 2026-08-25: https://dataspace.copernicus.eu/news/2026-8-25-copernicus-dem-30m-view-service-update. Separately, AWS GLO-30 Public 2021 release offers unsigned COG tile access, with limited land coverage: https://registry.opendata.aws/copernicus-dem/. CDSE Sentinel Hub documentation currently specifies COPERNICUS_30 as default, with GLO-90 infill where public 30 m tiles are unavailable: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM.html. Do not equate API output pixel spacing with native source resolution or infer ocean zero from an arbitrary missing land tile. Provider describes WGS84 horizontal coordinates, EGM2008 orthometric vertical datum and metres; verify actual tile metadata. Product-specific free-license attribution and modification notices apply; confirm exact file/license before sample import, redistribution or commercial model use. No original tile, QC or admission established.
 
 ## JRC Global Surface Water 1984-2024
 
@@ -271,7 +271,22 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Authoritative source:** <https://www.ncei.noaa.gov/pub/data/ghcn/daily/>  
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
-**Note:** Large station archive with changing station availability; quality flags, element definitions and station histories need explicit handling.
+**Note:** Large station archive with changing availability and source-specific rights; not a global clearance. Bounded US federal station sample: NOAA/NCEI Daily Summaries USW00003812 Asheville Regional Airport, PRCP metric with attributes, 24–29 Sep 2024. The exact 312-byte response SHA-256 bf071efca0d5d4bcc4d99cf8968fac02f50bcd44d0cf9eda16161fb5d7a3a898 has six unique complete daily report keys, blank measurement/quality flags, W (WBAN/ASOS Summary of the Day from ISD), and reported local clock label 2400. On 25–27 Sep: 103.9, 146.8, 104.4 mm, sum 355.1 mm, matching 13.98 inches to 0.1 mm in the Buncombe County after-action table (same station, not an independent gauge). The NC State Climate Office reported communications loss on Friday; complete date labels do not imply continuous coverage. A precursor produced rain before Helene, so this is a point reference for the combined window, not a Helene-only total, an hourly audit, UTC radar-window verification, catchment rainfall or model admission. Replay with research_runners/noaa_asheville_helene_daily_precip_v0.py (use --url for the exact bounded query). NCEI documentation https://www.ncei.noaa.gov/pub/data/cdo/documentation/GHCND_documentation.pdf and https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt; credit NOAA/NCEI and source station. No raw bytes in Git.
+
+## Global Historical Climatology Network hourly (GHCNh), version 1
+
+**Candidate ID:** `noaa.ncei.ghcn-hourly`  
+**Provider:** NOAA National Centers for Environmental Information  
+**Categories:** `weather_observations`, `windstorm`, `validation`  
+**Spatial scope:** Global station network; this original replay covers Asheville Regional Airport, North Carolina only  
+**Temporal scope:** Historical and current updates; this receipt selects 2024-09-27 UTC  
+**Resolution / granularity:** Station-report timestamps at minute precision; report cadence and elements can vary  
+**Potential roles:** `station_wind_observation_context`, `model_observation_variable_alignment`  
+**Access hint:** `public_annual_station_psv_original_replayed`  
+**Authoritative source:** <https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** The federal catalogue labels the product CC0. One exact 2024 USW00003812 station-year PSV was replayed offline. At KAVL on 2024-09-27 UTC, 42 reports include 13 valid gusts; largest observed report is 20.6 m/s at 10:36 UTC. No reports after 17:54 UTC in the selected day. Preserve report type and source-specific QC. This is not a continuous record, regional maximum or calibrated input; see docs/research/noaa-ghcnh-asheville-helene-wind-v0.md.
 
 ## International Best Track Archive for Climate Stewardship v04r01
 
