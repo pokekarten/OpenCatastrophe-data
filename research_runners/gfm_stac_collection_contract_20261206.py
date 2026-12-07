@@ -13,14 +13,16 @@ LAYERS = {"ensemble_flood_extent", "exclusion_mask", "reference_water_mask", "ad
 MAX_BYTES = 262144
 
 def valid_items_link(href):
-    """Reject credentials, alternate ports and hidden query/fragment on canonical route."""
+    """Reject non-string links, credentials, ports and noncanonical routes."""
+    if not isinstance(href, str):
+        return False
     try:
         u = urlparse(href)
         return (u.scheme == "https" and u.hostname == "stac.eodc.eu"
                 and u.port in (None, 443) and u.username is None and u.password is None
                 and u.path == "/api/v1/collections/GFM/items"
                 and not u.params and not u.query and not u.fragment)
-    except ValueError:
+    except (ValueError, TypeError):
         return False
 
 def valid_license_link(href):
