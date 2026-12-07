@@ -19,7 +19,7 @@ from typing import Any
 
 from research_runners.noaa_michael_exact_alpha_live_v0 import (
     CANONICAL_HEIGHT, CANONICAL_WIDTH, SOURCE_ID, STAC_URL,
-    SourceAlphaProbeError, fetch_range, measure_alpha,
+    SourceAlphaProbeError, fetch_range, measure_alpha, normalize_pinned_stac_alias,
 )
 from research_runners.noaa_michael_tiff_header_v0 import (
     TIFFHeaderError, _table, _vals, preflight as tiff_header_preflight,
@@ -352,8 +352,9 @@ def run_live_once() -> dict[str, Any]:
             raw = r.read(200_001)
         if len(raw)>200_000:
             raise ExactAlphaMaskError("NOAA STAC exceeds bounded read")
-        stac=json.loads(raw)
+        stac, alias_normalized=normalize_pinned_stac_alias(raw)
         header,etag,total=fetch_range(0,4096)
+        tiff_header_preflight(header, stac)
         tags = _table(header)
         off=_vals(header,tags,324,4)[BLOCK]
         length=_vals(header,tags,325,4)[BLOCK]
@@ -379,6 +380,8 @@ def run_live_once() -> dict[str, Any]:
             "profile":"noaa_michael_real_pixel_alpha_polygon_fema_count_v0",
             **receipt,
             "source_original_http206_file_total_bytes":total,
+            "original_stac_sha256":hashlib.sha256(raw).hexdigest(),
+            "pinned_stac_asset_key_alias_normalized":alias_normalized,
             "full_block_fema_positive_control_count":original_parent,
             "alpha_bbox_fema_positive_control_count":bbox_parent,
             "exact_alpha_positive_mask_fema_count":exact_count,

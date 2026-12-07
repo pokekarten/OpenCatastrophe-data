@@ -163,6 +163,34 @@ class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
                 self.assertEqual(normalized["assets"][SOURCE_ID]["proj:epsg"], epsg)
                 self.assertEqual(json.loads(raw), item)
 
+    def test_pinned_transform_alternate_requires_full_stac_validation(self):
+        from tests.test_noaa_michael_stac_preflight_v0 import fixture
+        from research_runners.noaa_michael_stac_preflight_v0 import preflight
+        module = "research_runners.noaa_michael_exact_alpha_live_v0"
+        item = fixture()
+        asset = item["assets"].pop(item["id"])
+        item["id"] = SOURCE_ID
+        item["stac_version"] = "1.1.0"
+        item["links"][0]["href"] = TIFF_URL.replace(SOURCE_ID + ".tif", "stac/" + SOURCE_ID + ".json")
+        asset["href"] = TIFF_URL
+        canonical = asset["proj:transform"]
+        c, a, b, f, d, e = canonical
+        asset["proj:transform"] = [a, b, c, d, e, f]
+        item["assets"] = {"alternate": asset}
+        raw = json.dumps(item).encode()
+        with patch(module + ".PINNED_ALIAS_STAC_SIZE", len(raw)), patch(
+                module + ".PINNED_ALIAS_STAC_SHA256", hashlib.sha256(raw).hexdigest()):
+            normalized, _ = normalize_pinned_stac_alias(raw)
+            self.assertEqual(normalized["assets"][SOURCE_ID]["proj:transform"], canonical)
+            self.assertTrue(preflight(normalized)["source_item_metadata_valid"])
+        asset["proj:transform"][2] += 1
+        raw = json.dumps(item).encode()
+        with patch(module + ".PINNED_ALIAS_STAC_SIZE", len(raw)), patch(
+                module + ".PINNED_ALIAS_STAC_SHA256", hashlib.sha256(raw).hexdigest()):
+            normalized, _ = normalize_pinned_stac_alias(raw)
+            with self.assertRaises(STACPreflightError):
+                preflight(normalized)
+
     def test_projection_diagnostic_is_boolean_only(self):
         item = {"assets": {"alternate": {"href": TIFF_URL,
                 "type": "image/tiff; application=geotiff",

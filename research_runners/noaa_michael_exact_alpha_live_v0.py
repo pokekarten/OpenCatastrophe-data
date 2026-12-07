@@ -271,7 +271,27 @@ def normalize_pinned_stac_alias(raw: bytes) -> tuple[Any, bool]:
     if (type(media) is str and media.split(";", 1)[0].strip() == "image/tiff"
             and type(asset.get("proj:epsg")) is int and asset["proj:epsg"] == 4326):
         asset = {**asset, "type": "image/tiff"}
-    return {**item, "assets": {SOURCE_ID: asset}}, True
+    projected = {**item, "assets": {SOURCE_ID: asset}}
+    # STAC affine coefficients may be in matrix order rather than GDAL
+    # geotransform order. Never guess based on a single scale coefficient:
+    # the complete strict validator must accept the alternate orientation,
+    # including both bounding-box axes, pixel count and all other fields.
+    try:
+        stac_preflight(projected)
+    except STACPreflightError as exc:
+        transform = asset.get("proj:transform")
+        if (stac_failure_code(exc) == "transform_orientation"
+                and type(transform) is list and len(transform) == 6):
+            a, b, c, d, e, f = transform
+            alternate = {**projected, "assets": {SOURCE_ID: {
+                **asset, "proj:transform": [c, a, b, f, d, e]}}}
+            try:
+                stac_preflight(alternate)
+            except STACPreflightError:
+                pass  # Preserve original rejection; no partial relaxation.
+            else:
+                projected = alternate
+    return projected, True
 
 
 def run_bounded_original_probe() -> dict[str, Any]:
