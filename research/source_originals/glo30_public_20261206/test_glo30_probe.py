@@ -65,6 +65,16 @@ class TestBoundedAcquisition(unittest.TestCase):
         self.assertIn('Incomplete', error)
         self.assertFalse(exists)
 
+    def test_reject_empty_response_and_clean_up(self):
+        error, exists = self.check(b'', 10)
+        self.assertIn('Empty response', error)
+        self.assertFalse(exists)
+
+    def test_reject_empty_declared_zero_and_clean_up(self):
+        error, exists = self.check(b'', 10, declared=0)
+        self.assertIn('Empty response', error)
+        self.assertFalse(exists)
+
     def test_reject_redirect_and_clean_up(self):
         error, exists = self.check(b'abc', 10, redirected=True)
         self.assertIn('redirect', error)
