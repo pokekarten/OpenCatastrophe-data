@@ -68,3 +68,39 @@ November receipt, infer complete historical-byte equivalence, or calibrate wind
 losses. Next step: recover the exact November archives from an authorized
 versioned archive, or establish a separately reviewed new source contract.
 No raw bytes or admission.
+
+
+## Historical recovery audit (2026-12-08, Europe/Berlin)
+
+The [historical observation archive member comparison](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47945345414/job/147069263198)
+revalidated the three pinned 2000–2009 observation archive hashes; all nine
+required exact metadata member names were absent. This route did not recover
+the November metadata archives. The December 7 candidate field checks again
+passed for all three stations without source admission.
+
+The independently inspected [sister-repository acquisition receipt](https://github.com/pokekarten/OpenCatastrophe/blob/8580ba36f85658ecad50e412948c8409ac8c8852/research/ruv_reference_evidence_v1/wind_additional_acquisition_v3.json)
+(blob a3a46ea6edf74faa37c1e0e27d1b618c31f392b9) corroborates station
+00433's original 10049-byte archive identity. It is not a copy of the ZIP.
+Complete recursive main trees of OpenCatastrophe (8580ba36) and
+OpenCatastrophe-data (7b82bfaf) contained no ZIP paths. Historical
+workflow runs 42246305755, 42246731206, 47237664820, 47945345414 returned
+zero artifacts; no data-repository releases were listed. This is not an
+exhaustive search of every Git object or external archive.
+
+An independent HTTPS acquisition from the alternate DWD host
+`opendatat.dwd.de` at the same extreme_wind/meta_data relative paths
+returned these ZIP-byte identities, none equal to the November pins.
+SHA-256 was computed from decoded response bytes (implementation checked
+against the standard abc test vector):
+
+| Station | Bytes | SHA-256 |
+|---|---:|---|
+| 00433 | 10047 | f0c299f6454d109208912c3e29c415f845bae76fadf697b0d898fd462a3863cb |
+| 01262 | 9148 | 393ab0e6b606906a543542fbf33b1cb5f4954fdc889c775ddc6b5bb259356700 |
+| 03379 | 9137 | 15a7e4f00820003933e23434d4c2b792f293adbbe0b00d0fdab6d96b81dfb039 |
+
+Alternate-host bytes are unreviewed candidates, not a substitute for the
+historical pins. No semantic comparison of these alternate-host ZIPs is
+claimed here. No raw bytes committed, no model admission. The strict replay
+remains blocked; seek an authorized versioned archive or separately qualify
+a current source contract. Do not silently replace the frozen receipt.
