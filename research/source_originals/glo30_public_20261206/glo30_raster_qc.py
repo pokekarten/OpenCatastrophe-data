@@ -21,6 +21,8 @@ def qc(path):
             raise ValueError("Unexpected CRS (requires EPSG:4326)")
         if ds.transform.b != 0 or ds.transform.d != 0:
             raise ValueError("Rotated raster")
+        if ds.transform.a <= 0 or ds.transform.e >= 0:
+            raise ValueError("Unexpected raster orientation (requires east-right, north-up)")
         if not (math.isclose(ds.res[0],1/3600,rel_tol=1e-6) and math.isclose(ds.res[1],1/3600,rel_tol=1e-6)):
             raise ValueError("Unexpected native resolution")
         bounds = list(ds.bounds)
