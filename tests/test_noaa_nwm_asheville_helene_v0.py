@@ -45,6 +45,27 @@ class ExactHourTests(unittest.TestCase):
                 nwm.paired_diagnostics(series, gauge)
 
 
+    def test_paired_output_preserves_both_original_and_canonical_usgs_receipts(self):
+        t21, t22 = (nwm.fixed_hour(h).isoformat() for h in (21, 22))
+        observed = {
+            "regular_series": [[t21, 100.], [t22, 200.]],
+            "off_grid_annual_peak": {"time": nwm.usgs.PEAK_TIME.isoformat(), "discharge_m3_s": 300.},
+            "original_response_sha256": ["a" * 64, "b" * 64],
+            "canonical_values_sha256": "c" * 64,
+        }
+        with patch.object(nwm.usgs, "benchmark", return_value=observed) as benchmark, \
+             patch.object(nwm, "model_payload", side_effect=[(t21, 110.), (t22, 250.)]) as payload:
+            result = nwm.replay(b"continuous", b"peak", b"noaa21", b"noaa22")
+        benchmark.assert_called_once_with(b"continuous", b"peak", include_series=True)
+        self.assertEqual(payload.call_count, 2)
+        self.assertEqual(result["usgs_original_response_sha256"], ["a" * 64, "b" * 64])
+        self.assertEqual(result["usgs_canonical_values_sha256"], "c" * 64)
+        self.assertEqual(result["model_object_sha256"], [nwm.T21.sha, nwm.T22.sha])
+        self.assertEqual([row["relative_error_pct"] for row in result["matched_exact_hour_observations"]], [10., 25.])
+        self.assertFalse(result["independent_validation_established"])
+        self.assertFalse(result["model_input_admitted"])
+
+
 @unittest.skipIf(Dataset is None, "optional netCDF4 binding not installed")
 class SyntheticNetCDFTests(unittest.TestCase):
     def make(self, reach_ids=(nwm.REACH, 200), nudge=0, minutes=28_791_180, streamflow=3000, reference_minutes=28_791_000, flow_units="m3 s-1"):
