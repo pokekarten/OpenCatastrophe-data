@@ -41,7 +41,9 @@ def valid_geotiff_media(value):
     if not isinstance(value, str):
         return False
     parts = [part.strip().lower() for part in value.split(";")]
-    return parts[0] == "image/tiff" and "application=geotiff" in parts[1:]
+    return (parts[0] == "image/tiff" and
+            sum(p.startswith("application=") for p in parts[1:]) == 1 and
+            "application=geotiff" in parts[1:])
 
 def inspect(body):
     obj = json.loads(body)
