@@ -1,3 +1,4 @@
+-- SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 -- SPDX-License-Identifier: Apache-2.0
 -- Slot 24: Statbel cadastral building-stock sample rights / QC gate.
 -- Read-only. No original-byte admission inferred from rights rows.

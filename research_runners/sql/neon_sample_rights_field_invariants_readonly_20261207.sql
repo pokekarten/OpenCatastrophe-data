@@ -1,3 +1,4 @@
+-- SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 -- SPDX-License-Identifier: Apache-2.0
 -- Read-only rights-field completeness and model-admission invariant.
 -- Executed 2026-12-07 against insurance-risk-core / research.source_sample_v0.

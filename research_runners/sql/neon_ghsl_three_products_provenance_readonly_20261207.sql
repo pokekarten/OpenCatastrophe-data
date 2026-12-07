@@ -1,3 +1,4 @@
+-- SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 -- SPDX-License-Identifier: Apache-2.0
 -- Read-only GHSL source-sample provenance classification; execute on authorized insurance DB.
 -- 'observed_values' is NOT proof of a pixel-level model input.
