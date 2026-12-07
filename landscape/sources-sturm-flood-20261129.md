@@ -31,7 +31,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Authoritative source:** <https://zenodo.org/api/records/12748983>  
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
-**Note:** Publisher API confirms CC BY 4.0, Dataset.zip 3985215183 bytes and MD5 0e4172e74a4cf2e4c608c14d1588d1d9; upstream Sentinel and CEMS rights remain to be reviewed. No archive bytes checked. CEMS-derived labels are not independent CEMS validation; extent is not depth or insured loss.
+**Note:** Publisher API confirms CC BY 4.0, Dataset.zip 3985215183 bytes and MD5 0e4172e74a4cf2e4c608c14d1588d1d9; upstream Sentinel and CEMS rights remain to be reviewed. 2026-12-02 bounded original evidence: 21602 Sentinel-1 and 2675 Sentinel-2 exact image/mask stem pairs across 60 EMS activations (16 shared across sensors); no unpaired, ambiguous, or unrecognized TIFF paths. Pair inventory SHA-256 c008e61388d28ec6413098bc96281e2817e33f6db1780a2856251ebfbac11e76. One original Sentinel-1 pair passed local ZIP header, size, CRC and GDAL grid checks: 128x128, 10 m, EPSG:32632, two Float32 image bands and one Byte mask band, observed codes 0/2/5 and declared mask NoData 99. Full TIFF coverage, capture timing, complete mask codebook, independent activation holdout, dry controls and upstream rights remain unverified. CEMS-derived labels are not independent CEMS validation; extent is not depth or insured loss.
 
 ## STURM-Flood Sentinel-1 U-Net
 

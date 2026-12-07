@@ -102,11 +102,11 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Temporal scope:** 2017 research baseline  
 **Resolution / granularity:** Fractional damage by depth and asset/land-use class plus country maximum damage benchmarks  
 **Potential roles:** `flood_damage_function`, `replacement_cost_comparison`  
-**Access hint:** `public_report_and_curve_file_rights_check`  
+**Access hint:** `bounded_original_ec_workbook_europe_residential_fraction_curve_offline_reference_not_admitted`  
 **Authoritative source:** <https://publications.jrc.ec.europa.eu/repository/handle/JRC105688>  
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
-**Note:** Key peril-to-loss conversion. Curves use expert judgement and literature; preserve class, units, damage definition, currency year, flood depth datum and uncertainty. Damage value is not insured loss or insurer-specific deductible result.
+**Note:** Key peril-to-loss conversion. Curves use expert judgement and literature; preserve class, units, damage definition, currency year, flood depth datum and uncertainty. Damage value is not insured loss or insurer-specific deductible result. Original JRC workbook fetched from its official 2017 bitstream on 2026-12-02 (HTTP 200, 517723 bytes, SHA-256 5b944b59167e6cf5215885cccd99fae762c40a2e6c9f8d5b5d2afdad2cf5ddad). Exact offline Europe residential sensitivity curve verified: nine literal monotone fractional knots with 0–6 m depth, no extrapolation; no monetary maxima or uncertainty loaded. The report reuse notice requires attribution and preservation of meaning; no workbook redistribution or underlying third-party rights finding. See docs/research/jrc-huizinga-europe-residential-original-20261202.md. Not a calibrated local loss or admitted model input.
 
 ## EFEHR European Building Vulnerability Data Repository v2.1
 

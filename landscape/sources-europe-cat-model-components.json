@@ -144,12 +144,12 @@
         "replacement_cost_comparison"
       ],
       "authoritative_url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC105688",
-      "access_class_hint": "public_report_and_curve_file_rights_check",
+      "access_class_hint": "bounded_original_ec_workbook_europe_residential_fraction_curve_offline_reference_not_admitted",
       "candidate_status": "evidence_checked",
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
-      "note": "Key peril-to-loss conversion. Curves use expert judgement and literature; preserve class, units, damage definition, currency year, flood depth datum and uncertainty. Damage value is not insured loss or insurer-specific deductible result."
+      "note": "Key peril-to-loss conversion. Curves use expert judgement and literature; preserve class, units, damage definition, currency year, flood depth datum and uncertainty. Damage value is not insured loss or insurer-specific deductible result. Original JRC workbook fetched from its official 2017 bitstream on 2026-12-02 (HTTP 200, 517723 bytes, SHA-256 5b944b59167e6cf5215885cccd99fae762c40a2e6c9f8d5b5d2afdad2cf5ddad). Exact offline Europe residential sensitivity curve verified: nine literal monotone fractional knots with 0–6 m depth, no extrapolation; no monetary maxima or uncertainty loaded. The report reuse notice requires attribution and preservation of meaning; no workbook redistribution or underlying third-party rights finding. See docs/research/jrc-huizinga-europe-residential-original-20261202.md. Not a calibrated local loss or admitted model input."
     },
     {
       "candidate_id": "eu.efehr.building-vulnerability.v2.1",
