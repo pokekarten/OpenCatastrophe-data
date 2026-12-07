@@ -4,7 +4,8 @@
 import argparse
 import hashlib
 import json
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.error import HTTPError
 from urllib.parse import urlparse
 
 URL = "https://stac.eodc.eu/api/v1/collections/GFM"
@@ -56,10 +57,15 @@ def valid_collection_url(href):
     except (ValueError, TypeError):
         return False
 
+class NoRedirect(HTTPRedirectHandler):
+    """Reject redirects before following any untrusted Location header."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError("GFM collection redirects are not allowed")
+
 def fetch():
     req = Request(URL, headers={"Accept": "application/json",
                                "User-Agent": "OpenCatastrophe-data-GFM-metadata-preflight/1.0"})
-    with urlopen(req, timeout=15) as response:
+    with build_opener(NoRedirect()).open(req, timeout=15) as response:
         if not valid_collection_url(response.geturl()):
             raise ValueError("Unexpected redirected collection URL")
         if response.status != 200 or "json" not in response.headers.get("Content-Type", "").lower():
