@@ -88,3 +88,16 @@ identifiers are committed or printed. Before cross-source overlay verify
 the actual geodetic transformation; before treating dissolved parts as
 physical exposure validate the geometry against independent, date-matched
 ground truth.
+
+## Companion comparison topology guard (2026-12-07)
+
+The companion runner now requires XY polygon geometry and an available GEOS
+engine. It records counts of invalid-topology singleton pairs and of valid
+pairs with identical or different native WKB hashes (no hashes or coordinates
+are emitted). The original area and envelope diagnostics remain available for
+all singleton pairs; they are not topology checks. Invalid pairs are excluded
+from the WKB identity counts, not repaired. Different WKB may reflect ring
+order or serialization, not distinct footprints. Identical native WKB is not
+proof of physical equivalence when CRS definitions differ. These new counts
+have not yet been replayed on the pinned original ZIPs; synthetic tests do not
+establish them. No source or model admission follows.

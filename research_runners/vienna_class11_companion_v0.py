@@ -37,8 +37,24 @@ def exact_archive(path, pin, target):
     return target / main
 
 
+def geometry_evidence(geom, gdal):
+    """Native polygon validity and WKB identity; never emit geometry or IDs."""
+    if geom.GetGeometryName() not in ("POLYGON", "MULTIPOLYGON") or (
+            geom.GetCoordinateDimension() != 2 or geom.IsMeasured()):
+        raise ValueError("reviewed class-11 XY polygon geometry required")
+    # GEOS invalidity diagnostics can contain source coordinates.
+    gdal.PushErrorHandler("CPLQuietErrorHandler")
+    try:
+        valid = bool(geom.IsValid())
+    finally:
+        gdal.PopErrorHandler()
+    return valid, hashlib.sha256(bytes(geom.ExportToWkb())).hexdigest()
+
+
 def profile(path):
-    from osgeo import ogr
+    from osgeo import gdal, ogr
+    if ogr.GetGEOSVersionMajor() <= 0:
+        raise ValueError("GEOS topology validation unavailable")
     ds = ogr.Open(str(path), 0)
     if ds is None or ds.GetLayerCount() != 1:
         raise ValueError("one reviewed vector layer required")
@@ -62,7 +78,7 @@ def profile(path):
         area, bounds = geom.GetArea(), geom.GetEnvelope()
         if area <= 0 or not all(math.isfinite(x) for x in (area, *bounds)):
             raise ValueError("unusable native-area or envelope diagnostic")
-        groups[key].append((feature.GetField("KLASSE_SUB"), area, bounds))
+        groups[key].append((feature.GetField("KLASSE_SUB"), area, bounds, *geometry_evidence(geom, gdal)))
     return groups, classes, srs.Clone()
 
 
@@ -74,15 +90,26 @@ def comparison(left, right):
         raise ValueError("no one-to-one matching class-11 keys")
     subclass_mismatches = 0
     area_errors, bounds_errors = [], []
+    invalid_pairs = identical_wkb_pairs = different_wkb_pairs = 0
     for key in singleton_keys:
-        sub_l, area_l, bounds_l = left[key][0]
-        sub_r, area_r, bounds_r = right[key][0]
+        sub_l, area_l, bounds_l, valid_l, hash_l = left[key][0]
+        sub_r, area_r, bounds_r, valid_r, hash_r = right[key][0]
+        if not (valid_l and valid_r):
+            invalid_pairs += 1
+        elif hash_l == hash_r:
+            identical_wkb_pairs += 1
+        else:
+            different_wkb_pairs += 1
         subclass_mismatches += sub_l is None or sub_r is None or sub_l != sub_r
         area_errors.append(abs(area_l - area_r))
         bounds_errors.extend(abs(l-r) for l, r in zip(bounds_l, bounds_r, strict=True))
     return {
         "one_to_one_pairs": len(singleton_keys),
         "excluded_ambiguous_keys": len(left) - len(singleton_keys),
+        "invalid_topology_pairs": invalid_pairs,
+        "valid_native_wkb_identical_pairs": identical_wkb_pairs,
+        "valid_native_wkb_different_pairs": different_wkb_pairs,
+        "physical_footprint_equivalence_verified": False,
         "subclass_absent_or_unequal_pairs": subclass_mismatches,
         "max_native_area_difference_square_units": max(area_errors),
         "sum_native_area_difference_square_units": math.fsum(area_errors),
