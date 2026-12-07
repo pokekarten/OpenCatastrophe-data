@@ -30,6 +30,8 @@ def acquire(url, path, limit):
                     raise ValueError('Downloaded size exceeds limit')
                 digest.update(chunk)
                 out.write(chunk)
+            if count == 0:
+                raise ValueError('Empty response')
             if declared is not None and count != int(declared):
                 raise ValueError('Incomplete response')
     except BaseException:
