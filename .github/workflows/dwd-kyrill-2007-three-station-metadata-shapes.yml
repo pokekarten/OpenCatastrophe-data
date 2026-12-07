@@ -31,6 +31,37 @@ jobs:
         run: |
           python -m unittest tests.test_dwd_kyrill_2007_station_metadata_probe_v0 -v
           python -m unittest tests.test_dwd_kyrill_2007_station_validity_v0 -v
+      - name: Compare metadata members inside independently pinned historical observation archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp="$RUNNER_TEMP/dwd-kyrill-historical-member-comparison"
+          mkdir -p "$tmp"
+          trap 'rm -rf "$tmp"' EXIT
+          base='https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/extreme_wind/historical'
+          for id in 00433 01262 03379; do
+            name="10minutenwerte_extrema_wind_${id}_20000101_20091231_hist.zip"
+            curl --fail --silent --show-error --noproxy '*' \
+              --proto '=https' --proto-redir '=https' --connect-timeout 20 \
+              --max-time 60 --retry 0 --max-filesize 4000000 \
+              --output "$tmp/$name" "$base/$name"
+          done
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from scripts.dwd_kyrill_2007_station_validity_v0 import compare_observation_archive_metadata
+          root = Path(os.environ['RUNNER_TEMP']) / 'dwd-kyrill-historical-member-comparison'
+          source = Path('docs/research/evidence/dwd-kyrill-2007-three-station-history-source-receipt-20261106.md').read_text(encoding='utf-8')
+          fence = chr(96) * 3
+          nl = chr(10)
+          reviewed = json.loads(source.split(fence + 'json' + nl, 1)[1].split(nl + fence, 1)[0])
+          for receipt in reviewed['stations']:
+              station = receipt['station_id']
+              raw = (root / f'10minutenwerte_extrema_wind_{station}_20000101_20091231_hist.zip').read_bytes()
+              result = compare_observation_archive_metadata(raw, station=station, receipt=receipt)
+              print('DWD_HISTORICAL_MEMBER_COMPARISON ' + json.dumps(result, sort_keys=True))
+          PY
       - name: Acquire exactly three original DWD station metadata ZIPs and inspect shape
         shell: bash
         run: |

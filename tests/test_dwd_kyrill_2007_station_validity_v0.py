@@ -35,6 +35,25 @@ def fake(station,*,geo=None,device=None,parameter=None):
  return z.getvalue()
 
 class TestKyrill2007StationHistory(unittest.TestCase):
+ def test_observation_metadata_comparison_does_not_promote_archive(self):
+  from scripts.dwd_kyrill_2007_station_validity_v0 import compare_observation_archive_metadata
+  station='00433'
+  raw=fake(station)
+  with ZipFile(io.BytesIO(raw)) as z:
+   expected=hashlib.sha256(z.read(f'Metadaten_Geographie_{station}.txt')).hexdigest()
+  receipt={'station_id':station,'source_geography_member_sha256':expected,
+           'source_maxwind_device_member_sha256':'0'*64,'source_parameter_member_sha256':'0'*64}
+  module='scripts.dwd_kyrill_2007_station_validity_v0.OBSERVATION_ARCHIVE_PINS'
+  with patch(module,{station:(len(raw),hashlib.sha256(raw).hexdigest())}):
+   result=compare_observation_archive_metadata(raw,station=station,receipt=receipt)
+   self.assertEqual(result['historical_member_comparison'],
+                    {'geography':'identical','device':'different','parameter':'different'})
+   self.assertFalse(result['all_three_members_identical'])
+   self.assertFalse(result['original_metadata_zip_recovered'])
+   self.assertFalse(result['scientific_model_admitted'])
+   with self.assertRaisesRegex(DWDStationHistoryBlocked,'identity drift'):
+    compare_observation_archive_metadata(raw+b'x',station=station,receipt=receipt)
+
  def test_date_validation(self):
   self.assertEqual(_date('20070118'),'20070118')
   for x in ('20070230','2007111','abc10101','200701180','2007011x'):

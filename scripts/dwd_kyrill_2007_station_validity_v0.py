@@ -176,6 +176,48 @@ def validate_station_metadata(raw: bytes, *, station: str, override_digest: str 
         }
 
 
+# Already replayed observation archives, separate from mutable metadata ZIPs.
+OBSERVATION_ARCHIVE_PINS = {
+    '00433': (2292326, '56d4e4d64958ca1dc926af58dabed796c550e2ff4969f81868cfb797b1ed891e'),
+    '01262': (2293243, 'ca273211d92b48449c1e92e140a3b6c5b4c99999307aa1ef2fad4fcb6c486fca'),
+    '03379': (2643542, '4a5abf0fdfbf073cee91179f018863e871a496e23199d8c9476d96ff934f0ff7'),
+}
+
+
+def compare_observation_archive_metadata(raw: bytes, *, station: str, receipt: dict) -> dict:
+    """Check exact historical member identities without reading measurement rows."""
+    if station not in OBSERVATION_ARCHIVE_PINS or receipt.get('station_id') != station:
+        raise DWDStationHistoryBlocked('unreviewed observation archive station')
+    size, digest = OBSERVATION_ARCHIVE_PINS[station]
+    if type(raw) is not bytes or len(raw) != size or sha256(raw).hexdigest() != digest:
+        raise DWDStationHistoryBlocked('observation archive identity drift')
+    targets = (
+        ('geography', f'Metadaten_Geographie_{station}.txt', 'source_geography_member_sha256'),
+        ('device', f'Metadaten_Geraete_Windgeschwindigkeit_Maxwind_{station}.txt', 'source_maxwind_device_member_sha256'),
+        ('parameter', f'Metadaten_Parameter_{station}.txt', 'source_parameter_member_sha256'),
+    )
+    members = {}
+    with ZipFile(BytesIO(raw)) as archive:
+        if len(archive.infolist()) > 128:
+            raise DWDStationHistoryBlocked('unbounded observation archive directory')
+        for label, name, key in targets:
+            matches = [info for info in archive.infolist() if info.filename == name]
+            if not matches:
+                members[label] = 'absent'
+                continue
+            if len(matches) != 1 or not 0 < matches[0].file_size <= 200000:
+                raise DWDStationHistoryBlocked('ambiguous or unbounded metadata member')
+            with archive.open(matches[0]) as member:
+                content = member.read(200001)
+            if len(content) != matches[0].file_size:
+                raise DWDStationHistoryBlocked('metadata member size mismatch')
+            members[label] = ('identical' if sha256(content).hexdigest() == receipt[key] else 'different')
+    return {'station_id': station, 'observation_archive_sha256': digest,
+            'historical_member_comparison': members,
+            'all_three_members_identical': all(v == 'identical' for v in members.values()),
+            'original_metadata_zip_recovered': False, 'scientific_model_admitted': False}
+
+
 def main() -> int:
     p=argparse.ArgumentParser(description=__doc__)
     for station in STATIONS:p.add_argument('--zip-'+station,required=True,type=Path)
