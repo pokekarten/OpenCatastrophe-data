@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import io
 import hashlib
+import json
+from unittest.mock import patch
 import unittest
 import urllib.error
 import zlib
@@ -14,7 +16,7 @@ from research_runners.noaa_michael_stac_preflight_v0 import STACPreflightError
 
 from research_runners.noaa_michael_exact_alpha_live_v0 import (
     SourceAlphaProbeError, TIFF_URL, fetch_range, measure_alpha,
-    stac_failure_fingerprint, stac_failure_code,
+    stac_failure_fingerprint, stac_failure_code, normalize_pinned_stac_alias, SOURCE_ID,
 )
 
 W = 512
@@ -117,6 +119,29 @@ class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
                 self.assertNotIn(secret, repr(report))
                 self.assertNotIn("token=bad", repr(report))
                 self.assertFalse(report["source_admitted"])
+
+    def test_alias_normalization_requires_exact_bytes_and_single_expected_href(self):
+        module = "research_runners.noaa_michael_exact_alpha_live_v0"
+        item = {"id": SOURCE_ID, "stac_version": "1.1.0",
+                "assets": {"alternate": {"href": TIFF_URL}}}
+        raw = json.dumps(item).encode()
+        self.assertEqual(normalize_pinned_stac_alias(raw), (item, False))
+        with patch(module + ".PINNED_ALIAS_STAC_SIZE", len(raw)), patch(
+                module + ".PINNED_ALIAS_STAC_SHA256", hashlib.sha256(raw).hexdigest()):
+            normalized, applied = normalize_pinned_stac_alias(raw)
+            self.assertTrue(applied)
+            self.assertEqual(normalized["assets"], {SOURCE_ID: {"href": TIFF_URL}})
+            self.assertFalse(normalize_pinned_stac_alias(raw + b" ")[1])
+        for bad in (
+            {**item, "id": "other"},
+            {**item, "stac_version": "1.0.0"},
+            {**item, "assets": {"x": {"href": TIFF_URL + "?bad=1"}}},
+            {**item, "assets": {"x": {"href": TIFF_URL}, "y": {}}},
+        ):
+            data = json.dumps(bad).encode()
+            with self.subTest(case=bad), patch(module + ".PINNED_ALIAS_STAC_SIZE", len(data)), patch(
+                    module + ".PINNED_ALIAS_STAC_SHA256", hashlib.sha256(data).hexdigest()):
+                self.assertEqual(normalize_pinned_stac_alias(data), (bad, False))
 
     def test_stac_fingerprint_rejects_unknown_tokens_and_oversize(self):
         report = stac_failure_fingerprint(b"{}", {

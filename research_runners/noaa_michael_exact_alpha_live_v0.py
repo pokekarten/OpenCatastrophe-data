@@ -27,6 +27,9 @@ SOURCE_ID = "20181011aC0853300w302100n"
 ROOT = "https://coastalimagery.blob.core.windows.net/digitalcoast/HurricaneMichael_2018_8883/"
 STAC_URL = ROOT + "stac/" + SOURCE_ID + ".json"
 TIFF_URL = ROOT + SOURCE_ID + ".tif"
+# Exact original reply observed in run 47940190308/job 147051355396.
+PINNED_ALIAS_STAC_SIZE = 7193
+PINNED_ALIAS_STAC_SHA256 = "739704157f338571c19b606b08298d0be3d15b0863e351d9d44e7a3b28b76a46"
 TARGETS = (324, 344)
 BYTES_CAP = 1024 * 1024
 CANONICAL_WIDTH = 9340
@@ -232,6 +235,25 @@ def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
     }
 
 
+def normalize_pinned_stac_alias(raw: bytes) -> tuple[Any, bool]:
+    """Normalize only the exact independently observed single-asset reply."""
+    item = json.loads(raw)
+    if (len(raw) != PINNED_ALIAS_STAC_SIZE
+        or hashlib.sha256(raw).hexdigest() != PINNED_ALIAS_STAC_SHA256
+        or type(item) is not dict or item.get("id") != SOURCE_ID
+        or item.get("stac_version") != "1.1.0"):
+        return item, False
+    assets = item.get("assets")
+    if type(assets) is not dict or len(assets) != 1 or SOURCE_ID in assets:
+        return item, False
+    asset = next(iter(assets.values()))
+    if type(asset) is not dict or asset.get("href") != TIFF_URL:
+        return item, False
+    # In-memory key projection only. Original byte hash is retained;
+    # every other STAC, IFD and TIFF condition still applies.
+    return {**item, "assets": {SOURCE_ID: asset}}, True
+
+
 def run_bounded_original_probe() -> dict[str, Any]:
     """Opt-in online original source audit; never called in test discovery."""
     request = urllib.request.Request(
@@ -247,7 +269,7 @@ def run_bounded_original_probe() -> dict[str, Any]:
     if len(raw) > 200_000:
         raise SourceAlphaProbeError("unbounded source STAC JSON")
     try:
-        item = json.loads(raw)
+        item, alias_normalized = normalize_pinned_stac_alias(raw)
     except (ValueError, TypeError) as exc:
         raise SourceAlphaProbeError("source STAC JSON not parseable") from exc
     try:
@@ -294,6 +316,8 @@ def run_bounded_original_probe() -> dict[str, Any]:
     return {
         "profile": "noaa_michael_live_two_source_block_alpha_v0",
         "original_source_id": SOURCE_ID,
+        "original_stac_sha256": hashlib.sha256(raw).hexdigest(),
+        "pinned_stac_asset_key_alias_normalized": alias_normalized,
         "original_first_ifd_sha256": hashlib.sha256(header).hexdigest(),
         "http206_reported_total_file_length": total,
         "source_etag_present": bool(etag),
