@@ -14,22 +14,27 @@ LIMIT = 80 * 1024 * 1024
 
 
 def acquire(url, path, limit):
+    """Stream a bounded response and remove incomplete files on any failure."""
     digest = hashlib.sha256()
     count = 0
-    with urllib.request.urlopen(url, timeout=30) as response, path.open('wb') as out:
-        if response.geturl() != url:
-            raise ValueError('Unexpected redirect')
-        declared = response.headers.get('Content-Length')
-        if declared is not None and int(declared) > limit:
-            raise ValueError('Declared size exceeds limit')
-        while chunk := response.read(65536):
-            count += len(chunk)
-            if count > limit:
-                raise ValueError('Downloaded size exceeds limit')
-            digest.update(chunk)
-            out.write(chunk)
-        if declared is not None and count != int(declared):
-            raise ValueError('Incomplete response')
+    try:
+        with urllib.request.urlopen(url, timeout=30) as response, path.open('wb') as out:
+            if response.geturl() != url:
+                raise ValueError('Unexpected redirect')
+            declared = response.headers.get('Content-Length')
+            if declared is not None and int(declared) > limit:
+                raise ValueError('Declared size exceeds limit')
+            while chunk := response.read(65536):
+                count += len(chunk)
+                if count > limit:
+                    raise ValueError('Downloaded size exceeds limit')
+                digest.update(chunk)
+                out.write(chunk)
+            if declared is not None and count != int(declared):
+                raise ValueError('Incomplete response')
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
     return {'size_bytes': count, 'sha256': digest.hexdigest()}
 
 
