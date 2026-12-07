@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import urllib.request
 import zlib
@@ -188,6 +189,40 @@ def stac_failure_code(error: STACPreflightError) -> str:
     return "unclassified_validation_failure"
 
 
+def transform_diagnostic(asset: dict[str, Any], bbox: Any) -> dict[str, bool]:
+    """Report only structural comparisons, never raw geographic coordinates."""
+    transform, shape = asset.get("proj:transform"), asset.get("proj:shape")
+    def numbers(value, length):
+        if type(value) is not list or len(value) != length:
+            return False
+        try:
+            return all(type(x) in (int, float) and math.isfinite(x) for x in value)
+        except OverflowError:
+            return False
+    valid = numbers(transform, 6)
+    valid_shape = (type(shape) is list and len(shape) == 2
+                   and all(type(x) is int and 1 <= x <= 20000 for x in shape))
+    valid_bbox = numbers(bbox, 4)
+    result = {"transform_six_finite_numbers": valid,
+              "transform_valid_shape": valid_shape,
+              "transform_valid_bbox": valid_bbox}
+    for label in ("gdal", "matrix"):
+        orientation = matches = False
+        if valid:
+            vals = transform if label == "gdal" else [
+                transform[i] for i in (2, 0, 1, 5, 3, 4)]
+            x, dx, rx, y, ry, dy = vals
+            orientation = (0 < dx < 0.001 and -0.001 < dy < 0
+                           and abs(rx) < 1e-12 and abs(ry) < 1e-12)
+            if orientation and valid_shape and valid_bbox:
+                rows, cols = shape
+                matches = all(abs(a-b) <= 1e-4 for a,b in zip(
+                    (x, y + rows*dy, x + cols*dx, y), bbox))
+        result[label + "_orientation_matches"] = orientation
+        result[label + "_bbox_matches"] = matches
+    return result
+
+
 def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
     """Bounded, non-content diagnostic for an unaccepted original STAC reply.
 
@@ -209,6 +244,7 @@ def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
     projection = exact_asset if type(exact_asset) is dict else {}
     # Emit only allowlisted comparisons, never raw projection strings or URLs.
     return {
+        **transform_diagnostic(projection, obj.get("bbox")),
         "sole_asset_media_type_exact_tiff": projection.get("type") == "image/tiff",
         "sole_asset_media_type_tiff_with_parameters": (
             type(projection.get("type")) is str

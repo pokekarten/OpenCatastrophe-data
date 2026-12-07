@@ -191,6 +191,29 @@ class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
             with self.assertRaises(STACPreflightError):
                 preflight(normalized)
 
+    def test_affine_diagnostic_distinguishes_orientation_from_bbox(self):
+        from tests.test_noaa_michael_stac_preflight_v0 import fixture
+        from research_runners.noaa_michael_exact_alpha_live_v0 import transform_diagnostic
+        item = fixture()
+        asset = item["assets"][item["id"]]
+        good = transform_diagnostic(asset, item["bbox"])
+        self.assertTrue(good["gdal_orientation_matches"])
+        self.assertTrue(good["gdal_bbox_matches"])
+        x, dx, rx, y, ry, dy = asset["proj:transform"]
+        asset["proj:transform"] = [dx, rx, x, ry, dy, y]
+        alternate = transform_diagnostic(asset, item["bbox"])
+        self.assertTrue(alternate["matrix_orientation_matches"])
+        self.assertTrue(alternate["matrix_bbox_matches"])
+        self.assertFalse(alternate["gdal_orientation_matches"])
+        asset["proj:transform"][2] += 1
+        shifted = transform_diagnostic(asset, item["bbox"])
+        self.assertTrue(shifted["matrix_orientation_matches"])
+        self.assertFalse(shifted["matrix_bbox_matches"])
+        asset["proj:transform"] = ["untrusted"] * 6
+        invalid = transform_diagnostic(asset, item["bbox"])
+        self.assertFalse(invalid["transform_six_finite_numbers"])
+        self.assertTrue(all(type(v) is bool for v in invalid.values()))
+
     def test_projection_diagnostic_is_boolean_only(self):
         item = {"assets": {"alternate": {"href": TIFF_URL,
                 "type": "image/tiff; application=geotiff",
