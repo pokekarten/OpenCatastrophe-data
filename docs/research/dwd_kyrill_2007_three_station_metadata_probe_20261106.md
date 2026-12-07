@@ -49,5 +49,22 @@ retained). The candidate path checks the historical field values and
 separately marks unit-spelling review required, never asserts original
 historical byte equivalence or model admission. Unknown new versions are
 reported as unreviewed. The strict historical source gate still fails when
-its exact archive is unavailable. The December 7 candidate field checks
-have not yet completed against original bytes. No raw bytes or admission.
+its exact archive is unavailable. The December 7 candidate field checks subsequently completed against the
+original bytes in [run 47943023406, job 147061162042](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47943023406/job/147061162042)
+at 23:18 UTC on 2026-12-07. All three station-specific candidate digests
+matched and all three returned fields_match=True, source_admitted=False.
+
+| Station | ZIP bytes | Geography member vs November | Device member vs November | Parameter member vs November |
+|---|---:|---|---|---|
+| 00433 | 10047 | identical | changed | changed |
+| 01262 | 9419 | identical | changed | changed |
+| 03379 | 9116 | identical | changed | changed |
+
+The unit-token diagnostic for each station reported an identical five-character
+token hash (ffc4b76c4dcde61acf84be9a0903060ddd8e382ca85d3a8d4c5a8b57647ea137).
+This is not a new independent unit-conversion proof. The final strict historical
+replay still failed. The candidate results must not be used to replace the
+November receipt, infer complete historical-byte equivalence, or calibrate wind
+losses. Next step: recover the exact November archives from an authorized
+versioned archive, or establish a separately reviewed new source contract.
+No raw bytes or admission.
