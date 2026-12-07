@@ -143,6 +143,26 @@ class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
                     module + ".PINNED_ALIAS_STAC_SHA256", hashlib.sha256(data).hexdigest()):
                 self.assertEqual(normalize_pinned_stac_alias(data), (bad, False))
 
+    def test_pinned_alias_media_type_normalization_preserves_projection_gate(self):
+        module = "research_runners.noaa_michael_exact_alpha_live_v0"
+        for media, epsg, expected in (
+            ("image/tiff; application=geotiff", 4326, "image/tiff"),
+            ("image/png; application=geotiff", 4326, "image/png; application=geotiff"),
+            ("image/tiff; application=geotiff", 32616, "image/tiff; application=geotiff"),
+            ("image/tiff; application=geotiff", "4326", "image/tiff; application=geotiff"),
+        ):
+            item = {"id": SOURCE_ID, "stac_version": "1.1.0", "assets": {
+                "alternate": {"href": TIFF_URL, "type": media, "proj:epsg": epsg}}}
+            raw = json.dumps(item).encode()
+            with self.subTest(media=media, epsg=epsg), patch(
+                    module + ".PINNED_ALIAS_STAC_SIZE", len(raw)), patch(
+                    module + ".PINNED_ALIAS_STAC_SHA256", hashlib.sha256(raw).hexdigest()):
+                normalized, applied = normalize_pinned_stac_alias(raw)
+                self.assertTrue(applied)
+                self.assertEqual(normalized["assets"][SOURCE_ID]["type"], expected)
+                self.assertEqual(normalized["assets"][SOURCE_ID]["proj:epsg"], epsg)
+                self.assertEqual(json.loads(raw), item)
+
     def test_projection_diagnostic_is_boolean_only(self):
         item = {"assets": {"alternate": {"href": TIFF_URL,
                 "type": "image/tiff; application=geotiff",

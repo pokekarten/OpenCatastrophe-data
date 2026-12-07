@@ -263,8 +263,14 @@ def normalize_pinned_stac_alias(raw: bytes) -> tuple[Any, bool]:
     asset = next(iter(assets.values()))
     if type(asset) is not dict or asset.get("href") != TIFF_URL:
         return item, False
-    # In-memory key projection only. Original byte hash is retained;
-    # every other STAC, IFD and TIFF condition still applies.
+    # Exact original SHA, single href and integer EPSG gate the projection.
+    # Run 47942537442 confirmed a parameterized image/tiff media type.
+    # The media-type essence is unchanged; do not normalize other MIME types
+    # or accept a changed projection. Preserve the original receipt hash.
+    media = asset.get("type")
+    if (type(media) is str and media.split(";", 1)[0].strip() == "image/tiff"
+            and type(asset.get("proj:epsg")) is int and asset["proj:epsg"] == 4326):
+        asset = {**asset, "type": "image/tiff"}
     return {**item, "assets": {SOURCE_ID: asset}}, True
 
 
