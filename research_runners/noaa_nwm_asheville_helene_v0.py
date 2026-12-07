@@ -114,7 +114,9 @@ def replay(continuous, annual, t21, t22):
     observations = usgs.benchmark(continuous, annual, include_series=True)
     modeled = (model_payload(t21, T21), model_payload(t22, T22))
     return {"gauge": usgs.SITE, "noaa_nwm_comid": REACH, "nwm_version": "v3.0",
-            "source_variant": "analysis_assim_no_da",
+            "source_variant": "analysis_and_assimilation",
+            "target_reach_nudge_zero_only": True,
+            "assimilation_independence_established": False,
             "model_object_sha256": [T21.sha, T22.sha],
             "usgs_original_response_sha256": observations["original_response_sha256"],
             "usgs_canonical_values_sha256": observations["canonical_values_sha256"],
