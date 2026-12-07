@@ -16,6 +16,16 @@ class TestProbe(unittest.TestCase):
             p=Path(d)/'tile.tif';p.write_bytes(data);return inspect_tiff(p)
     def test_little_endian(self): self.assertEqual(self.check_bytes(self.fixture())['width'],3600)
     def test_big_endian(self): self.assertEqual(self.check_bytes(self.fixture(order='>'))['height'],3600)
+    def test_missing_height_tag_is_validation_error(self):
+        data = (b'II' + struct.pack('<HIH', 42, 8, 1)
+                + struct.pack('<HHII', 256, 4, 1, 3600) + b'\0'*4)
+        with self.assertRaisesRegex(ValueError, 'Missing required TIFF tag 257'):
+            self.check_bytes(data)
+    def test_missing_width_tag_is_validation_error(self):
+        data = (b'II' + struct.pack('<HIH', 42, 8, 1)
+                + struct.pack('<HHII', 257, 4, 1, 3600) + b'\0'*4)
+        with self.assertRaisesRegex(ValueError, 'Missing required TIFF tag 256'):
+            self.check_bytes(data)
     def test_reject_90m(self):
         with self.assertRaises(ValueError): self.check_bytes(self.fixture(1200,1200))
     def test_reject_html(self):
