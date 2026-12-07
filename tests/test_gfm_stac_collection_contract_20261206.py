@@ -8,7 +8,7 @@ from research_runners.gfm_stac_collection_contract_20261206 import inspect, LAYE
 
 def fixture():
     return {"id": "GFM", "type": "Collection", "stac_version": "1.0.0", "license": "other",
-            "links": [{"rel": "license", "href": "https://example.org/terms"},
+            "links": [{"rel": "license", "href": "https://global-flood.emergency.copernicus.eu/terms-of-service/"},
                       {"rel": "items", "href": "https://stac.eodc.eu/api/v1/collections/GFM/items"}],
             "item_assets": {k: {"type": "image/tiff; application=geotiff; profile=cloud-optimized"} for k in LAYERS}}
 
@@ -117,9 +117,21 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "collection license"):
             inspect(json.dumps(x).encode())
 
+    def test_foreign_license_host_rejected(self):
+        x = fixture()
+        x["links"][0]["href"] = "https://attacker.example/fake-license"
+        with self.assertRaisesRegex(ValueError, "license link"):
+            inspect(json.dumps(x).encode())
+
+    def test_official_license_wrong_path_rejected(self):
+        x = fixture()
+        x["links"][0]["href"] = "https://global-flood.emergency.copernicus.eu/terms-of-service/extra"
+        with self.assertRaisesRegex(ValueError, "license link"):
+            inspect(json.dumps(x).encode())
+
     def test_malformed_license_url_rejected(self):
         for href in ("https://", "https://user:pass@example.org/terms",
-                     "https://example.org/terms#fragment", "http://example.org/terms"):
+                     "https://global-flood.emergency.copernicus.eu/terms-of-service/#fragment", "http://example.org/terms"):
             x = fixture()
             x["links"][0]["href"] = href
             with self.subTest(href=href), self.assertRaisesRegex(ValueError, "license link"):
