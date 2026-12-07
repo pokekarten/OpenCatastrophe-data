@@ -65,6 +65,9 @@ class ExactHourTests(unittest.TestCase):
         self.assertEqual(result["usgs_canonical_values_sha256"], "c" * 64)
         self.assertEqual(result["model_object_sha256"], [nwm.T21.sha, nwm.T22.sha])
         self.assertEqual([row["relative_error_pct"] for row in result["matched_exact_hour_observations"]], [10., 25.])
+        self.assertEqual(result["source_variant"], "analysis_and_assimilation")
+        self.assertTrue(result["target_reach_nudge_zero_only"])
+        self.assertFalse(result["assimilation_independence_established"])
         self.assertFalse(result["independent_validation_established"])
         self.assertFalse(result["model_input_admitted"])
 
