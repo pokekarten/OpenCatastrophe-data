@@ -5,16 +5,16 @@ import unittest
 from pathlib import Path
 import numpy as np
 import rasterio
-from rasterio.transform import from_origin
+from rasterio.transform import from_origin, Affine
 from glo30_raster_qc import qc
 
 class RasterTest(unittest.TestCase):
-    def run_fixture(self, value=500, crs='EPSG:4326', west=11, size=3600, masked=False):
+    def run_fixture(self, value=500, crs='EPSG:4326', west=11, size=3600, masked=False, flip_y=False):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/'synthetic.tif'
             a=np.full((size,size),value,dtype='float32')
             if masked: a[0,0]=-9999
-            with rasterio.open(p,'w',driver='GTiff',width=size,height=size,count=1,dtype='float32',crs=crs,transform=from_origin(west,49,1/3600,1/3600),nodata=-9999,compress='deflate') as ds:
+            with rasterio.open(p,'w',driver='GTiff',width=size,height=size,count=1,dtype='float32',crs=crs,transform=(Affine(1/3600,0,west,0,1/3600,48) if flip_y else from_origin(west,49,1/3600,1/3600)),nodata=-9999,compress='deflate') as ds:
                 ds.write(a,1)
             return qc(p)
     def test_mask_and_mean(self):
@@ -22,6 +22,8 @@ class RasterTest(unittest.TestCase):
         self.assertEqual(r['valid_count'],12959999)
         self.assertEqual(r['masked_count'],1)
         self.assertEqual(r['mean'],500)
+    def test_south_up_rejected(self):
+        with self.assertRaisesRegex(ValueError,'orientation'): self.run_fixture(flip_y=True)
     def test_wrong_tile(self):
         with self.assertRaisesRegex(ValueError,'bounds'): self.run_fixture(west=12)
     def test_wrong_shape(self):
