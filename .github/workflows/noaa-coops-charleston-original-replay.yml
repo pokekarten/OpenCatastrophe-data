@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+name: NOAA Charleston pinned original-byte replay (receipt only)
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/noaa-coops-charleston-original-replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noaa-charleston-original-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/noaa-coops-charleston-20261206-1312')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    defaults:
+      run:
+        shell: bash
+        working-directory: research/source_originals/noaa_coops_charleston_20261206
+    steps:
+      - name: Checkout exact source without retained credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Run deterministic offline regressions
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s . -p 'test_*.py' -v
+      - name: Retrieve both pinned public responses temporarily and replay QC
+        run: |
+          set -euo pipefail
+          umask 077
+          root="$(mktemp -d "$RUNNER_TEMP/noaa-charleston.XXXXXX")"
+          trap 'rm -rf -- "$root"' EXIT
+          python acquire_pinned.py "$root" > "$root/pair-receipt.json"
+          python -O validate.py "$root/observations.json" > "$root/observation-receipt.json"
+          python - "$root" <<'PY'
+          import hashlib, json, pathlib, subprocess, sys
+          root = pathlib.Path(sys.argv[1])
+          obs = json.loads((root / "observation-receipt.json").read_text())
+          pair = json.loads((root / "pair-receipt.json").read_text())
+          if obs["rows"] != 240 or pair["rows"] != 240 or pair["model_input_approved"] is not False:
+              raise SystemExit("unexpected QC receipt")
+          receipt = {
+              "source_id": "noaa.coops.water-levels",
+              "station": "8665530",
+              "date": "2024-09-27",
+              "code_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "original_identity": {
+                  key: {"bytes": (root / filename).stat().st_size,
+                        "sha256": hashlib.sha256((root / filename).read_bytes()).hexdigest()}
+                  for key, filename in (("observations", "observations.json"), ("predictions", "predictions.json"))
+              },
+              "observation_qc_rows": obs["rows"],
+              "paired_qc_rows": pair["rows"],
+              "model_input_approved": False,
+              "public_raw_artifact": False,
+              "scientific_model_validation": False
+          }
+          print(json.dumps(receipt, sort_keys=True))
+          PY
