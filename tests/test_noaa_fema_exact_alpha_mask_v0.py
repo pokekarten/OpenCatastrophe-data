@@ -30,6 +30,19 @@ def synth_deflate(predicate) -> bytes:
 
 
 class ExactAlphaRasterGeometryTests(unittest.TestCase):
+    def test_live_prefix_control_queries_keep_default_gate_strict(self):
+        from tests.test_noaa_michael_tiff_header_v0 import synthetic_tiff
+        from research_runners.noaa_fema_exact_alpha_mask_v0 import positive_control_queries
+        from research_runners.noaa_michael_tiff_header_v0 import TIFFHeaderError
+        raw = synthetic_tiff()
+        extended = raw + bytes(4762 - len(raw))
+        block = synth_deflate(lambda x,y: x<9 and y<11)
+        expected = positive_control_queries(raw, block)
+        with self.assertRaises(TIFFHeaderError):
+            positive_control_queries(extended, block)
+        self.assertEqual(positive_control_queries(extended, block, allow_live_prefix=True),
+                         expected)
+
     def test_single_pixel_produces_clockwise_outer_rectangle(self):
         rings, n = polygonize_exact_positive_pixels(
             [b"\x00\x00", b"\x00\x01"]

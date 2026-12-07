@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Research-only exact NOAA alpha-positive raster mask -> FEMA count-only polygon.
 
-Opt-in live command: original single 81,979-byte NOAA TIFF block 324,
-HTTP206/ETag-pinned, plus exactly one FEMA public aggregate POST query.
+Opt-in live command: original NOAA TIFF block 324, bounded HTTP206 ranges
+and source-version checks, plus four FEMA count-only aggregate POST queries.
 No FEMA feature row, feature coordinates, image byte, image derived polygon,
 or building record is logged or committed. A positive count is only a spatial
 point-versus-raster-mask match, NOT an independently validated damage label.
@@ -22,7 +22,7 @@ from research_runners.noaa_michael_exact_alpha_live_v0 import (
     SourceAlphaProbeError, fetch_range, measure_alpha, normalize_pinned_stac_alias,
 )
 from research_runners.noaa_michael_tiff_header_v0 import (
-    TIFFHeaderError, _table, _vals, preflight as tiff_header_preflight,
+    TIFFHeaderError, _table, _vals, _LIVE_HEADER_LEN, preflight as tiff_header_preflight,
 )
 from research_runners.noaa_fema_envelope_overlap_v0 import (
     COHORT_WHERE, FEMA_LAYER, _polygon_from_bbox,
@@ -173,13 +173,15 @@ def polygonize_exact_positive_pixels(mask: list[bytes]) -> tuple[list[list[tuple
 
 
 def build_alpha_mask_query(header: bytes, stac: dict[str, Any],
-                           original_block: bytes) -> dict[str, Any]:
+                           original_block: bytes, *, allow_live_prefix: bool = False,
+                           allow_pinned_nested_self: bool = False) -> dict[str, Any]:
     """Build one public FEMA query spanning exactly source alpha-positive pixels."""
     try:
-        meta = tiff_header_preflight(header, stac)
+        meta = tiff_header_preflight(header, stac, allow_live_prefix=allow_live_prefix,
+                                     allow_pinned_nested_self=allow_pinned_nested_self)
         if meta["tile_id_from_stac_only"] != SOURCE_ID:
             raise ExactAlphaMaskError("unreviewed source tile")
-        tags = _table(header)
+        tags = _table(header, allow_live_prefix=allow_live_prefix)
         if _vals(header,tags,317,3) != (2,) or _vals(header,tags,338,3) != (2,):
             raise ExactAlphaMaskError("unreviewed predictor or alpha band")
         offsets, lengths = _vals(header,tags,324,4),_vals(header,tags,325,4)
@@ -268,13 +270,14 @@ def _rect_query(bbox: list[float]) -> dict[str, str]:
     }
 
 
-def positive_control_queries(header: bytes, original_block: bytes) -> dict[str, dict[str,str]]:
+def positive_control_queries(header: bytes, original_block: bytes, *,
+                             allow_live_prefix: bool = False) -> dict[str, dict[str,str]]:
     """Generate simple correct-source WGS84 positive controls and 2px mask.
 
     Neither the controls nor the exact mask coordinates are emitted into
     logs, the data register, the test fixtures, or any original image file.
     """
-    tags=_table(header)
+    tags=_table(header, allow_live_prefix=allow_live_prefix)
     sx,sy,sz=_vals(header,tags,33550,12)
     px,py,pz,geo_x,geo_y,gz=_vals(header,tags,33922,12)
     audit=measure_alpha(original_block)
@@ -353,21 +356,23 @@ def run_live_once() -> dict[str, Any]:
         if len(raw)>200_000:
             raise ExactAlphaMaskError("NOAA STAC exceeds bounded read")
         stac, alias_normalized=normalize_pinned_stac_alias(raw)
-        header,etag,total=fetch_range(0,4096)
-        tiff_header_preflight(header, stac)
-        tags = _table(header)
+        header,etag,total=fetch_range(0,_LIVE_HEADER_LEN)
+        tiff_header_preflight(header, stac, allow_live_prefix=True,
+                              allow_pinned_nested_self=alias_normalized)
+        tags = _table(header, allow_live_prefix=True)
         off=_vals(header,tags,324,4)[BLOCK]
         length=_vals(header,tags,325,4)[BLOCK]
         block,etag2,total2=fetch_range(off,length,if_match=etag)
         if total2 != total or (etag and etag2 != etag):
             raise ExactAlphaMaskError("NOAA source object version/length drift")
-        result=build_alpha_mask_query(header,stac,block)
+        result=build_alpha_mask_query(header,stac,block,allow_live_prefix=True,
+                                      allow_pinned_nested_self=alias_normalized)
         receipt=result["receipt"]
         # Two independent positive controls must prove the spatial service
         # still returns the one known original FEMA source point for both the
         # original block and the larger alpha-bounding rectangle. They guard
         # against a false zero from wrong source/CRS, permissions or epoch.
-        controls=positive_control_queries(header,block)
+        controls=positive_control_queries(header,block,allow_live_prefix=True)
         original_parent=_public_count_only_post(controls["full_raster_block"])
         bbox_parent=_public_count_only_post(controls["all_positive_alpha_bbox"])
         exact_count=_public_count_only_post(result["query"])
@@ -381,6 +386,9 @@ def run_live_once() -> dict[str, Any]:
             **receipt,
             "source_original_http206_file_total_bytes":total,
             "original_stac_sha256":hashlib.sha256(raw).hexdigest(),
+            "original_first_ifd_range_bytes":len(header),
+            "original_first_ifd_sha256":hashlib.sha256(header).hexdigest(),
+            "declared_stac_self_link_resolution_verified":False,
             "pinned_stac_asset_key_alias_normalized":alias_normalized,
             "full_block_fema_positive_control_count":original_parent,
             "alpha_bbox_fema_positive_control_count":bbox_parent,
