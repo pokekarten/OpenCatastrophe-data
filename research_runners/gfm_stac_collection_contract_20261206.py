@@ -47,6 +47,8 @@ def valid_geotiff_media(value):
 
 def inspect(body):
     obj = json.loads(body)
+    if not isinstance(obj, dict):
+        raise ValueError("GFM STAC collection must be an object")
     if obj.get("type") != "Collection" or obj.get("id") != "GFM" or obj.get("stac_version") != "1.0.0":
         raise ValueError("GFM STAC collection identity/version mismatch")
     if not isinstance(obj.get("license"), str) or not obj["license"].strip():
@@ -56,10 +58,13 @@ def inspect(body):
         raise ValueError("Required science layers absent")
     if any(not isinstance(assets[k], dict) or not valid_geotiff_media(assets[k].get("type", "")) for k in LAYERS):
         raise ValueError("Required layers not GeoTIFF")
-    if not any(x.get("rel") == "license" and valid_license_link(x.get("href", "")) for x in obj.get("links", [])):
+    links = obj.get("links")
+    if not isinstance(links, list) or any(not isinstance(x, dict) for x in links):
+        raise ValueError("GFM STAC links must be a list of objects")
+    if not any(x.get("rel") == "license" and valid_license_link(x.get("href", "")) for x in links):
         raise ValueError("No HTTPS license link")
     if not any(x.get("rel") == "items" and valid_items_link(x.get("href", ""))
-               for x in obj.get("links", [])):
+               for x in links):
         raise ValueError("No HTTPS items link")
     return {"source_id": "copernicus.cems.gfm.v4.1.1", "collection": "GFM",
             "stac_version": obj["stac_version"], "collection_license": obj.get("license"),
