@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 from io import BytesIO
-from research_runners.gfm_stac_collection_contract_20261206 import inspect, LAYERS, fetch
+from research_runners.gfm_stac_collection_contract_20261206 import inspect, LAYERS, fetch, NoRedirect
 
 def fixture():
     return {"id": "GFM", "type": "Collection", "stac_version": "1.0.0", "license": "other",
@@ -83,10 +83,22 @@ class Tests(unittest.TestCase):
                     "https://stac.eodc.eu/api/v1/collections/GFM?token=secret",
                     "http://stac.eodc.eu/api/v1/collections/GFM"):
             response = Response(url)
-            with self.subTest(url=url), patch("research_runners.gfm_stac_collection_contract_20261206.urlopen", return_value=response):
+            with self.subTest(url=url), patch("research_runners.gfm_stac_collection_contract_20261206.build_opener") as opener:
+                opener.return_value.open.return_value = response
                 with self.assertRaisesRegex(ValueError, "redirected"):
                     fetch()
                 self.assertFalse(response.read_called)
+    def test_redirect_rejected_before_target_request(self):
+        from urllib.request import Request
+        from email.message import Message
+        from io import BytesIO
+        headers = Message()
+        headers['Location'] = 'https://other.example/collect'
+        with self.assertRaisesRegex(ValueError, 'redirects are not allowed'):
+            NoRedirect().redirect_request(Request('https://stac.eodc.eu/api/v1/collections/GFM'),
+                                          BytesIO(b''), 302, 'Found', headers,
+                                          'https://other.example/collect')
+
     def test_wrong_media(self):
         x = fixture()
         x["item_assets"]["advisory_flags"]["type"] = "application/json"
