@@ -170,3 +170,26 @@ python -m research_runners.noaa_nwm_asheville_helene_v0 \\
   --t21 /private/noaa-t21.nc --t22 /private/noaa-t22.nc
 python -m unittest tests.test_noaa_nwm_asheville_helene_v0
 ```
+
+
+### Paired-output provenance and current execution boundary (2026-12-07)
+
+The paired JSON now carries both `usgs_original_response_sha256` (two raw provider
+response receipts, in continuous/annual order) and
+`usgs_canonical_values_sha256` (stable time/value identity), alongside the
+two original NOAA object SHA-256 values. These are **different** checks:
+a canonical observation digest cannot authenticate the original HTTP response
+bytes, and raw response hashes cannot by themselves establish scientific
+independence. A deterministic mock-based regression asserts that the receipts
+survive the complete paired-output assembly without treating mock values as
+provider observations. No additional original bytes are committed.
+
+At previous exact head `be9d80ef17383999144b7a178af41785dbcc79d2`,
+[CI run 47730477463](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/47730477463),
+job `146338464730`, installed `netCDF4==1.7.5.1.post1` and actually
+executed all four Asheville test methods, including the packed NetCDF
+regression, with `ok`; 26 specialist tests ran. This is a **prior-head**
+result, not a pass claim for the new provenance changes. The new head must
+complete its own CI before integration. No new USGS/NOAA provider retrieval,
+Neon original sample, independent hydrological holdout, depth mapping or
+model admission is claimed.
