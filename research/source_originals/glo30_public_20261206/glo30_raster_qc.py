@@ -17,8 +17,8 @@ def qc(path):
     with rasterio.open(path) as ds:
         if (ds.width, ds.height, ds.count) != (3600,3600,1):
             raise ValueError("Unexpected raster shape")
-        if ds.crs is None or not ds.crs.is_geographic:
-            raise ValueError("Missing or non-geographic CRS")
+        if ds.crs is None or ds.crs != CRS.from_epsg(4326):
+            raise ValueError("Unexpected CRS (requires EPSG:4326)")
         if ds.transform.b != 0 or ds.transform.d != 0:
             raise ValueError("Rotated raster")
         if not (math.isclose(ds.res[0],1/3600,rel_tol=1e-6) and math.isclose(ds.res[1],1/3600,rel_tol=1e-6)):
