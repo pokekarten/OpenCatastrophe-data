@@ -71,12 +71,12 @@ def _single(data: bytes, tags: dict, tag: int, typ: int) -> int:
     return vals[0]
 
 
-def preflight(header: Any, stac_item: Any) -> dict[str, Any]:
+def preflight(header: Any, stac_item: Any, *, allow_pinned_nested_self: bool = False) -> dict[str, Any]:
     """Compare exact TIFF header fields to an already constrained NOAA item."""
     if type(header) is not bytes:
         raise TIFFHeaderError("original TIFF 4096-byte range must be bytes")
     try:
-        stac = stac_preflight(stac_item)
+        stac = stac_preflight(stac_item, allow_pinned_nested_self=allow_pinned_nested_self)
     except (ValueError, TypeError, KeyError) as exc:
         raise TIFFHeaderError("upstream STAC metadata failed its own gate") from exc
     tags = _table(header)

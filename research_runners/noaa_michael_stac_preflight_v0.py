@@ -57,7 +57,7 @@ def _positive_number(value: Any, label: str) -> float:
     return v
 
 
-def preflight(item: Any) -> dict[str, Any]:
+def preflight(item: Any, *, allow_pinned_nested_self: bool = False) -> dict[str, Any]:
     """Check one source-native item and report only strict non-admission evidence."""
     if type(item) is not dict or not REQUIRED_KEYS <= set(item):
         raise STACPreflightError("STAC item lacks mandatory provider fields")
@@ -149,9 +149,17 @@ def preflight(item: Any) -> dict[str, Any]:
     )):
         raise STACPreflightError("raster geotransform disagrees with declared bbox")
     links = item["links"]
+    expected_self = STAC_ROOT + "stac/" + tile_id + ".json"
+    nested_self = STAC_ROOT + "stac/" + tile_id + "/" + tile_id + ".json"
+    declared_nested = (
+        allow_pinned_nested_self is True
+        and tile_id == "20181011aC0853300w302100n"
+        and item["stac_version"] == "1.1.0"
+    )
     if (type(links) is not list or not any(
         type(x) is dict and x.get("rel") == "self"
-        and x.get("href") == STAC_ROOT + "stac/" + tile_id + ".json"
+        and (x.get("href") == expected_self or
+             (declared_nested and x.get("href") == nested_self))
         for x in links
     )):
         raise STACPreflightError("official STAC item self-link missing")

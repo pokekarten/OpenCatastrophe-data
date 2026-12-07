@@ -342,7 +342,10 @@ def run_bounded_original_probe() -> dict[str, Any]:
     except (ValueError, TypeError) as exc:
         raise SourceAlphaProbeError("source STAC JSON not parseable") from exc
     try:
-        stac_preflight(item)
+        # The independently retrieved, SHA-pinned original declares the
+        # nested same-tile self URI, while acquisition used the flat URI.
+        # Neither URI is rewritten; declared link != verified resolution.
+        stac_preflight(item, allow_pinned_nested_self=alias_normalized)
     except STACPreflightError as exc:
         fingerprint = stac_failure_fingerprint(raw, item)
         fingerprint["validation_failure_code"] = stac_failure_code(exc)
@@ -351,7 +354,7 @@ def run_bounded_original_probe() -> dict[str, Any]:
             json.dumps(fingerprint, sort_keys=True)
         ) from exc
     header, etag, total = fetch_range(0, 4096)
-    identity = header_preflight(header, item)
+    identity = header_preflight(header, item, allow_pinned_nested_self=alias_normalized)
     if identity["tile_id_from_stac_only"] != SOURCE_ID:
         raise SourceAlphaProbeError("original source TIFF id drift")
     tags = _table(header)
@@ -387,6 +390,10 @@ def run_bounded_original_probe() -> dict[str, Any]:
         "original_source_id": SOURCE_ID,
         "original_stac_sha256": hashlib.sha256(raw).hexdigest(),
         "pinned_stac_asset_key_alias_normalized": alias_normalized,
+        "declared_stac_self_link_resolution_verified": False,
+        "declared_stac_self_link_matches_fetch_uri": any(
+            type(link) is dict and link.get("rel") == "self" and link.get("href") == STAC_URL
+            for link in item["links"]),
         "original_first_ifd_sha256": hashlib.sha256(header).hexdigest(),
         "http206_reported_total_file_length": total,
         "source_etag_present": bool(etag),

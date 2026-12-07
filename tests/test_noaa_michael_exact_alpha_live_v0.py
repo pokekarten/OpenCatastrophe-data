@@ -191,6 +191,27 @@ class NOAAOriginalAlphaLiveOfflineTests(unittest.TestCase):
             with self.assertRaises(STACPreflightError):
                 preflight(normalized)
 
+    def test_nested_declared_self_link_requires_explicit_pinned_context(self):
+        from tests.test_noaa_michael_stac_preflight_v0 import fixture
+        from research_runners.noaa_michael_stac_preflight_v0 import preflight
+        item = fixture()
+        asset = item["assets"].pop(item["id"])
+        item["id"] = SOURCE_ID
+        item["stac_version"] = "1.1.0"
+        asset["href"] = TIFF_URL
+        item["assets"] = {SOURCE_ID: asset}
+        nested = TIFF_URL.replace(SOURCE_ID + ".tif", "stac/" + SOURCE_ID + "/" + SOURCE_ID + ".json")
+        item["links"] = [{"rel": "self", "href": nested}]
+        with self.assertRaisesRegex(STACPreflightError, "self-link missing"):
+            preflight(item)
+        self.assertTrue(preflight(item, allow_pinned_nested_self=True)["source_item_metadata_valid"])
+        self.assertEqual(item["links"][0]["href"], nested)
+        for bad in (nested + "?x=1", nested.replace("https://", "http://"),
+                    nested.replace(SOURCE_ID + ".json", "other.json")):
+            item["links"][0]["href"] = bad
+            with self.assertRaisesRegex(STACPreflightError, "self-link missing"):
+                preflight(item, allow_pinned_nested_self=True)
+
     def test_matrix_order_correction_does_not_hide_later_strict_rejection(self):
         from tests.test_noaa_michael_stac_preflight_v0 import fixture
         from research_runners.noaa_michael_stac_preflight_v0 import preflight
