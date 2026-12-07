@@ -31,14 +31,14 @@ than hiding them behind a stable request URL. Raw receipt digests and
 canonical observation identity are intentionally different.
 
 ```sh
-curl -fsS --max-time 20 --max-filesize 32768 \\
-  'https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?f=json&limit=100&monitoring_location_id=USGS-03451500&parameter_code=00060&datetime=2024-09-27T18%3A00%3A00Z%2F2024-09-28T02%3A00%3A00Z' \\
+curl -fsS --max-time 20 --max-filesize 32768 \
+  'https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items?f=json&limit=100&monitoring_location_id=USGS-03451500&parameter_code=00060&datetime=2024-09-27T18%3A00%3A00Z%2F2024-09-28T02%3A00%3A00Z' \
   -o /private/asheville-continuous.json
-curl -fsS --max-time 20 --max-filesize 8192 \\
-  'https://api.waterdata.usgs.gov/ogcapi/v1/collections/peaks/items?f=json&limit=2&monitoring_location_id=USGS-03451500&parameter_code=00060&water_year=2024' \\
+curl -fsS --max-time 20 --max-filesize 8192 \
+  'https://api.waterdata.usgs.gov/ogcapi/v1/collections/peaks/items?f=json&limit=2&monitoring_location_id=USGS-03451500&parameter_code=00060&water_year=2024' \
   -o /private/asheville-peak.json
-python -m research_runners.usgs_asheville_helene_discharge_v0 \\
-  --continuous /private/asheville-continuous.json --annual-peak /private/asheville-peak.json \\
+python -m research_runners.usgs_asheville_helene_discharge_v0 \
+  --continuous /private/asheville-continuous.json --annual-peak /private/asheville-peak.json \
   --include-regular-series
 ```
 
@@ -165,8 +165,8 @@ requests at their exact sizes (do not follow redirects). Use netCDF4
 1.7.5.1.post1, as in the repository's existing NetCDF environment.
 
 ```sh
-python -m research_runners.noaa_nwm_asheville_helene_v0 \\
-  --continuous /private/asheville-continuous.json --annual-peak /private/asheville-peak.json \\
+python -m research_runners.noaa_nwm_asheville_helene_v0 \
+  --continuous /private/asheville-continuous.json --annual-peak /private/asheville-peak.json \
   --t21 /private/noaa-t21.nc --t22 /private/noaa-t22.nc
 python -m unittest tests.test_noaa_nwm_asheville_helene_v0
 ```
