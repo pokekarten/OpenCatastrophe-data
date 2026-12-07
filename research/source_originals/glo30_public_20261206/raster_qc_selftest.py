@@ -22,6 +22,13 @@ class RasterTest(unittest.TestCase):
         self.assertEqual(r['valid_count'],12959999)
         self.assertEqual(r['masked_count'],1)
         self.assertEqual(r['mean'],500)
+    def test_integer_raster_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'integer.tif'
+            a=np.full((3600,3600),500,dtype='int16')
+            with rasterio.open(p,'w',driver='GTiff',width=3600,height=3600,count=1,dtype='int16',crs='EPSG:4326',transform=from_origin(11,49,1/3600,1/3600),nodata=-9999,compress='deflate') as ds:
+                ds.write(a,1)
+            with self.assertRaisesRegex(ValueError,'dtype'): qc(p)
     def test_south_up_rejected(self):
         with self.assertRaisesRegex(ValueError,'orientation'): self.run_fixture(flip_y=True)
     def test_wrong_tile(self):
