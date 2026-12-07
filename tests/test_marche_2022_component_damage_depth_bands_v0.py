@@ -99,6 +99,15 @@ class ComponentFrequencyTests(unittest.TestCase):
         self.assertNotIn("reported_damage_yes", entry)
         self.assertNotIn("surveyed_properties_with_both_values", entry)
 
+    def test_single_hidden_bin_gets_complementary_suppression(self) -> None:
+        pairs = [(Decimal(depth), damage) for depth in ("0.1", "0.8", "1.5")
+                 for damage in [1] * 10 + [0] * 10]
+        pairs += [(Decimal("2.5"), 1)] * 4
+        bins = _summarize(pairs, sector="industrial")["published_depth_bins"]
+        self.assertEqual([x["suppressed"] for x in bins], [False, False, True, True])
+        for item in bins[2:]:
+            self.assertEqual(set(item), {"outside_depth_m", "suppressed"})
+
     def test_rare_positive_suppressed(self) -> None:
         sample = [(Decimal("0.2"), int(i == 0)) for i in range(20)]
         entry = _summarize(sample, sector="residential")["published_depth_bins"][0]
@@ -199,8 +208,16 @@ class PublicAggregateGateTests(unittest.TestCase):
             ):
                 validate_aggregate_report(report)
 
+    def test_rejects_receipt_with_only_one_hidden_bin(self) -> None:
+        report = copy.deepcopy(self.report)
+        bins = report["industrial"]["published_depth_bins"]
+        for i in (1, 2):
+            bins[i] = dict(bins[0], outside_depth_m=DEPTH_BINS[i])
+        with self.assertRaisesRegex(SourceStructureError, "complementary disclosure"):
+            validate_aggregate_report(report)
+
     def test_rejects_total_disclosure_above_frozen_paired_limit(self) -> None:
-        pairs = [(Decimal(depth), damage) for depth in ("0.1", "0.8", "1.5")
+        pairs = [(Decimal(depth), damage) for depth in ("0.1", "0.8", "1.5", "2.5")
                  for damage in [1] * 25 + [0] * 25]
         report = _aggregate_report(_summarize(pairs, sector="industrial"),
                                    self.report["residential"])

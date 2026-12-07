@@ -166,6 +166,12 @@ def _summarize(pairs: list[tuple[Decimal, int]], *, sector: str) -> dict:
             "descriptive_wilson95_lower": round(low, 4),
             "descriptive_wilson95_upper": round(high, 4),
         })
+    # A known sector-wide total makes a single hidden bin reconstructable.
+    # Withhold the last otherwise-disclosable bin as a complementary cell;
+    # do not expose which withheld cell was primary or its counts.
+    if sum(item["suppressed"] for item in published) == 1:
+        index = max(i for i, item in enumerate(published) if not item["suppressed"])
+        published[index] = {"outside_depth_m": DEPTH_BINS[index], "suppressed": True}
     return {
         "sector": sector,
         "outcome_label": SOURCE[sector]["outcome_label"],
@@ -299,6 +305,8 @@ def validate_aggregate_report(report: object) -> None:
                     "descriptive_wilson95_lower": round(low, 4),
                     "descriptive_wilson95_upper": round(high, 4),
                 }
+        if sum(item.get("suppressed") is True for item in bins) == 1:
+            raise SourceStructureError("Single withheld bin permits complementary disclosure")
         if disclosed > config["expected"]["paired"]:
             raise SourceStructureError("Disclosed support exceeds source bounds")
         summaries[sector] = expected

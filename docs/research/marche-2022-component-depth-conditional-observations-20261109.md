@@ -28,18 +28,18 @@ Use fixed half-open external-depth ranges in metres: [0,0.5), [0.5,1), [1,2), [2
 | --- | --- | ---: | ---: | ---: | ---: |
 | Industrial | [0,0.5) | 31 | 26 | 83.87% | 67.37%–92.91% |
 | Industrial | [0.5,1) | 56 | 45 | 80.36% | 68.16%–88.66% |
-| Industrial | [1,2) | 30 | 25 | 83.33% | 66.44%–92.66% |
+| Industrial | [1,2) | suppressed | suppressed | suppressed | suppressed |
 | Industrial | [2,infinity) | suppressed | suppressed | suppressed | suppressed |
 | Residential | [0,0.5) | suppressed | suppressed | suppressed | suppressed |
 | Residential | [0.5,1) | 49 | 11 | 22.45% | 13.02%–35.88% |
 | Residential | [1,2) | 48 | 16 | 33.33% | 21.68%–47.46% |
 | Residential | [2,infinity) | suppressed | suppressed | suppressed | suppressed |
 
-**Suppression rule:** publish a cell only when at least 10 paired properties, at least 3 positives, and at least 3 negatives. No exact suppressed counts or positive totals are published for those cells. Aggregation is data minimization, not an anonymity or commercial-privacy approval.
+**Suppression rule:** publish a cell only when at least 10 paired properties, at least 3 positives, and at least 3 negatives. When exactly one depth bin is withheld, the last otherwise publishable bin is also withheld. The public receipt verifier rejects a single withheld bin. No suppressed counts or positive totals are emitted by the current runner. Aggregation is data minimization, not an anonymity or commercial-privacy approval.
 
-**Disclosure limitation:** Suppressing individual small-bin outputs does not prove anonymity. The already documented sector-wide valid-pair counts and published bins may reveal residual small-bin sizes by subtraction. No per-building IDs, individual outcomes or exact original coordinates are exported; independent privacy and permitted-use review is still required before any downstream release.
+**Disclosure limitation:** Suppressing individual small-bin outputs does not prove anonymity. The earlier public PR history and historical aggregates can still disclose residual small-bin sizes by subtraction. Complementary suppression reduces this direct inference in new output but cannot retract prior disclosures or establish anonymity. No per-building IDs, individual outcomes or exact original coordinates are exported; independent privacy and permitted-use review is still required before any downstream release.
 
-**No monotonicity enforcement:** industry fractions are high and roughly flat/nonmonotone; two sufficiently populated mid-depth residential bins show increasing exterior coating/plaster occurrence. Their descriptive intervals overlap. Do **not** infer causal depth effect, universality, between-sector comparability, or out-of-event validation.
+**No monotonicity enforcement:** the displayed industry fractions are high; two sufficiently populated mid-depth residential bins show increasing exterior coating/plaster occurrence. Their descriptive intervals overlap. Do **not** infer causal depth effect, universality, between-sector comparability, or out-of-event validation.
 
 ## Reproducibility and execution
 
