@@ -116,6 +116,8 @@ def replay(continuous, annual, t21, t22):
     return {"gauge": usgs.SITE, "noaa_nwm_comid": REACH, "nwm_version": "v3.0",
             "source_variant": "analysis_assim_no_da",
             "model_object_sha256": [T21.sha, T22.sha],
+            "usgs_original_response_sha256": observations["original_response_sha256"],
+            "usgs_canonical_values_sha256": observations["canonical_values_sha256"],
             "matched_exact_hour_observations": paired_diagnostics(modeled, dict(observations["regular_series"])),
             "off_grid_annual_peak_context_only": observations["off_grid_annual_peak"],
             "independent_validation_established": False, "model_input_admitted": False}
