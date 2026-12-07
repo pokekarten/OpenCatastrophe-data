@@ -25,6 +25,18 @@ class Tests(unittest.TestCase):
         del x["item_assets"]["exclusion_mask"]
         with self.assertRaisesRegex(ValueError, "layers"):
             inspect(json.dumps(x).encode())
+    def test_malformed_item_assets_fail_closed(self):
+        for malformed in (None, [], "not-an-object"):
+            x = fixture()
+            x["item_assets"] = malformed
+            with self.subTest(malformed=malformed), self.assertRaisesRegex(ValueError, "layers"):
+                inspect(json.dumps(x).encode())
+        for malformed in (None, [], "not-an-object"):
+            x = fixture()
+            x["item_assets"]["exclusion_mask"] = malformed
+            with self.subTest(malformed=malformed), self.assertRaisesRegex(ValueError, "GeoTIFF"):
+                inspect(json.dumps(x).encode())
+
     def test_wrong_version(self):
         x = fixture()
         x["stac_version"] = "0.9.0"
