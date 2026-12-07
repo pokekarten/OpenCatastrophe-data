@@ -110,6 +110,16 @@ jobs:
                   assert candidate['historical_2007_station_sensor_source_join_verified'] is False
                   assert candidate['QN1_data_reclassified_as_QN3'] is False
                   print(f'DWD_DRIFT_2007_JOIN station={station} candidate_pass=True source_admitted=False')
+              # Separate exact candidate version: check historical fields, never
+              # claim historical archive equivalence or scientific admission.
+              try:
+                  newer = validate_station_metadata(raw, station=station, candidate_20261204=True)
+              except (DWDStationHistoryBlocked, MetadataProbeBlocked) as exc:
+                  print(f'DWD_CANDIDATE_20261204 station={station} fields_match=False reason={type(exc).__name__}')
+              else:
+                  assert newer['historical_2007_station_sensor_source_join_verified'] is False
+                  assert newer['scientific_model_admitted'] is False
+                  print(f'DWD_CANDIDATE_20261204 station={station} fields_match=True source_admitted=False')
               with ZipFile(root / f'Meta_Daten_zehn_min_fx_{station}.zip') as z:
                   assert z.testzip() is None, 'DWD metadata ZIP CRC failure'
                   for label, template, key in keys:

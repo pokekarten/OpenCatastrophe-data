@@ -6,6 +6,7 @@ import io
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -114,6 +115,26 @@ class TestSourceUnitDrift(unittest.TestCase):
     # The source pin must independently reject the same synthetic archive.
     with self.assertRaisesRegex(DWDStationHistoryBlocked,'SHA256'):
      validate_station_metadata(raw,station=station)
+
+ def test_separate_candidate_pin_never_promotes_historical_join(self):
+  station='00433'
+  raw=fake(station,parameter=(
+    'Stations_ID;Von_Datum;Bis_Datum;Stationsname;Parameter;Parameterbeschreibung;Einheit\n'
+    '433;20060101;20081231;TEST;FX_10;Maxwind;m/sec\n'))
+  with self.assertRaisesRegex(DWDStationHistoryBlocked,'candidate version SHA256'):
+   validate_station_metadata(raw,station=station,candidate_20261204=True)
+  module='scripts.dwd_kyrill_2007_station_validity_v0.CANDIDATE_20261204_SHA'
+  with patch(module,{station:hashlib.sha256(raw).hexdigest()}):
+   result=validate_station_metadata(raw,station=station,candidate_20261204=True)
+   self.assertTrue(result['candidate_fields_match_reviewed_2007'])
+   self.assertTrue(result['candidate_unit_spelling_review_required'])
+   self.assertFalse(result['historical_2007_station_sensor_source_join_verified'])
+   self.assertFalse(result['scientific_model_admitted'])
+   with self.assertRaisesRegex(DWDStationHistoryBlocked,'candidate version SHA256'):
+    validate_station_metadata(raw,station=station,candidate_20261204=True,
+                              override_digest=hashlib.sha256(raw).hexdigest())
+  with self.assertRaisesRegex(DWDStationHistoryBlocked,'SHA256'):
+   validate_station_metadata(raw,station=station)
 
  def test_missing_parameter_description_rejected(self):
   station='01262'

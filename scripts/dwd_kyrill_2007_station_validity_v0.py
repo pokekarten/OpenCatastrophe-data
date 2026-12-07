@@ -28,6 +28,13 @@ PINNED_SHA = {
     '01262':'a6c3e4bd40b37f26422a6cda5c0be1ebd760d2f1e3343a368953af44dea2684e',
     '03379':'5525ce5656d1231c5eb0ecbe1b4b482f60b84d41262fa0ff22a1f46643da5da3',
 }
+# Separate non-admitting candidate version observed 2026-12-04 in
+# GitHub run 47237664820, job 144720810312. Do not replace historical pins.
+CANDIDATE_20261204_SHA = {
+    '00433':'5c176b6f913d5e99f69cd9af6770325f0526839c8b5074e1dc04ef99dc2e60fd',
+    '01262':'cc2bc59c99d3b24a48bcd97ca1032902a921a01e68569c61cd3a3e36e6388aa2',
+    '03379':'5e4cc86ccbf0e9d7effcea35736e0ee1fa12a21bf45e85276c4f0284f8671504',
+}
 EXPECTED_2007 = {
     '00433':('52.4675','13.4021','47.72','10','Windsensor Classic 4.3303'),
     '01262':('48.3574','11.8078','443.60','10','Windsensor Classic 4.3303 (DWDSYN)'),
@@ -93,11 +100,15 @@ def _on_window(rows: list[list[str]], station: str, idx_from: int, idx_until: in
     return chosen
 
 
-def validate_station_metadata(raw: bytes, *, station: str, override_digest: str | None=None) -> dict:
+def validate_station_metadata(raw: bytes, *, station: str, override_digest: str | None=None,
+                              candidate_20261204: bool=False) -> dict:
     if station not in STATIONS: raise DWDStationHistoryBlocked('unknown source station')
     shape=inspect_original_metadata(raw,station=station)
     digest=sha256(raw).hexdigest()
-    if digest!=(override_digest if override_digest is not None else PINNED_SHA[station]):
+    if candidate_20261204:
+        if override_digest is not None or digest != CANDIDATE_20261204_SHA[station]:
+            raise DWDStationHistoryBlocked('unreviewed candidate version SHA256')
+    elif digest!=(override_digest if override_digest is not None else PINNED_SHA[station]):
         raise DWDStationHistoryBlocked('original station metadata ZIP SHA256 differs from reviewed provider proof')
     prefix=f'Metadaten_Geographie_{station}.txt'
     sensor=f'Metadaten_Geraete_Windgeschwindigkeit_Maxwind_{station}.txt'
@@ -112,7 +123,7 @@ def validate_station_metadata(raw: bytes, *, station: str, override_digest: str 
                         station,1,2,subset='FX_10')[0]
         # Matching the FX_10 identifier is insufficient if its physical unit drifts.
         # Candidate-only replay must fail closed before any source qualification.
-        if param[6] != 'm/s':
+        if param[6] != ('m/sec' if candidate_20261204 else 'm/s'):
             raise DWDStationHistoryBlocked('FX_10 source unit changed from m/s')
         if not param[5].strip() or not inst[9].strip():
             raise DWDStationHistoryBlocked('missing FX_10 description or instrument measurement method')
@@ -140,7 +151,10 @@ def validate_station_metadata(raw: bytes, *, station: str, override_digest: str 
           'maxwind_instrument_interval_start':inst[6],'maxwind_instrument_interval_end':inst[7] or None,
           'FX_10_parameter_interval_start':param[1],'FX_10_parameter_interval_end':param[2] or None,
           'valid_for_complete_2007_01_17_through_2007_01_20':True,
-          'historical_2007_station_sensor_source_join_verified':override_digest is None,
+          'historical_2007_station_sensor_source_join_verified':override_digest is None and not candidate_20261204,
+          **({'candidate_version':'2026-12-04', 'candidate_fields_match_reviewed_2007':True,
+              'candidate_unit_spelling_review_required':True, 'scientific_model_admitted':False}
+             if candidate_20261204 else {}),
           'QN1_data_reclassified_as_QN3':False,
           'historical_DWD_observation_QN1_or_QN3_independently_rechecked_here':False,
           'station_point_identical_to_CLIMK_fictional_marker':False,
