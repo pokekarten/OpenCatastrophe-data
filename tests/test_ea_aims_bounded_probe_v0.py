@@ -46,6 +46,18 @@ class ProbeTests(unittest.TestCase):
         ]}).encode()
         self.assertEqual(inspect_response(raw, "application/geo+json")["feature_count"], 1)
 
+    def test_nonstandard_json_constants_rejected(self):
+        for token in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(token=token):
+                raw = ('{"type":"FeatureCollection","features":[],"bad":' + token + '}').encode()
+                with self.assertRaisesRegex(ValueError, "non-finite JSON"):
+                    inspect_response(raw, "application/geo+json")
+
+    def test_duplicate_json_keys_rejected(self):
+        raw = b'{"type":"FeatureCollection","features":[],"features":[{"type":"Feature","properties":{},"geometry":null}]}'
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            inspect_response(raw, "application/geo+json")
+
     def test_html_rejected(self):
         with self.assertRaises(ValueError): inspect_response(b"<html/>", "text/html")
     def test_wrong_structure_rejected(self):
