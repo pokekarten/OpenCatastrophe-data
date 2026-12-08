@@ -15,6 +15,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 HOST = "environment.data.gov.uk"
 PREFIX = "/spatialdata/spatial-flood-defences-including-standardised-attributes/ogc/features/v1/collections/"
+PROVIDER_PREFIX = "/geoservices/datasets/8e5be50f-d465-11e4-ba9a-f0def148f590/ogc/features/v1/collections/"
 MAX_BYTES = 2_000_000
 
 def valid_coordinates(value):
@@ -96,10 +97,10 @@ def validate_target(url, collection_id):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", collection_id):
         raise ValueError("invalid collection ID")
     p = urlparse(url)
-    expected_path = PREFIX + collection_id + "/items"
+    allowed_paths = {prefix + collection_id + "/items" for prefix in (PREFIX, PROVIDER_PREFIX)}
     if (p.scheme != "https" or p.netloc != HOST or p.fragment
             or p.username is not None or p.password is not None
-            or p.path != expected_path or p.query != "limit=10"):
+            or p.path not in allowed_paths or p.query != "limit=10"):
         raise ValueError("URL or collection ID not allowlisted")
     return collection_id
 
