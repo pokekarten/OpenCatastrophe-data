@@ -22,6 +22,15 @@ class ProbeTests(unittest.TestCase):
         with self.assertRaises(ValueError): inspect_response(b" " * 2000001, "application/json")
     def test_wrong_host_rejected(self):
         with self.assertRaises(ValueError): fetch("https://evil.example/spatialdata/spatial-flood-defences-including-standardised-attributes/ogc/features/v1/collections/x/items?limit=10")
+    def test_noncanonical_authority_rejected(self):
+        base = "https://environment.data.gov.uk/spatialdata/spatial-flood-defences-including-standardised-attributes/ogc/features/v1/collections/x/items?limit=10"
+        for url in (
+            base.replace("environment.data.gov.uk", "environment.data.gov.uk:444"),
+            base.replace("environment.data.gov.uk", "user@environment.data.gov.uk"),
+            base + "#ignored-fragment",
+        ):
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, "allowlisted"):
+                fetch(url)
     def test_redirect_rejected(self):
         from urllib.request import Request
         with self.assertRaisesRegex(ValueError, "redirect"):
