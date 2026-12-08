@@ -20,6 +20,32 @@ class ProbeTests(unittest.TestCase):
                 raw = json.dumps({"type":"FeatureCollection", "features":[{"type":"Feature", "properties":{}, "geometry":{"type":"LineString", "coordinates":coords}}]}).encode()
                 with self.assertRaisesRegex(ValueError, "geometry"):
                     inspect_response(raw, "application/geo+json")
+    def test_geometry_specific_nesting_rejected(self):
+        bad = [
+            ("Point", [[0, 0]]),
+            ("LineString", [0, 0]),
+            ("LineString", [[0, 0]]),
+            ("MultiLineString", [[0, 0], [1, 1]]),
+            ("Polygon", [[[0, 0], [1, 0], [0, 1]]]),
+            ("Polygon", [[[0, 0], [1, 0], [0, 1], [1, 1]]]),
+            ("MultiPolygon", [[[0, 0], [1, 0], [0, 1], [0, 0]]]),
+        ]
+        for kind, coords in bad:
+            with self.subTest(kind=kind, coords=coords):
+                raw = json.dumps({"type": "FeatureCollection", "features": [
+                    {"type": "Feature", "properties": {}, "geometry": {"type": kind, "coordinates": coords}}
+                ]}).encode()
+                with self.assertRaisesRegex(ValueError, "geometry"):
+                    inspect_response(raw, "application/geo+json")
+
+    def test_valid_polygon_accepted(self):
+        raw = json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [
+                [[0, 0], [1, 0], [1, 1], [0, 0]]
+            ]}}
+        ]}).encode()
+        self.assertEqual(inspect_response(raw, "application/geo+json")["feature_count"], 1)
+
     def test_html_rejected(self):
         with self.assertRaises(ValueError): inspect_response(b"<html/>", "text/html")
     def test_wrong_structure_rejected(self):
