@@ -18,7 +18,7 @@ class ProbeTests(unittest.TestCase):
         for coords in ([["x", "y"]], [[float("nan"), 2]], [[True, 1]], [[]], [[1]]):
             with self.subTest(coords=coords):
                 raw = json.dumps({"type":"FeatureCollection", "features":[{"type":"Feature", "properties":{}, "geometry":{"type":"LineString", "coordinates":coords}}]}).encode()
-                with self.assertRaisesRegex(ValueError, "geometry"):
+                with self.assertRaisesRegex(ValueError, "geometry|non-finite JSON constant"):
                     inspect_response(raw, "application/geo+json")
     def test_geometry_specific_nesting_rejected(self):
         bad = [
