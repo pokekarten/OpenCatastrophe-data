@@ -28,7 +28,7 @@ def valid_coordinates(value):
 def valid_geometry_coordinates(kind, coords):
     """Check coordinate nesting and minimal vertex counts per GeoJSON geometry."""
     if kind == "Point":
-        return isinstance(coords, list) and len(coords) >= 2 and valid_coordinates(coords)
+        return (isinstance(coords, list) and len(coords) >= 2 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in coords) and valid_coordinates(coords))
     if kind == "MultiPoint":
         return isinstance(coords, list) and len(coords) >= 1 and all(valid_geometry_coordinates("Point", p) for p in coords)
     if kind == "LineString":
