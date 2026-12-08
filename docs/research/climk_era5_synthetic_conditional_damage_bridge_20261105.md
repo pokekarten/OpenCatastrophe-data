@@ -171,3 +171,18 @@ These are **source-preview reference values**, not newly fetched, hash-proven or
 **Norwegian natural-perils claims study:** Jaison et al. (2024), https://doi.org/10.5194/nhess-24-1341-2024, compares **36 years (1985–2020)** of daily municipality-level insurance claim counts and amounts for **356 municipalities** with NORA3 wind fields. It documents geographic heterogeneity, many zero-claim days, and damage-function uncertainty. The paper is publicly accessible under CC BY 4.0, **but its data-availability statement expressly says the raw insurance claims are proprietary and cannot be shared**. The external NORA3 wind fields are available and some aggregated Norwegian NASK statistics may be public. Treat the original claims as **restricted**, never as an open training CSV or as an implied permission to ingest insurer policy-level records.
 
 **Proposed independent out-of-sample validation, NOT run:** 1) fetch permitted unmodified original HANZE XLSX outside Git and compute actual SHA256; 2) pin NUTS geography/version, original input dates, nominal-vs-2020 EUR units, loss-type flags and original citations for each event/country; 3) hold out all rows with self-described modelled CDS impacts and all circular upstream source chains; 4) independently tie common physical storms to CLIMK/GIS by event dates and paths; 5) evaluate *country-level economic-loss scale only* under genuinely independent, explicitly labelled economic-loss observations. Separately seek legally authorized insurance claims data where available; neither source by itself determines a 24-building joint damage correlation, Zurich market penetration, Gross/Net treaty outcome, annual AAL or OEP/AEP.
+
+
+## Integration boundary (2026-12-08)
+
+The independent CLIMK/ERA5, HANZE and original DWD gust observation research
+is the scope of PR #1361. The historical station metadata ZIP validation and
+its dependent station-to-grid comparison (12 files) are explicitly deferred
+to [issue #1875](https://github.com/pokekarten/OpenCatastrophe-data/issues/1875).
+Their complete implementation, original strict workflow, tests and evidence
+are preserved at commit `2e9d835cb4663b44eed234d19a0ce3903afdbff2` on branch `research/dwd-kyrill-historical-metadata-recovery-20261208`.
+The November archive replay failed; the December 8 comparison matched 35 of
+36 selected fields but did not establish historical byte equivalence.
+No claim from that deferred component is made by this integration. No wind
+or vulnerability calibration, model-input admission, or source rights
+approval follows. Reintegrate that component only after its own acceptance.
