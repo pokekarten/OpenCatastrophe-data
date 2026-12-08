@@ -14,6 +14,12 @@ class ProbeTests(unittest.TestCase):
     def test_unsupported_geometry_rejected(self):
         raw = json.dumps({"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"GeometryCollection","coordinates":[[0,0]]}}]}).encode()
         with self.assertRaisesRegex(ValueError, "geometry"): inspect_response(raw, "application/geo+json")
+    def test_malformed_nested_coordinates_rejected(self):
+        for coords in ([["x", "y"]], [[float("nan"), 2]], [[True, 1]], [[]], [[1]]):
+            with self.subTest(coords=coords):
+                raw = json.dumps({"type":"FeatureCollection", "features":[{"type":"Feature", "properties":{}, "geometry":{"type":"LineString", "coordinates":coords}}]}).encode()
+                with self.assertRaisesRegex(ValueError, "geometry"):
+                    inspect_response(raw, "application/geo+json")
     def test_html_rejected(self):
         with self.assertRaises(ValueError): inspect_response(b"<html/>", "text/html")
     def test_wrong_structure_rejected(self):
