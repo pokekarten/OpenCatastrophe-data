@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 from urllib.parse import urlparse
+import re
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 class NoRedirect(HTTPRedirectHandler):
@@ -80,17 +81,33 @@ def inspect_response(raw, content_type):
             "crs": data.get("crs", "GeoJSON default CRS84; verify service-specific CRS"),
             "status": "research-only; rights and model gates unverified"}
 
-def fetch(url):
+def validate_target(url, collection_id):
+    """Bind the requested collection to a separately verified provider ID."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", collection_id):
+        raise ValueError("invalid collection ID")
     p = urlparse(url)
-    if p.scheme != "https" or p.netloc != HOST or p.fragment or not p.path.startswith(PREFIX) or not p.path.endswith("/items") or p.query != "limit=10":
-        raise ValueError("URL or query not allowlisted")
+    expected_path = PREFIX + collection_id + "/items"
+    if (p.scheme != "https" or p.netloc != HOST or p.fragment
+            or p.username is not None or p.password is not None
+            or p.path != expected_path or p.query != "limit=10"):
+        raise ValueError("URL or collection ID not allowlisted")
+    return collection_id
+
+
+def fetch(url, collection_id):
+    validate_target(url, collection_id)
     with build_opener(NoRedirect).open(Request(url, headers={"Accept": "application/geo+json", "User-Agent": "OpenCatastrophe-data research probe"}), timeout=15) as response:
         if response.status != 200:
             raise ValueError("unexpected HTTP status")
-        return inspect_response(response.read(MAX_BYTES + 1), response.headers.get("Content-Type", ""))
+        receipt = inspect_response(response.read(MAX_BYTES + 1), response.headers.get("Content-Type", ""))
+        receipt["collection_id"] = collection_id
+        receipt["collection_id_verified"] = False  # Independent provider metadata review required
+        return receipt
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", required=True)
+    parser.add_argument("--collection-id", required=True,
+                        help="Exact ID separately checked against official /collections metadata")
     args = parser.parse_args()
-    print(json.dumps({"url": args.url, **fetch(args.url)}, indent=2, sort_keys=True))
+    print(json.dumps({"url": args.url, **fetch(args.url, args.collection_id)}, indent=2, sort_keys=True))
