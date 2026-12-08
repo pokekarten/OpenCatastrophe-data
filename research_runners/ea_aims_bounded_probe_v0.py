@@ -74,11 +74,21 @@ def inspect_response(raw, content_type):
         geometry = feature.get("geometry")
         if geometry is not None and (not isinstance(geometry, dict) or geometry.get("type") not in {"Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"} or not isinstance(geometry.get("coordinates"), list) or not valid_geometry_coordinates(geometry["type"], geometry["coordinates"])):
             raise ValueError("invalid geometry")
+    non_null_geometry_count = sum(f.get("geometry") is not None for f in features)
+    # A successful HTTP/JSON parse is not proof of an original geometry sample.
+    # Fail closed for empty or null-only responses; do not claim a verified CRS.
+    if not features or non_null_geometry_count == 0:
+        raise ValueError("no nonempty original geometry sample")
     return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
             "feature_count": len(features),
+            "nonempty_original_features": True,
+            "non_null_geometry_count": non_null_geometry_count,
+            "geometry_qc_pass": True,
+            "response_crs": data.get("crs"),
+            "crs_verified": False,
             "geometry_types": sorted({f["geometry"]["type"] for f in features if f.get("geometry")}),
             "property_keys": sorted({k for f in features for k in f["properties"]}),
-            "crs": data.get("crs", "GeoJSON default CRS84; verify service-specific CRS"),
+            "crs": "unverified; inspect provider metadata and coordinate reference",
             "status": "research-only; rights and model gates unverified"}
 
 def validate_target(url, collection_id):
