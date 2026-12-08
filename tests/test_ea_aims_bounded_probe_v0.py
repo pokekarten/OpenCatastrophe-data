@@ -58,6 +58,24 @@ class ProbeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
             inspect_response(raw, "application/geo+json")
 
+    def test_empty_and_null_only_are_not_original_geometry_samples(self):
+        for features in ([], [{"type": "Feature", "properties": {}, "geometry": None}]):
+            with self.subTest(features=features):
+                raw = json.dumps({"type": "FeatureCollection", "features": features}).encode()
+                with self.assertRaisesRegex(ValueError, "no nonempty original geometry sample"):
+                    inspect_response(raw, "application/geo+json")
+
+    def test_geometry_receipt_does_not_assert_crs_verified(self):
+        raw = json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [0, 0]}}
+        ]}).encode()
+        receipt = inspect_response(raw, "application/geo+json")
+        self.assertEqual(receipt["non_null_geometry_count"], 1)
+        self.assertTrue(receipt["nonempty_original_features"])
+        self.assertTrue(receipt["geometry_qc_pass"])
+        self.assertFalse(receipt["crs_verified"])
+        self.assertIsNone(receipt["response_crs"])
+
     def test_html_rejected(self):
         with self.assertRaises(ValueError): inspect_response(b"<html/>", "text/html")
     def test_wrong_structure_rejected(self):
