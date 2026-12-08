@@ -82,6 +82,33 @@ class TestKyrill2007StationHistory(unittest.TestCase):
   with self.assertRaisesRegex(DWDStationHistoryBlocked,'unreviewed'):
    compare_candidate_receipt(candidate,historical)
 
+ def test_fresh_unpinned_diagnostic_never_admits_even_if_all_fields_match(self):
+  from scripts.dwd_kyrill_2007_station_validity_v0 import diagnose_current_station_metadata, PINNED_SHA
+  station='00433'
+  raw=fake(station)
+  baseline=validate_station_metadata(raw,station=station,override_digest=hashlib.sha256(raw).hexdigest())
+  baseline.update(source_original_metadata_zip_sha256=PINNED_SHA[station],
+                  historical_2007_station_sensor_source_join_verified=True)
+  def candidate(unit):
+   return fake(station,parameter=(
+    'Stations_ID;Von_Datum;Bis_Datum;Stationsname;Parameter;Parameterbeschreibung;Einheit\n'
+    f'433;20060101;20081231;TEST;FX_10;Maxwind;{unit}\n'))
+  current=candidate('m/sec')
+  result=diagnose_current_station_metadata(current,station=station,historical=baseline)
+  self.assertTrue(result['all_reviewed_fields_equal'])
+  self.assertEqual(result['observed_sha256'],hashlib.sha256(current).hexdigest())
+  self.assertTrue(result['unreviewed_observation'])
+  for key in ('historical_archive_equivalence_verified','scientific_model_admitted',
+              'historical_2007_station_sensor_source_join_verified'):
+   self.assertFalse(result[key])
+  with self.assertRaisesRegex(DWDStationHistoryBlocked,'SHA256'):
+   validate_station_metadata(current,station=station)
+  with self.assertRaisesRegex(DWDStationHistoryBlocked,'source unit changed'):
+   diagnose_current_station_metadata(candidate('km/h'),station=station,historical=baseline)
+  with self.assertRaisesRegex(DWDStationHistoryBlocked,'cannot be combined'):
+   validate_station_metadata(current,station=station,_diagnostic_only=True,
+                             override_digest=hashlib.sha256(current).hexdigest())
+
  def test_date_validation(self):
   self.assertEqual(_date('20070118'),'20070118')
   for x in ('20070230','2007111','abc10101','200701180','2007011x'):
@@ -186,9 +213,9 @@ class TestSourceUnitDrift(unittest.TestCase):
  def test_candidate_versions_are_distinct_and_not_interchangeable(self):
   from scripts.dwd_kyrill_2007_station_validity_v0 import observed_candidate_versions, PINNED_SHA
   versions=observed_candidate_versions()
-  self.assertEqual(set(versions),{'2026-12-04','2026-12-07'})
+  self.assertEqual(set(versions),{'2026-12-04','2026-12-07','2026-12-08'})
   for station in STATIONS:
-   self.assertEqual(len({PINNED_SHA[station],*(x[station] for x in versions.values())}),3)
+   self.assertEqual(len({PINNED_SHA[station],*(x[station] for x in versions.values())}),4)
   raw=fake('00433',parameter=(
     'Stations_ID;Von_Datum;Bis_Datum;Stationsname;Parameter;Parameterbeschreibung;Einheit\n'
     '433;20060101;20081231;TEST;FX_10;Maxwind;m/sec\n'))

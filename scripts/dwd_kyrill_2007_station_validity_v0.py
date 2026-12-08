@@ -121,11 +121,15 @@ def _on_window(rows: list[list[str]], station: str, idx_from: int, idx_until: in
 
 
 def validate_station_metadata(raw: bytes, *, station: str, override_digest: str | None=None,
-                              candidate_version: str | None=None) -> dict:
+                              candidate_version: str | None=None,
+                              _diagnostic_only: bool=False) -> dict:
     if station not in STATIONS: raise DWDStationHistoryBlocked('unknown source station')
     shape=inspect_original_metadata(raw,station=station)
     digest=sha256(raw).hexdigest()
-    if candidate_version is not None:
+    if _diagnostic_only:
+        if candidate_version is not None or override_digest is not None:
+            raise DWDStationHistoryBlocked('diagnostic cannot be combined with source pins')
+    elif candidate_version is not None:
         versions = observed_candidate_versions()
         if (candidate_version not in versions or override_digest is not None
                 or digest != versions[candidate_version][station]):
@@ -145,7 +149,7 @@ def validate_station_metadata(raw: bytes, *, station: str, override_digest: str 
                         station,1,2,subset='FX_10')[0]
         # Matching the FX_10 identifier is insufficient if its physical unit drifts.
         # Candidate-only replay must fail closed before any source qualification.
-        if param[6] != ('m/sec' if candidate_version is not None else 'm/s'):
+        if param[6] != ('m/sec' if candidate_version is not None or _diagnostic_only else 'm/s'):
             raise DWDStationHistoryBlocked('FX_10 source unit changed from m/s')
         if not param[5].strip() or not inst[9].strip():
             raise DWDStationHistoryBlocked('missing FX_10 description or instrument measurement method')
@@ -173,10 +177,12 @@ def validate_station_metadata(raw: bytes, *, station: str, override_digest: str 
           'maxwind_instrument_interval_start':inst[6],'maxwind_instrument_interval_end':inst[7] or None,
           'FX_10_parameter_interval_start':param[1],'FX_10_parameter_interval_end':param[2] or None,
           'valid_for_complete_2007_01_17_through_2007_01_20':True,
-          'historical_2007_station_sensor_source_join_verified':override_digest is None and candidate_version is None,
+          'historical_2007_station_sensor_source_join_verified':override_digest is None and candidate_version is None and not _diagnostic_only,
           **({'candidate_version':candidate_version, 'candidate_fields_match_reviewed_2007':True,
               'candidate_unit_spelling_review_required':True, 'scientific_model_admitted':False}
              if candidate_version is not None else {}),
+          **({'unreviewed_observation':True, 'scientific_model_admitted':False}
+             if _diagnostic_only else {}),
           'QN1_data_reclassified_as_QN3':False,
           'historical_DWD_observation_QN1_or_QN3_independently_rechecked_here':False,
           'station_point_identical_to_CLIMK_fictional_marker':False,
@@ -222,6 +228,24 @@ def compare_candidate_receipt(candidate: dict, historical: dict) -> dict:
             'all_reviewed_fields_equal': not changed,
             'historical_archive_equivalence_verified': False,
             'scientific_model_admitted': False}
+
+
+def diagnose_current_station_metadata(raw: bytes, *, station: str, historical: dict) -> dict:
+    """Compare fresh mutable source bytes; unknown hashes are NEVER admitted."""
+    if (station not in STATIONS or historical.get('station_id') != station
+            or historical.get('source_original_metadata_zip_sha256') != PINNED_SHA[station]
+            or historical.get('historical_2007_station_sensor_source_join_verified') is not True):
+        raise DWDStationHistoryBlocked('unreviewed historical receipt')
+    current = validate_station_metadata(raw, station=station, _diagnostic_only=True)
+    if any(field not in current or field not in historical for field in REVIEWED_STATION_FIELDS):
+        raise DWDStationHistoryBlocked('incomplete historical comparison fields')
+    changed = [field for field in REVIEWED_STATION_FIELDS if current[field] != historical[field]]
+    return {'station_id': station, 'observed_sha256': sha256(raw).hexdigest(),
+            'observed_bytes': len(raw), 'reviewed_fields_compared': len(REVIEWED_STATION_FIELDS),
+            'changed_reviewed_fields': changed, 'all_reviewed_fields_equal': not changed,
+            'historical_archive_equivalence_verified': False,
+            'historical_2007_station_sensor_source_join_verified': False,
+            'unreviewed_observation': True, 'scientific_model_admitted': False}
 
 
 # Already replayed observation archives, separate from mutable metadata ZIPs.

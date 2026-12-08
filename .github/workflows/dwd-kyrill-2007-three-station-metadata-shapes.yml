@@ -148,6 +148,13 @@ jobs:
                          if pins[station] == actual]
               if len(matches) != 1:
                   print(f'DWD_CANDIDATE_VERSION station={station} version=unreviewed source_admitted=False')
+                  from scripts.dwd_kyrill_2007_station_validity_v0 import diagnose_current_station_metadata
+                  try:
+                      diagnostic = diagnose_current_station_metadata(raw, station=station, historical=by_id[station])
+                  except (DWDStationHistoryBlocked, MetadataProbeBlocked) as exc:
+                      print(f'DWD_UNREVIEWED_OBSERVATION station={station} diagnostic_pass=False reason={type(exc).__name__}')
+                  else:
+                      print('DWD_UNREVIEWED_FIELD_COMPARISON ' + json.dumps(diagnostic, sort_keys=True))
               else:
                   version = matches[0]
                   try:
