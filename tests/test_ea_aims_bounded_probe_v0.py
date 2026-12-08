@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import json
 import unittest
-from research_runners.ea_aims_bounded_probe_v0 import inspect_response, fetch
+from research_runners.ea_aims_bounded_probe_v0 import inspect_response, fetch, NoRedirect
 
 class ProbeTests(unittest.TestCase):
     def test_valid(self):
@@ -16,6 +16,10 @@ class ProbeTests(unittest.TestCase):
         with self.assertRaises(ValueError): inspect_response(b" " * 2000001, "application/json")
     def test_wrong_host_rejected(self):
         with self.assertRaises(ValueError): fetch("https://evil.example/spatialdata/spatial-flood-defences-including-standardised-attributes/ogc/features/v1/collections/x/items?limit=10")
+    def test_redirect_rejected(self):
+        from urllib.request import Request
+        with self.assertRaisesRegex(ValueError, "redirect"):
+            NoRedirect().redirect_request(Request("https://environment.data.gov.uk/"), None, 302, "Found", {}, "https://evil.example/steal")
     def test_unbounded_rejected(self):
         with self.assertRaises(ValueError): fetch("https://environment.data.gov.uk/spatialdata/spatial-flood-defences-including-standardised-attributes/ogc/features/v1/collections/x/items?limit=10000")
 if __name__ == "__main__": unittest.main()
