@@ -25,6 +25,26 @@ def valid_coordinates(value):
         return len(value) >= 2 and all(math.isfinite(v) for v in value)
     return all(valid_coordinates(v) for v in value)
 
+def valid_geometry_coordinates(kind, coords):
+    """Check coordinate nesting and minimal vertex counts per GeoJSON geometry."""
+    if kind == "Point":
+        return isinstance(coords, list) and len(coords) >= 2 and valid_coordinates(coords)
+    if kind == "MultiPoint":
+        return isinstance(coords, list) and len(coords) >= 1 and all(valid_geometry_coordinates("Point", p) for p in coords)
+    if kind == "LineString":
+        return isinstance(coords, list) and len(coords) >= 2 and all(valid_geometry_coordinates("Point", p) for p in coords)
+    if kind == "MultiLineString":
+        return isinstance(coords, list) and len(coords) >= 1 and all(valid_geometry_coordinates("LineString", line) for line in coords)
+    if kind == "Polygon":
+        return isinstance(coords, list) and len(coords) >= 1 and all(
+            isinstance(ring, list) and len(ring) >= 4
+            and all(valid_geometry_coordinates("Point", p) for p in ring)
+            and ring[0] == ring[-1] for ring in coords
+        )
+    if kind == "MultiPolygon":
+        return isinstance(coords, list) and len(coords) >= 1 and all(valid_geometry_coordinates("Polygon", p) for p in coords)
+    return False
+
 def inspect_response(raw, content_type):
     if len(raw) > MAX_BYTES:
         raise ValueError("byte cap exceeded")
@@ -40,7 +60,7 @@ def inspect_response(raw, content_type):
         if not isinstance(feature, dict) or feature.get("type") != "Feature" or not isinstance(feature.get("properties"), dict):
             raise ValueError("invalid feature")
         geometry = feature.get("geometry")
-        if geometry is not None and (not isinstance(geometry, dict) or geometry.get("type") not in {"Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"} or not isinstance(geometry.get("coordinates"), list) or not valid_coordinates(geometry["coordinates"])):
+        if geometry is not None and (not isinstance(geometry, dict) or geometry.get("type") not in {"Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"} or not isinstance(geometry.get("coordinates"), list) or not valid_geometry_coordinates(geometry["type"], geometry["coordinates"])):
             raise ValueError("invalid geometry")
     return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
             "feature_count": len(features),
