@@ -31,7 +31,7 @@ def inspect_response(raw, content_type):
         if not isinstance(feature, dict) or feature.get("type") != "Feature" or not isinstance(feature.get("properties"), dict):
             raise ValueError("invalid feature")
         geometry = feature.get("geometry")
-        if geometry is not None and (not isinstance(geometry, dict) or not isinstance(geometry.get("type"), str)):
+        if geometry is not None and (not isinstance(geometry, dict) or geometry.get("type") not in {"Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"} or not isinstance(geometry.get("coordinates"), list) or not geometry["coordinates"]):
             raise ValueError("invalid geometry")
     return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
             "feature_count": len(features),
