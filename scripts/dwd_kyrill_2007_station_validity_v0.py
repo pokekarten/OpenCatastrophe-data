@@ -42,9 +42,18 @@ CANDIDATE_20261207_SHA = {
     '03379':'ec320473abf755690ac1a316464ad47273a7ac620dce41419ec15ab5050da415',
 }
 
+# Original response identities observed in run 48085717048/job 147545523503.
+# Candidate field comparison has not yet been executed for these exact bytes.
+CANDIDATE_20261208_SHA = {
+    '00433':'2acabd0f1a13f98e068e949f43100a7a4a7195be6015c3903acaf9facdf5858b',
+    '01262':'db24cb244dce75366348bbb97c2ae9c5ff17aa4c1d65581b852efb92e47270cf',
+    '03379':'7de7515aed2222b3d81c96ffe0c5bf01a7da9acac0876fa79cdf0a44e9bd8266',
+}
+
 def observed_candidate_versions() -> dict:
     return {'2026-12-04': CANDIDATE_20261204_SHA,
-            '2026-12-07': CANDIDATE_20261207_SHA}
+            '2026-12-07': CANDIDATE_20261207_SHA,
+            '2026-12-08': CANDIDATE_20261208_SHA}
 
 EXPECTED_2007 = {
     '00433':('52.4675','13.4021','47.72','10','Windsensor Classic 4.3303'),
