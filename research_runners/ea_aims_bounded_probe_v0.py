@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Bounded OGC Features original-data probe; never grants model admission."""
+import argparse
+import hashlib
+import json
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+
+HOST = "environment.data.gov.uk"
+PREFIX = "/spatialdata/spatial-flood-defences-including-standardised-attributes/ogc/features/v1/collections/"
+MAX_BYTES = 2_000_000
+
+def inspect_response(raw, content_type):
+    if len(raw) > MAX_BYTES:
+        raise ValueError("byte cap exceeded")
+    if "json" not in content_type.lower():
+        raise ValueError("unexpected content type")
+    data = json.loads(raw)
+    if not isinstance(data, dict) or data.get("type") != "FeatureCollection":
+        raise ValueError("not a FeatureCollection")
+    features = data.get("features")
+    if not isinstance(features, list) or len(features) > 10:
+        raise ValueError("invalid feature count")
+    for feature in features:
+        if not isinstance(feature, dict) or feature.get("type") != "Feature" or not isinstance(feature.get("properties"), dict):
+            raise ValueError("invalid feature")
+        geometry = feature.get("geometry")
+        if geometry is not None and (not isinstance(geometry, dict) or not isinstance(geometry.get("type"), str)):
+            raise ValueError("invalid geometry")
+    return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
+            "feature_count": len(features),
+            "geometry_types": sorted({f["geometry"]["type"] for f in features if f.get("geometry")}),
+            "property_keys": sorted({k for f in features for k in f["properties"]}),
+            "crs": data.get("crs", "GeoJSON default CRS84; verify service-specific CRS"),
+            "status": "research-only; rights and model gates unverified"}
+
+def fetch(url):
+    p = urlparse(url)
+    if p.scheme != "https" or p.hostname != HOST or not p.path.startswith(PREFIX) or not p.path.endswith("/items") or p.query != "limit=10":
+        raise ValueError("URL or query not allowlisted")
+    with urlopen(Request(url, headers={"Accept": "application/geo+json", "User-Agent": "OpenCatastrophe-data research probe"}), timeout=15) as response:
+        if response.status != 200:
+            raise ValueError("unexpected HTTP status")
+        return inspect_response(response.read(MAX_BYTES + 1), response.headers.get("Content-Type", ""))
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--url", required=True)
+    args = parser.parse_args()
+    print(json.dumps({"url": args.url, **fetch(args.url)}, indent=2, sort_keys=True))
