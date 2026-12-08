@@ -23,13 +23,13 @@ def valid_coordinates(value):
     if not isinstance(value, list) or not value:
         return False
     if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value):
-        return len(value) >= 2 and all(math.isfinite(v) for v in value)
+        return 2 <= len(value) <= 3 and all(math.isfinite(v) for v in value)
     return all(valid_coordinates(v) for v in value)
 
 def valid_geometry_coordinates(kind, coords):
     """Check coordinate nesting and minimal vertex counts per GeoJSON geometry."""
     if kind == "Point":
-        return (isinstance(coords, list) and len(coords) >= 2 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in coords) and valid_coordinates(coords))
+        return (isinstance(coords, list) and 2 <= len(coords) <= 3 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in coords) and valid_coordinates(coords))
     if kind == "MultiPoint":
         return isinstance(coords, list) and len(coords) >= 1 and all(valid_geometry_coordinates("Point", p) for p in coords)
     if kind == "LineString":
