@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import urllib.request
 import zlib
@@ -20,13 +21,16 @@ from research_runners.noaa_michael_stac_preflight_v0 import (
     STACPreflightError, preflight as stac_preflight,
 )
 from research_runners.noaa_michael_tiff_header_v0 import (
-    _table, _vals, preflight as header_preflight,
+    _table, _vals, _LIVE_HEADER_LEN, preflight as header_preflight,
 )
 
 SOURCE_ID = "20181011aC0853300w302100n"
 ROOT = "https://coastalimagery.blob.core.windows.net/digitalcoast/HurricaneMichael_2018_8883/"
 STAC_URL = ROOT + "stac/" + SOURCE_ID + ".json"
 TIFF_URL = ROOT + SOURCE_ID + ".tif"
+# Exact original reply observed in run 47940190308/job 147051355396.
+PINNED_ALIAS_STAC_SIZE = 7193
+PINNED_ALIAS_STAC_SHA256 = "739704157f338571c19b606b08298d0be3d15b0863e351d9d44e7a3b28b76a46"
 TARGETS = (324, 344)
 BYTES_CAP = 1024 * 1024
 CANONICAL_WIDTH = 9340
@@ -185,6 +189,40 @@ def stac_failure_code(error: STACPreflightError) -> str:
     return "unclassified_validation_failure"
 
 
+def transform_diagnostic(asset: dict[str, Any], bbox: Any) -> dict[str, bool]:
+    """Report only structural comparisons, never raw geographic coordinates."""
+    transform, shape = asset.get("proj:transform"), asset.get("proj:shape")
+    def numbers(value, length):
+        if type(value) is not list or len(value) != length:
+            return False
+        try:
+            return all(type(x) in (int, float) and math.isfinite(x) for x in value)
+        except OverflowError:
+            return False
+    valid = numbers(transform, 6)
+    valid_shape = (type(shape) is list and len(shape) == 2
+                   and all(type(x) is int and 1 <= x <= 20000 for x in shape))
+    valid_bbox = numbers(bbox, 4)
+    result = {"transform_six_finite_numbers": valid,
+              "transform_valid_shape": valid_shape,
+              "transform_valid_bbox": valid_bbox}
+    for label in ("gdal", "matrix"):
+        orientation = matches = False
+        if valid:
+            vals = transform if label == "gdal" else [
+                transform[i] for i in (2, 0, 1, 5, 3, 4)]
+            x, dx, rx, y, ry, dy = vals
+            orientation = (0 < dx < 0.001 and -0.001 < dy < 0
+                           and abs(rx) < 1e-12 and abs(ry) < 1e-12)
+            if orientation and valid_shape and valid_bbox:
+                rows, cols = shape
+                matches = all(abs(a-b) <= 1e-4 for a,b in zip(
+                    (x, y + rows*dy, x + cols*dx, y), bbox))
+        result[label + "_orientation_matches"] = orientation
+        result[label + "_bbox_matches"] = matches
+    return result
+
+
 def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
     """Bounded, non-content diagnostic for an unaccepted original STAC reply.
 
@@ -202,7 +240,22 @@ def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
     expected_asset = SOURCE_ID
     # Only bounded structural facts: never provider asset keys, hrefs or IDs.
     # An expected-key match is not source, rights or raster admission.
+    exact_asset = next(iter(asset_map.values())) if len(asset_map) == 1 else None
+    projection = exact_asset if type(exact_asset) is dict else {}
+    # Emit only allowlisted comparisons, never raw projection strings or URLs.
     return {
+        **transform_diagnostic(projection, obj.get("bbox")),
+        "sole_asset_media_type_exact_tiff": projection.get("type") == "image/tiff",
+        "sole_asset_media_type_tiff_with_parameters": (
+            type(projection.get("type")) is str
+            and projection["type"].split(";", 1)[0].strip() == "image/tiff"
+            and projection["type"] != "image/tiff"
+        ),
+        "sole_asset_epsg_integer_4326": type(projection.get("proj:epsg")) is int and projection["proj:epsg"] == 4326,
+        "sole_asset_epsg_string_4326": projection.get("proj:epsg") == "4326",
+        "sole_asset_proj_code_epsg_4326": projection.get("proj:code") == "EPSG:4326",
+        "sole_asset_proj_code_present": "proj:code" in projection,
+        "sole_asset_proj_epsg_present": "proj:epsg" in projection,
         "asset_container_type": (
             "dict" if type(assets) is dict else
             "list" if type(assets) is list else
@@ -213,6 +266,11 @@ def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
             else "2-10" if len(asset_map) <= 10 else "11+"
         ),
         "expected_asset_key_present": expected_asset in asset_map,
+        "sole_asset_href_matches_expected_tiff": (
+            len(asset_map) == 1 and
+            type(next(iter(asset_map.values()))) is dict and
+            next(iter(asset_map.values())).get("href") == TIFF_URL
+        ),
         "item_id_matches_expected_tile": (
             type(tile_id) is str and tile_id == expected_asset
         ),
@@ -225,6 +283,44 @@ def stac_failure_fingerprint(raw: bytes, item: Any) -> dict[str, Any]:
         "stac_gate_passed": False,
         "source_admitted": False,
     }
+
+
+def normalize_pinned_stac_alias(raw: bytes) -> tuple[Any, bool]:
+    """Normalize only the exact independently observed single-asset reply."""
+    item = json.loads(raw)
+    if (len(raw) != PINNED_ALIAS_STAC_SIZE
+        or hashlib.sha256(raw).hexdigest() != PINNED_ALIAS_STAC_SHA256
+        or type(item) is not dict or item.get("id") != SOURCE_ID
+        or item.get("stac_version") != "1.1.0"):
+        return item, False
+    assets = item.get("assets")
+    if type(assets) is not dict or len(assets) != 1 or SOURCE_ID in assets:
+        return item, False
+    asset = next(iter(assets.values()))
+    if type(asset) is not dict or asset.get("href") != TIFF_URL:
+        return item, False
+    # Exact original SHA, single href and integer EPSG gate the projection.
+    # Run 47942537442 confirmed a parameterized image/tiff media type.
+    # The media-type essence is unchanged; do not normalize other MIME types
+    # or accept a changed projection. Preserve the original receipt hash.
+    media = asset.get("type")
+    if (type(media) is str and media.split(";", 1)[0].strip() == "image/tiff"
+            and type(asset.get("proj:epsg")) is int and asset["proj:epsg"] == 4326):
+        asset = {**asset, "type": "image/tiff"}
+    projected = {**item, "assets": {SOURCE_ID: asset}}
+    # Run 47944075687/job 147064816350 proved that the exact original
+    # uses matrix order and agrees with both bbox axes. Convert the
+    # representation only when GDAL order fails and matrix order agrees.
+    # The caller STILL runs the complete strict preflight; a downstream
+    # rejection must not mask this independently verified conversion.
+    diag = transform_diagnostic(asset, item.get("bbox"))
+    if (not diag["gdal_orientation_matches"]
+            and diag["matrix_orientation_matches"]
+            and diag["matrix_bbox_matches"]):
+        a, b, c, d, e, f = asset["proj:transform"]
+        projected = {**projected, "assets": {SOURCE_ID: {
+            **asset, "proj:transform": [c, a, b, f, d, e]}}}
+    return projected, True
 
 
 def run_bounded_original_probe() -> dict[str, Any]:
@@ -242,11 +338,14 @@ def run_bounded_original_probe() -> dict[str, Any]:
     if len(raw) > 200_000:
         raise SourceAlphaProbeError("unbounded source STAC JSON")
     try:
-        item = json.loads(raw)
+        item, alias_normalized = normalize_pinned_stac_alias(raw)
     except (ValueError, TypeError) as exc:
         raise SourceAlphaProbeError("source STAC JSON not parseable") from exc
     try:
-        stac_preflight(item)
+        # The independently retrieved, SHA-pinned original declares the
+        # nested same-tile self URI, while acquisition used the flat URI.
+        # Neither URI is rewritten; declared link != verified resolution.
+        stac_preflight(item, allow_pinned_nested_self=alias_normalized)
     except STACPreflightError as exc:
         fingerprint = stac_failure_fingerprint(raw, item)
         fingerprint["validation_failure_code"] = stac_failure_code(exc)
@@ -254,11 +353,15 @@ def run_bounded_original_probe() -> dict[str, Any]:
             "original STAC gate rejected; diagnostic=" +
             json.dumps(fingerprint, sort_keys=True)
         ) from exc
-    header, etag, total = fetch_range(0, 4096)
-    identity = header_preflight(header, item)
+    # Exact original IFD inspection: tag 325 contains 361 LONG values
+    # at byte 3318; exclusive end 4762. One bounded HTTP206 prefix read.
+    # No full-file download or relaxation of the default offline 4KiB gate.
+    header, etag, total = fetch_range(0, _LIVE_HEADER_LEN)
+    identity = header_preflight(header, item, allow_pinned_nested_self=alias_normalized,
+                                allow_live_prefix=True)
     if identity["tile_id_from_stac_only"] != SOURCE_ID:
         raise SourceAlphaProbeError("original source TIFF id drift")
-    tags = _table(header)
+    tags = _table(header, allow_live_prefix=True)
     if _vals(header, tags, 317, 3) != (2,) or _vals(header, tags, 338, 3) != (2,):
         raise SourceAlphaProbeError("TIFF predictor/straight-alpha sample profile drift")
     if [identity["raster_height_pixels"], identity["raster_width_pixels"]] != [
@@ -289,7 +392,14 @@ def run_bounded_original_probe() -> dict[str, Any]:
     return {
         "profile": "noaa_michael_live_two_source_block_alpha_v0",
         "original_source_id": SOURCE_ID,
+        "original_stac_sha256": hashlib.sha256(raw).hexdigest(),
+        "pinned_stac_asset_key_alias_normalized": alias_normalized,
+        "declared_stac_self_link_resolution_verified": False,
+        "declared_stac_self_link_matches_fetch_uri": any(
+            type(link) is dict and link.get("rel") == "self" and link.get("href") == STAC_URL
+            for link in item["links"]),
         "original_first_ifd_sha256": hashlib.sha256(header).hexdigest(),
+        "original_first_ifd_range_bytes": len(header),
         "http206_reported_total_file_length": total,
         "source_etag_present": bool(etag),
         "full_original_asset_sha256_verified": False,
