@@ -16,6 +16,15 @@ HOST = "environment.data.gov.uk"
 PREFIX = "/spatialdata/spatial-flood-defences-including-standardised-attributes/ogc/features/v1/collections/"
 MAX_BYTES = 2_000_000
 
+def valid_coordinates(value):
+    """Require nested finite numeric coordinate pairs, not just nonempty lists."""
+    import math
+    if not isinstance(value, list) or not value:
+        return False
+    if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value):
+        return len(value) >= 2 and all(math.isfinite(v) for v in value)
+    return all(valid_coordinates(v) for v in value)
+
 def inspect_response(raw, content_type):
     if len(raw) > MAX_BYTES:
         raise ValueError("byte cap exceeded")
@@ -31,7 +40,7 @@ def inspect_response(raw, content_type):
         if not isinstance(feature, dict) or feature.get("type") != "Feature" or not isinstance(feature.get("properties"), dict):
             raise ValueError("invalid feature")
         geometry = feature.get("geometry")
-        if geometry is not None and (not isinstance(geometry, dict) or geometry.get("type") not in {"Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"} or not isinstance(geometry.get("coordinates"), list) or not geometry["coordinates"]):
+        if geometry is not None and (not isinstance(geometry, dict) or geometry.get("type") not in {"Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"} or not isinstance(geometry.get("coordinates"), list) or not valid_coordinates(geometry["coordinates"])):
             raise ValueError("invalid geometry")
     return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
             "feature_count": len(features),
