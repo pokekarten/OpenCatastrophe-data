@@ -42,7 +42,7 @@ def inspect_response(raw, content_type):
 
 def fetch(url):
     p = urlparse(url)
-    if p.scheme != "https" or p.hostname != HOST or not p.path.startswith(PREFIX) or not p.path.endswith("/items") or p.query != "limit=10":
+    if p.scheme != "https" or p.netloc != HOST or p.fragment or not p.path.startswith(PREFIX) or not p.path.endswith("/items") or p.query != "limit=10":
         raise ValueError("URL or query not allowlisted")
     with build_opener(NoRedirect).open(Request(url, headers={"Accept": "application/geo+json", "User-Agent": "OpenCatastrophe-data research probe"}), timeout=15) as response:
         if response.status != 200:
