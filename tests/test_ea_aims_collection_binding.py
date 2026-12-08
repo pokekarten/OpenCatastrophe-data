@@ -15,6 +15,16 @@ class CollectionBindingTests(unittest.TestCase):
         url = "https://" + probe.HOST + probe.PREFIX + "approved-id/items?limit=10"
         self.assertEqual(probe.validate_target(url, "approved-id"), "approved-id")
 
+    def test_official_provider_uuid_route(self):
+        collection_id = "Spatial_Flood_Defences_Including_Standardised_Attributes"
+        url = "https://" + probe.HOST + probe.PROVIDER_PREFIX + collection_id + "/items?limit=10"
+        self.assertEqual(probe.validate_target(url, collection_id), collection_id)
+        for candidate in (url.replace("8e5be50f", "8e5be50e"),
+                          url.replace("/geoservices/datasets/", "/geoservices/other/"),
+                          url + "&offset=1", url.replace("https:", "http:")):
+            with self.subTest(candidate=candidate), self.assertRaises(ValueError):
+                probe.validate_target(candidate, collection_id)
+
     def test_sibling_and_encoded_id_rejected(self):
         for suffix in ("other/items", "approved-id%2Fother/items", "approved-id/extra/items", "/items"):
             with self.subTest(suffix=suffix), self.assertRaises(ValueError):
