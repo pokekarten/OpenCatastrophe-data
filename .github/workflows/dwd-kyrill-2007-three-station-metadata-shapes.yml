@@ -143,7 +143,7 @@ jobs:
                   print(f'DWD_DRIFT_2007_JOIN station={station} candidate_pass=True source_admitted=False')
               # Separate exact candidate version: check historical fields, never
               # claim historical archive equivalence or scientific admission.
-              from scripts.dwd_kyrill_2007_station_validity_v0 import observed_candidate_versions
+              from scripts.dwd_kyrill_2007_station_validity_v0 import observed_candidate_versions, compare_candidate_receipt
               matches = [version for version, pins in observed_candidate_versions().items()
                          if pins[station] == actual]
               if len(matches) != 1:
@@ -158,6 +158,8 @@ jobs:
                       assert newer['historical_2007_station_sensor_source_join_verified'] is False
                       assert newer['scientific_model_admitted'] is False
                       print(f'DWD_CANDIDATE_VERSION station={station} version={version} fields_match=True source_admitted=False')
+                      comparison = compare_candidate_receipt(newer, by_id[station])
+                      print('DWD_CANDIDATE_FIELD_COMPARISON ' + json.dumps(comparison, sort_keys=True))
               with ZipFile(root / f'Meta_Daten_zehn_min_fx_{station}.zip') as z:
                   assert z.testzip() is None, 'DWD metadata ZIP CRC failure'
                   for label, template, key in keys:

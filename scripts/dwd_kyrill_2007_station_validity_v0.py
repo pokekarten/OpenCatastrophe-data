@@ -176,6 +176,45 @@ def validate_station_metadata(raw: bytes, *, station: str, override_digest: str 
         }
 
 
+# Field-wise comparison of reviewed station metadata, NOT archive equivalence.
+REVIEWED_STATION_FIELDS = (
+    'geography_latitude_deg', 'geography_longitude_deg',
+    'geography_station_altitude_m', 'maxwind_instrument_sensor_height_over_ground_m',
+    'maxwind_instrument_model', 'geography_interval_start', 'geography_interval_end',
+    'maxwind_instrument_interval_start', 'maxwind_instrument_interval_end',
+    'FX_10_parameter_interval_start', 'FX_10_parameter_interval_end',
+    'valid_for_complete_2007_01_17_through_2007_01_20',
+)
+
+
+def compare_candidate_receipt(candidate: dict, historical: dict) -> dict:
+    """Compare only allowlisted historical fields; never promote new bytes."""
+    station = candidate.get('station_id')
+    if (station not in STATIONS or historical.get('station_id') != station
+            or historical.get('source_original_metadata_zip_sha256') != PINNED_SHA[station]
+            or historical.get('historical_2007_station_sensor_source_join_verified') is not True
+            or candidate.get('historical_2007_station_sensor_source_join_verified') is not False
+            or candidate.get('scientific_model_admitted') is not False
+            or candidate.get('candidate_fields_match_reviewed_2007') is not True):
+        raise DWDStationHistoryBlocked('unreviewed candidate or historical receipt')
+    version = candidate.get('candidate_version')
+    versions = observed_candidate_versions()
+    if (version not in versions
+            or candidate.get('source_original_metadata_zip_sha256') != versions[version][station]):
+        raise DWDStationHistoryBlocked('unreviewed candidate receipt version')
+    if any(field not in candidate or field not in historical for field in REVIEWED_STATION_FIELDS):
+        raise DWDStationHistoryBlocked('incomplete historical comparison fields')
+    changed = [field for field in REVIEWED_STATION_FIELDS if candidate[field] != historical[field]]
+    return {'station_id': station, 'candidate_version': version,
+            'historical_sha256': PINNED_SHA[station],
+            'candidate_sha256': versions[version][station],
+            'reviewed_fields_compared': len(REVIEWED_STATION_FIELDS),
+            'changed_reviewed_fields': changed,
+            'all_reviewed_fields_equal': not changed,
+            'historical_archive_equivalence_verified': False,
+            'scientific_model_admitted': False}
+
+
 # Already replayed observation archives, separate from mutable metadata ZIPs.
 OBSERVATION_ARCHIVE_PINS = {
     '00433': (2292326, '56d4e4d64958ca1dc926af58dabed796c550e2ff4969f81868cfb797b1ed891e'),

@@ -54,6 +54,34 @@ class TestKyrill2007StationHistory(unittest.TestCase):
    with self.assertRaisesRegex(DWDStationHistoryBlocked,'identity drift'):
     compare_observation_archive_metadata(raw+b'x',station=station,receipt=receipt)
 
+ def test_candidate_receipt_compares_interval_boundaries_without_promotion(self):
+  from scripts.dwd_kyrill_2007_station_validity_v0 import (
+      compare_candidate_receipt, REVIEWED_STATION_FIELDS, PINNED_SHA, CANDIDATE_20261207_SHA)
+  station='00433'
+  base={field:'reviewed' for field in REVIEWED_STATION_FIELDS}
+  historical={**base,'station_id':station,
+              'historical_2007_station_sensor_source_join_verified':True,
+              'source_original_metadata_zip_sha256':PINNED_SHA[station]}
+  candidate={**base,'station_id':station,
+             'historical_2007_station_sensor_source_join_verified':False,
+             'scientific_model_admitted':False,'candidate_fields_match_reviewed_2007':True,
+             'candidate_version':'2026-12-07',
+             'source_original_metadata_zip_sha256':CANDIDATE_20261207_SHA[station]}
+  result=compare_candidate_receipt(candidate,historical)
+  self.assertTrue(result['all_reviewed_fields_equal'])
+  self.assertFalse(result['historical_archive_equivalence_verified'])
+  candidate['FX_10_parameter_interval_end']='changed'
+  result=compare_candidate_receipt(candidate,historical)
+  self.assertEqual(result['changed_reviewed_fields'],['FX_10_parameter_interval_end'])
+  self.assertFalse(result['all_reviewed_fields_equal'])
+  self.assertFalse(result['scientific_model_admitted'])
+  del candidate['geography_interval_start']
+  with self.assertRaisesRegex(DWDStationHistoryBlocked,'incomplete'):
+   compare_candidate_receipt(candidate,historical)
+  candidate['scientific_model_admitted']=True
+  with self.assertRaisesRegex(DWDStationHistoryBlocked,'unreviewed'):
+   compare_candidate_receipt(candidate,historical)
+
  def test_date_validation(self):
   self.assertEqual(_date('20070118'),'20070118')
   for x in ('20070230','2007111','abc10101','200701180','2007011x'):
