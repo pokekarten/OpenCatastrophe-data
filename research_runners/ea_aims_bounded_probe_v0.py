@@ -5,7 +5,12 @@ import argparse
 import hashlib
 import json
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+class NoRedirect(HTTPRedirectHandler):
+    """Never follow provider redirects to an unreviewed host or path."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError("HTTP redirect requires independent URL review")
 
 HOST = "environment.data.gov.uk"
 PREFIX = "/spatialdata/spatial-flood-defences-including-standardised-attributes/ogc/features/v1/collections/"
@@ -39,7 +44,7 @@ def fetch(url):
     p = urlparse(url)
     if p.scheme != "https" or p.hostname != HOST or not p.path.startswith(PREFIX) or not p.path.endswith("/items") or p.query != "limit=10":
         raise ValueError("URL or query not allowlisted")
-    with urlopen(Request(url, headers={"Accept": "application/geo+json", "User-Agent": "OpenCatastrophe-data research probe"}), timeout=15) as response:
+    with build_opener(NoRedirect).open(Request(url, headers={"Accept": "application/geo+json", "User-Agent": "OpenCatastrophe-data research probe"}), timeout=15) as response:
         if response.status != 200:
             raise ValueError("unexpected HTTP status")
         return inspect_response(response.read(MAX_BYTES + 1), response.headers.get("Content-Type", ""))
