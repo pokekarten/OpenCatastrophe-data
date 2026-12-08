@@ -50,7 +50,18 @@ def inspect_response(raw, content_type):
         raise ValueError("byte cap exceeded")
     if "json" not in content_type.lower():
         raise ValueError("unexpected content type")
-    data = json.loads(raw)
+    def reject_constant(value):
+        raise ValueError("non-finite JSON constant: " + value)
+
+    def unique_keys(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError("duplicate JSON key: " + key)
+            obj[key] = value
+        return obj
+
+    data = json.loads(raw, parse_constant=reject_constant, object_pairs_hook=unique_keys)
     if not isinstance(data, dict) or data.get("type") != "FeatureCollection":
         raise ValueError("not a FeatureCollection")
     features = data.get("features")
