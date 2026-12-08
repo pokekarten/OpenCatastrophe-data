@@ -8,6 +8,12 @@ class ProbeTests(unittest.TestCase):
     def test_valid(self):
         raw = json.dumps({"type":"FeatureCollection","features":[{"type":"Feature","properties":{"asset_id":"x"},"geometry":{"type":"LineString","coordinates":[[0,0],[1,1]]}}]}).encode()
         self.assertEqual(inspect_response(raw, "application/geo+json")["feature_count"], 1)
+    def test_missing_coordinates_rejected(self):
+        raw = json.dumps({"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"LineString"}}]}).encode()
+        with self.assertRaisesRegex(ValueError, "geometry"): inspect_response(raw, "application/geo+json")
+    def test_unsupported_geometry_rejected(self):
+        raw = json.dumps({"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"GeometryCollection","coordinates":[[0,0]]}}]}).encode()
+        with self.assertRaisesRegex(ValueError, "geometry"): inspect_response(raw, "application/geo+json")
     def test_html_rejected(self):
         with self.assertRaises(ValueError): inspect_response(b"<html/>", "text/html")
     def test_wrong_structure_rejected(self):
