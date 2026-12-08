@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+import json
+import unittest
+from research_runners.ea_aims_bounded_probe_v0 import inspect_response, fetch
+
+class ProbeTests(unittest.TestCase):
+    def test_valid(self):
+        raw = json.dumps({"type":"FeatureCollection","features":[{"type":"Feature","properties":{"asset_id":"x"},"geometry":{"type":"LineString","coordinates":[[0,0],[1,1]]}}]}).encode()
+        self.assertEqual(inspect_response(raw, "application/geo+json")["feature_count"], 1)
+    def test_html_rejected(self):
+        with self.assertRaises(ValueError): inspect_response(b"<html/>", "text/html")
+    def test_wrong_structure_rejected(self):
+        with self.assertRaises(ValueError): inspect_response(b"{}", "application/json")
+    def test_oversized_rejected(self):
+        with self.assertRaises(ValueError): inspect_response(b" " * 2000001, "application/json")
+    def test_wrong_host_rejected(self):
+        with self.assertRaises(ValueError): fetch("https://evil.example/spatialdata/spatial-flood-defences-including-standardised-attributes/ogc/features/v1/collections/x/items?limit=10")
+    def test_unbounded_rejected(self):
+        with self.assertRaises(ValueError): fetch("https://environment.data.gov.uk/spatialdata/spatial-flood-defences-including-standardised-attributes/ogc/features/v1/collections/x/items?limit=10000")
+if __name__ == "__main__": unittest.main()
