@@ -104,3 +104,40 @@ historical pins. No semantic comparison of these alternate-host ZIPs is
 claimed here. No raw bytes committed, no model admission. The strict replay
 remains blocked; seek an authorized versioned archive or separately qualify
 a current source contract. Do not silently replace the frozen receipt.
+
+
+## December 8 field comparison and provider update policy
+
+[Exact-head source run 48094545218, job 147576971404](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/48094545218/job/147576971404)
+at 15:31 UTC on 2026-12-08 passed 27 focused synthetic tests (11 + 16).
+It downloaded the three exact December 8 candidate ZIPs and compared 12
+reviewed fields per station against the frozen November source receipt.
+
+| Station | Archive bytes | Observed SHA-256 | Equal fields | Changed field |
+|---|---:|---|---:|---|
+| 00433 | 10042 | 2acabd0f1a13f98e068e949f43100a7a4a7195be6015c3903acaf9facdf5858b | 12/12 | none |
+| 01262 | 9420 | db24cb244dce75366348bbb97c2ae9c5ff17aa4c1d65581b852efb92e47270cf | 12/12 | none |
+| 03379 | 9112 | 7de7515aed2222b3d81c96ffe0c5bf01a7da9acac0876fa79cdf0a44e9bd8266 | 11/12 | FX_10_parameter_interval_end |
+
+All three current candidates cover the complete January 17–20, 2007
+window. All three geography-member hashes match the frozen receipt; all
+six device/parameter member hashes differ. The current unit token is
+`m/sec`, whereas the November validator requires `m/s`. The 35/36
+comparison is an unweighted count of twelve selected fields per station,
+not an archive identity score, measurement-quality statistic, or validation
+of calibrated wind losses. The strict November replay fails.
+
+The [DWD dataset description v24.03, issued 2024-03-29, pp. 1–2](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/extreme_wind/BESCHREIBUNG_obsgermany_climate_10min_extreme_wind_de.pdf)
+explicitly distinguishes daily updates of station metadata from versioned
+historical measurements, defines FX_10 in m/s, and describes the geography,
+instrument and parameter history members. Its dataset-level CC BY 4.0
+statement (p. 4) is relevant to future retention review, not a blanket
+authorization of all assets or a model approval.
+
+Future unknown versions can now be diagnosed without a reviewed hash, but
+only with explicit non-admission flags. Current source evidence must not
+overwrite the frozen November receipt. For byte-exact November recovery
+the unresolved next action is an authorized versioned copy from DWD's
+published CDC contact (klima.vertrieb@dwd.de) or another verified historical
+archive. No request has been sent and no original ZIP bytes have been
+persisted or added to Git by this audit.
