@@ -41,6 +41,18 @@ class ProbeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "geometry"):
                     inspect_response(raw, "application/geo+json")
 
+    def test_degenerate_polygon_rejected(self):
+        for ring in (
+            [[0, 0], [1, 1], [2, 2], [0, 0]],
+            [[0, 0], [0, 0], [0, 0], [0, 0]],
+        ):
+            with self.subTest(ring=ring):
+                raw = json.dumps({"type": "FeatureCollection", "features": [
+                    {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [ring]}}
+                ]}).encode()
+                with self.assertRaisesRegex(ValueError, "geometry"):
+                    inspect_response(raw, "application/geo+json")
+
     def test_valid_polygon_accepted(self):
         raw = json.dumps({"type": "FeatureCollection", "features": [
             {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [
