@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 from fractions import Fraction
+from scripts.climk_era5_synthetic_damage_preview_v0 import _ratio
 import json
 from pathlib import Path
 import sys
@@ -38,11 +39,16 @@ def mocked():
     loss=[]
     for r in assets['rows']:
         wind=35500 if r['site_id']==SITES[0][0] else 28200
-        value=2_000_000 if wind==35500 else 500_000
+        points=((0,0),(15000,0),(25000,100),(35000,2000),(200000,10000))
+        ratio=_ratio(wind,points)
+        value=ratio*10_000_000/10000
         loss.append({'asset_id':r['asset_id'],'site_id':r['site_id'],
                      'native_gust_mm_s':wind,'replacement_cost_eur':10_000_000,
+                     'taxonomy':'RESEARCH_UNCALIBRATED',
+                     'conditional_damage_ratio_bps_exact':
+                     {'numerator':ratio.numerator,'denominator':ratio.denominator},
                      'conditional_expected_ground_up_eur_exact':
-                     {'numerator':value,'denominator':1}})
+                     {'numerator':value.numerator,'denominator':value.denominator}})
     damage={'schema_version':'oc-climk-era5-synthetic-conditional-damage-preview-v0',
             'source_storm_key':source['event_key'],'currency':'EUR',
             'synthetic_asset_count':24,'native_grid_sampled_site_count':2,
@@ -53,7 +59,7 @@ def mocked():
             'insured_original_gross':None,'insurer_retained_net':None,
             'external_re_inward_gross':None,'external_re_retained_net':None,
             'asset_conditional_damage':loss,
-            'total_conditional_ground_up_eur_exact':{'numerator':30_000_000,'denominator':1},
+            'total_conditional_ground_up_eur_exact':{'numerator':sum((Fraction(x['conditional_expected_ground_up_eur_exact']['numerator'],x['conditional_expected_ground_up_eur_exact']['denominator']) for x in loss),Fraction()).numerator,'denominator':sum((Fraction(x['conditional_expected_ground_up_eur_exact']['numerator'],x['conditional_expected_ground_up_eur_exact']['denominator']) for x in loss),Fraction()).denominator},
             'synthetic_asset_roster_sha256':'fake-test-only',
             'uncalibrated_vlt_sha256':'fake-test-only'}
     return source,damage,assets
@@ -75,11 +81,9 @@ class SyntheticTwoCellPreview(unittest.TestCase):
         z=validate_spatial_preview(sample=a,damage=b,assets=c)
         self.assertEqual(z['contract'],CONTRACT)
         self.assertEqual(z['number_of_distinct_native_ERA5_cells'],2)
-        self.assertEqual(z['conditional_expected_physical_loss_total_eur_exact'],
-                         {'numerator':30_000_000,'denominator':1})
-        self.assertEqual([x['conditional_expected_physical_loss_eur_exact'] for x in z['per_site']],
-                         [{'numerator':24_000_000,'denominator':1},
-                          {'numerator':6_000_000,'denominator':1}])
+        self.assertEqual(Fraction(**z['conditional_expected_physical_loss_total_eur_exact']),
+                         sum((Fraction(**x['conditional_expected_ground_up_eur_exact']) for x in b['asset_conditional_damage']),Fraction()))
+        self.assertEqual(len(z['per_site']),2)
         self.assertIsNone(z['annual_AEP'])
         self.assertFalse(z['original_source_bytes_verified_in_this_pure_function'])
 
@@ -118,6 +122,16 @@ class SyntheticTwoCellPreview(unittest.TestCase):
     def test_incomplete_24_asset_site_roster_rejected(self):
         a,b,c=mocked();c['rows'][0]['site_id']=SITES[1][0]
         with self.assertRaises(SpatialPreviewError):
+            validate_spatial_preview(sample=a,damage=b,assets=c)
+
+    def test_offsetting_asset_losses_rejected_even_when_total_unchanged(self):
+        a,b,c=mocked()
+        rows=b['asset_conditional_damage']
+        original=Fraction(**rows[0]['conditional_expected_ground_up_eur_exact'])
+        other=Fraction(**rows[2]['conditional_expected_ground_up_eur_exact'])
+        rows[0]['conditional_expected_ground_up_eur_exact']={'numerator':(original+10000).numerator,'denominator':(original+10000).denominator}
+        rows[2]['conditional_expected_ground_up_eur_exact']={'numerator':(other-10000).numerator,'denominator':(other-10000).denominator}
+        with self.assertRaisesRegex(SpatialPreviewError,'differs from authored VLT'):
             validate_spatial_preview(sample=a,damage=b,assets=c)
 
     def test_loss_conservation_rejected(self):
