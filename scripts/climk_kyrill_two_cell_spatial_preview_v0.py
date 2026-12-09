@@ -133,6 +133,16 @@ def validate_spatial_preview(*, sample: dict, damage: dict, assets: dict) -> dic
                 row['replacement_cost_eur'] != REPLACEMENT):
             raise SpatialPreviewError('duplicate or inconsistent synthetic asset/replacement value')
         roster_by_asset[ident]=row
+    # Hashes are provenance claims, not trustworthy merely because present.
+    # Recompute using the canonical damage-preview JSON encoding contract.
+    from scripts.climk_era5_synthetic_damage_preview_v0 import _sha
+    _, authored_assets, authored_vlt = synthetic_inputs()
+    if assets != authored_assets:
+        raise SpatialPreviewError('synthetic roster differs from authored inputs')
+    if damage.get('synthetic_asset_roster_sha256') != _sha(assets):
+        raise SpatialPreviewError('synthetic roster SHA256 mismatch')
+    if damage.get('uncalibrated_vlt_sha256') != _sha(authored_vlt):
+        raise SpatialPreviewError('synthetic VLT SHA256 mismatch')
     rows=damage.get('asset_conditional_damage')
     if type(rows) is not list or len(rows)!=24:
         raise SpatialPreviewError('all 24 per-asset conditional losses required')
