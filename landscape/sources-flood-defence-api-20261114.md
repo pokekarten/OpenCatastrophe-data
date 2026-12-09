@@ -24,7 +24,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Provider:** UK Environment Agency  
 **Categories:** `flood`, `flood_defence`, `infrastructure`, `england`, `geo_api`  
 **Spatial scope:** England; Environment Agency-owned, managed or inspected flood-defence features; not all flood barriers or protected areas  
-**Temporal scope:** Continuously updated service; data.gov.uk catalogue updated 2026-09-18; per-asset effective/inspection dates require separate validation  
+**Temporal scope:** Continuously updated service; data.gov.uk catalogue record updated 2026-11-30 (distinct from dataset revision 2025-10-16); per-asset effective/inspection dates require separate validation  
 **Resolution / granularity:** ArcGIS REST FeatureServer layer 0; polyline assets with standard of protection, level, condition and maintenance metadata; British National Grid EPSG:27700; one-feature no-geometry canary  
 **Potential roles:** `flood_defence_geometry_prior`, `flood_protection_sensitivity`, `levee_hazard_overlay_validation`  
 **Access hint:** `public_ogl3_ea_layer0_one_record_oid_trusted_original_sha256_nonadmission`  
