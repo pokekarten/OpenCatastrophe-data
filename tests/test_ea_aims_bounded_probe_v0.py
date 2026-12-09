@@ -41,6 +41,39 @@ class ProbeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "geometry"):
                     inspect_response(raw, "application/geo+json")
 
+    def test_polygon_complexity_is_bounded_before_quadratic_work(self):
+        from unittest.mock import patch
+        from research_runners.ea_aims_bounded_probe_v0 import MAX_RING_VERTICES
+        oversized = [[i, i % 2] for i in range(MAX_RING_VERTICES + 1)]
+        oversized.append(oversized[0])
+        def raw(rings):
+            return json.dumps({"type": "FeatureCollection", "features": [
+                {"type": "Feature", "properties": {}, "geometry":
+                 {"type": "Polygon", "coordinates": [ring]}} for ring in rings]}).encode()
+        with self.assertRaisesRegex(ValueError, "geometry"):
+            inspect_response(raw([oversized]), "application/geo+json")
+        square = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]
+        module = "research_runners.ea_aims_bounded_probe_v0"
+        with patch(module + ".MAX_RESPONSE_EDGE_PAIRS", 6):
+            result = inspect_response(raw([square]), "application/geo+json")
+            self.assertEqual(result["polygon_ring_pair_budget_used"], 6)
+            self.assertFalse(result["full_polygon_topology_verified"])
+            with self.assertRaisesRegex(ValueError, "geometry"):
+                inspect_response(raw([square, square]), "application/geo+json")
+
+    def test_extreme_or_mixed_dimensional_polygon_rejected(self):
+        for ring in (
+            [[0, 0], [10**400, 0], [0, 1], [0, 0]],
+            [[0, 0], [1e308, 0], [0, 1e308], [0, 0]],
+            [[0, 0], [1, 0, 2], [0, 1], [0, 0]],
+        ):
+            with self.subTest(ring=ring):
+                raw = json.dumps({"type": "FeatureCollection", "features": [
+                    {"type": "Feature", "properties": {},
+                     "geometry": {"type": "Polygon", "coordinates": [ring]}}]}).encode()
+                with self.assertRaisesRegex(ValueError, "geometry"):
+                    inspect_response(raw, "application/geo+json")
+
     def test_degenerate_polygon_rejected(self):
         for ring in (
             [[0, 0], [1, 1], [2, 2], [0, 0]],
