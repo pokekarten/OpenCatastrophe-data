@@ -27,6 +27,48 @@ def valid_coordinates(value):
         return 2 <= len(value) <= 3 and all(math.isfinite(v) for v in value)
     return all(valid_coordinates(v) for v in value)
 
+def valid_polygon_ring(ring):
+    """Reject degenerate and self-crossing planar rings; no CRS/admission claim."""
+    if not isinstance(ring, list) or len(ring) < 4:
+        return False
+    if not all(valid_geometry_coordinates("Point", p) for p in ring):
+        return False
+    if ring[0] != ring[-1] or len({tuple(p) for p in ring[:-1]}) < 3:
+        return False
+    # Subtract the origin to avoid catastrophic cancellation at large offsets.
+    x0, y0 = ring[0][:2]
+    xy = [(p[0] - x0, p[1] - y0) for p in ring]
+    if sum(xy[i][0] * xy[i + 1][1] - xy[i + 1][0] * xy[i][1]
+           for i in range(len(xy) - 1)) == 0:
+        return False
+
+    def orient(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    def on_segment(a, b, p):
+        return (min(a[0], b[0]) <= p[0] <= max(a[0], b[0])
+                and min(a[1], b[1]) <= p[1] <= max(a[1], b[1]))
+
+    def intersects(a, b, c, d):
+        o1, o2, o3, o4 = orient(a, b, c), orient(a, b, d), orient(c, d, a), orient(c, d, b)
+        if ((o1 > 0 and o2 < 0) or (o1 < 0 and o2 > 0)) and ((o3 > 0 and o4 < 0) or (o3 < 0 and o4 > 0)):
+            return True
+        return ((o1 == 0 and on_segment(a, b, c)) or
+                (o2 == 0 and on_segment(a, b, d)) or
+                (o3 == 0 and on_segment(c, d, a)) or
+                (o4 == 0 and on_segment(c, d, b)))
+
+    n = len(xy) - 1
+    for i in range(n):
+        if xy[i] == xy[i + 1]:
+            return False
+        for j in range(i + 1, n):
+            if j == i + 1 or (i == 0 and j == n - 1):
+                continue  # Adjacent edges share an intentional endpoint.
+            if intersects(xy[i], xy[i + 1], xy[j], xy[j + 1]):
+                return False
+    return True
+
 def valid_geometry_coordinates(kind, coords):
     """Check coordinate nesting and minimal vertex counts per GeoJSON geometry."""
     if kind == "Point":
@@ -38,14 +80,7 @@ def valid_geometry_coordinates(kind, coords):
     if kind == "MultiLineString":
         return isinstance(coords, list) and len(coords) >= 1 and all(valid_geometry_coordinates("LineString", line) for line in coords)
     if kind == "Polygon":
-        return isinstance(coords, list) and len(coords) >= 1 and all(
-            isinstance(ring, list) and len(ring) >= 4
-            and all(valid_geometry_coordinates("Point", p) for p in ring)
-            and ring[0] == ring[-1]
-            and len({tuple(point) for point in ring[:-1]}) >= 3
-            and abs(sum(ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1] for i in range(len(ring) - 1))) > 0
-            for ring in coords
-        )
+        return isinstance(coords, list) and len(coords) >= 1 and all(valid_polygon_ring(ring) for ring in coords)
     if kind == "MultiPolygon":
         return isinstance(coords, list) and len(coords) >= 1 and all(valid_geometry_coordinates("Polygon", p) for p in coords)
     return False
