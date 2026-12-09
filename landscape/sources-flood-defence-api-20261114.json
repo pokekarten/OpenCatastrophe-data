@@ -15,7 +15,7 @@
         "geo_api"
       ],
       "spatial_scope": "England; Environment Agency-owned, managed or inspected flood-defence features; not all flood barriers or protected areas",
-      "temporal_scope": "Continuously updated service; data.gov.uk catalogue updated 2026-09-18; per-asset effective/inspection dates require separate validation",
+      "temporal_scope": "Continuously updated service; data.gov.uk catalogue record updated 2026-11-30 (distinct from dataset revision 2025-10-16); per-asset effective/inspection dates require separate validation",
       "resolution_or_granularity": "ArcGIS REST FeatureServer layer 0; polyline assets with standard of protection, level, condition and maintenance metadata; British National Grid EPSG:27700; one-feature no-geometry canary",
       "potential_roles": [
         "flood_defence_geometry_prior",
