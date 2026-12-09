@@ -41,7 +41,10 @@ def valid_geometry_coordinates(kind, coords):
         return isinstance(coords, list) and len(coords) >= 1 and all(
             isinstance(ring, list) and len(ring) >= 4
             and all(valid_geometry_coordinates("Point", p) for p in ring)
-            and ring[0] == ring[-1] for ring in coords
+            and ring[0] == ring[-1]
+            and len({tuple(point) for point in ring[:-1]}) >= 3
+            and abs(sum(ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1] for i in range(len(ring) - 1))) > 0
+            for ring in coords
         )
     if kind == "MultiPolygon":
         return isinstance(coords, list) and len(coords) >= 1 and all(valid_geometry_coordinates("Polygon", p) for p in coords)
