@@ -53,6 +53,24 @@ class ProbeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "geometry"):
                     inspect_response(raw, "application/geo+json")
 
+    def test_self_crossing_polygon_rejected(self):
+        # Nonzero shoelace area alone does not establish a simple ring.
+        ring = [[0, 0], [3, 3], [0, 4], [4, 0], [0, 0]]
+        raw = json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [ring]}}
+        ]}).encode()
+        with self.assertRaisesRegex(ValueError, "geometry"):
+            inspect_response(raw, "application/geo+json")
+
+    def test_large_offset_valid_polygon_accepted(self):
+        # Origin-relative shoelace avoids false zero area from cancellation.
+        x = 100_000_000
+        ring = [[x, x], [x + 1, x], [x, x + 1], [x, x]]
+        raw = json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [ring]}}
+        ]}).encode()
+        self.assertTrue(inspect_response(raw, "application/geo+json")["geometry_qc_pass"])
+
     def test_valid_polygon_accepted(self):
         raw = json.dumps({"type": "FeatureCollection", "features": [
             {"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [
