@@ -153,6 +153,21 @@ def validate_spatial_preview(*, sample: dict, damage: dict, assets: dict) -> dic
         claim=_fraction(row.get('conditional_expected_ground_up_eur_exact'), 'asset conditional EUR')
         if not 0<=claim<=REPLACEMENT:
             raise SpatialPreviewError('unphysical synthetic loss ratio')
+        # Recompute each fictional asset independently from the authored VLT.
+        # Aggregate conservation alone cannot detect offsetting asset errors.
+        from scripts.climk_era5_synthetic_damage_preview_v0 import _ratio
+        _, _, authored_vlt = synthetic_inputs()
+        curve = authored_vlt['curves'][0]
+        if (row.get('taxonomy') != roster_by_asset[ident]['taxonomy'] or
+                row['taxonomy'] != curve['taxonomy']):
+            raise SpatialPreviewError('asset taxonomy differs from authored VLT')
+        points = tuple(zip(curve['gust_knots_mm_s'], curve['damage_ratio_bps']))
+        expected_ratio = _ratio(gusts[sid], points)
+        if _fraction(row.get('conditional_damage_ratio_bps_exact'),
+                     'asset conditional ratio') != expected_ratio:
+            raise SpatialPreviewError('asset conditional ratio differs from authored VLT')
+        if claim != expected_ratio * REPLACEMENT / 10000:
+            raise SpatialPreviewError('asset conditional loss differs from authored VLT')
         site_damage[sid]+=claim
     total=sum(site_damage.values(),Fraction())
     if total != _fraction(damage.get('total_conditional_ground_up_eur_exact'), 'total conditional EUR'):
