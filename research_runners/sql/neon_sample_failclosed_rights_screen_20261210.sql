@@ -10,7 +10,7 @@ WITH screened AS (
  SELECT sample_id, source_id, sample_kind,
    structural_checks_pass IS TRUE AS qc_ok,
    inventory_records > 0 AS inventoried,
-   rights_records > 0 AS has_rights_evidence,
+   COALESCE(rights_records, 0) > 0 AS has_rights_evidence,
    source_byte_persistence_authorized IS TRUE AS persistence_flag,
    NOT (COALESCE(review_flags, ARRAY[]::text[]) && ARRAY[
      'RIGHTS_CONDITIONS_REVIEW_REQUIRED'
@@ -36,7 +36,7 @@ FROM screened;
 WITH q AS (
  SELECT sample_id FROM research.source_sample_quality_audit_v1
  WHERE source_byte_persistence_authorized IS TRUE
-   AND rights_records = 0
+   AND COALESCE(rights_records, 0) = 0
 )
 SELECT count(*) AS rights_missing_must_not_qualify FROM q;
 -- Deterministic, offline-safe regression cases: deliberately synthetic test rows.
@@ -48,6 +48,7 @@ BEGIN
    VALUES
    ('valid_observation', 'observed_values', true, true, 1, true, ARRAY[]::text[], true),
    ('no_rights', 'observed_values', true, true, 0, true, ARRAY[]::text[], false),
+   ('unknown_rights_count', 'observed_values', true, true, NULL, true, ARRAY[]::text[], false),
    ('conditional_rights', 'observed_values', true, true, 1, true, ARRAY['RIGHTS_CONDITIONS_REVIEW_REQUIRED']::text[], false),
    ('metadata_not_data', 'metadata', true, true, 1, true, ARRAY[]::text[], false),
    ('no_persistence', 'observed_values', true, true, 1, false, ARRAY[]::text[], false),
@@ -56,7 +57,7 @@ BEGIN
    ('valid_preview_only_screening', 'geospatial_preview', true, true, 1, true, ARRAY[]::text[], true)
  ), evaluated AS (
  SELECT name, expected, (
-   qc AND inventoried AND rights_count > 0 AND persistence
+   qc AND inventoried AND COALESCE(rights_count, 0) > 0 AND persistence
    AND NOT (flags && ARRAY['RIGHTS_CONDITIONS_REVIEW_REQUIRED']::text[])
    AND kind IN ('observed_values','geospatial_preview')
  ) AS actual FROM cases
