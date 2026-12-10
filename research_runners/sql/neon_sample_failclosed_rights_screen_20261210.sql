@@ -39,4 +39,32 @@ WITH q AS (
    AND rights_records = 0
 )
 SELECT count(*) AS rights_missing_must_not_qualify FROM q;
+-- Deterministic, offline-safe regression cases: deliberately synthetic test rows.
+-- These are NOT source samples and are never inserted into Neon.
+DO $regression$
+DECLARE failed integer;
+BEGIN
+ WITH cases(name, kind, qc, inventoried, rights_count, persistence, flags, expected) AS (
+   VALUES
+   ('valid_observation', 'observed_values', true, true, 1, true, ARRAY[]::text[], true),
+   ('no_rights', 'observed_values', true, true, 0, true, ARRAY[]::text[], false),
+   ('conditional_rights', 'observed_values', true, true, 1, true, ARRAY['RIGHTS_CONDITIONS_REVIEW_REQUIRED']::text[], false),
+   ('metadata_not_data', 'metadata', true, true, 1, true, ARRAY[]::text[], false),
+   ('no_persistence', 'observed_values', true, true, 1, false, ARRAY[]::text[], false),
+   ('failed_qc', 'observed_values', false, true, 1, true, ARRAY[]::text[], false),
+   ('no_inventory', 'observed_values', true, false, 1, true, ARRAY[]::text[], false),
+   ('valid_preview_only_screening', 'geospatial_preview', true, true, 1, true, ARRAY[]::text[], true)
+ ), evaluated AS (
+ SELECT name, expected, (
+   qc AND inventoried AND rights_count > 0 AND persistence
+   AND NOT (flags && ARRAY['RIGHTS_CONDITIONS_REVIEW_REQUIRED']::text[])
+   AND kind IN ('observed_values','geospatial_preview')
+ ) AS actual FROM cases
+ )
+ SELECT count(*) INTO failed FROM evaluated WHERE actual IS DISTINCT FROM expected;
+ IF failed <> 0 THEN
+   RAISE EXCEPTION 'Fail-closed screening regression: % synthetic cases failed', failed;
+ END IF;
+END
+$regression$;
 ROLLBACK;
