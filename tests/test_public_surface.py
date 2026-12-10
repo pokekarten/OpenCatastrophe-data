@@ -182,6 +182,9 @@ class PublicSurfaceTests(unittest.TestCase):
             "${{ runner.temp }}/climk-original-hazard-tile/footprint.csv",
             "${{ runner.temp }}/climk-original-hazard-tile/footprint.bin",
             "${{ runner.temp }}/climk-original-hazard-tile/footprint.idx",
+            "${{ runner.temp }}/climk-original-hazard-tile/events.csv",
+            "${{ runner.temp }}/climk-original-hazard-tile/areaperil_dict.csv",
+            "${{ runner.temp }}/climk-original-hazard-tile/intensity_bin_dict.csv",
         )
         self.assertNotIn(climk_upload, allowed)
         allowed_uploads = []
