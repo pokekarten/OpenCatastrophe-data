@@ -238,7 +238,8 @@ class PublicSurfaceTests(unittest.TestCase):
         climk = yaml.load((ROOT / climk_workflow).read_text(encoding="utf-8"),
                           Loader=StrictWorkflowLoader)
         self.assertEqual(climk["permissions"], {"contents": "read"})
-        self.assertEqual(set(climk["on"]), {"workflow_dispatch"})
+        self.assertEqual(set(climk["on"]), {"workflow_dispatch", "pull_request"})
+        self.assertEqual(set(climk["on"]["pull_request"]), {"paths"})
         climk_steps = [step for job in climk["jobs"].values()
                        for step in job.get("steps", [])
                        if step.get("uses") == climk_upload]
