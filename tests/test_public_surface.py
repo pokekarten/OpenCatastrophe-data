@@ -173,18 +173,32 @@ class PublicSurfaceTests(unittest.TestCase):
                 "${{ runner.temp }}/xws-daria-1990-original-metadata-receipt.json",
             ),
         }
+        # CLIMK-WINDS-v2: exact v4.6.2 pin and a single bounded, derived
+        # six-cell research receipt; the original NetCDF must not be uploaded.
+        climk_workflow = ".github/workflows/climk-original-oasis-footprint-v0.yml"
+        climk_upload = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+        climk_paths = (
+            "${{ runner.temp }}/climk-original-hazard-tile/research_receipt.json",
+            "${{ runner.temp }}/climk-original-hazard-tile/footprint.csv",
+            "${{ runner.temp }}/climk-original-hazard-tile/footprint.bin",
+            "${{ runner.temp }}/climk-original-hazard-tile/footprint.idx",
+        )
+        self.assertNotIn(climk_upload, allowed)
         allowed_uploads = []
         for workflow_path, item in uses:
             with self.subTest(workflow=workflow_path, uses=item):
                 self.assertRegex(item, r"^[^@\s]+@[0-9a-f]{40}$")
                 if workflow_path == gateway:
                     self.assertEqual(item, gateway_call)
+                elif workflow_path == climk_workflow and item == climk_upload:
+                    allowed_uploads.append((workflow_path, item))
                 elif (workflow_path in (one_shot, manual_cds, *research_upload_paths)
                       and item == upload_artifact):
                     allowed_uploads.append((workflow_path, item))
                 else:
                     self.assertIn(item, allowed)
-        expected_uploads = [(one_shot, upload_artifact),
+        expected_uploads = [(climk_workflow, climk_upload),
+                            (one_shot, upload_artifact),
                             (manual_cds, upload_artifact)]
         expected_uploads += [
             (workflow_path, upload_artifact)
@@ -219,6 +233,22 @@ class PublicSurfaceTests(unittest.TestCase):
                     self.assertEqual(step["with"]["if-no-files-found"], "error")
                     self.assertEqual(step["with"]["retention-days"], 14)
                     self.assertIn("name", step["with"])
+
+        # Do not silently broaden this source-specific artifact admission.
+        climk = yaml.load((ROOT / climk_workflow).read_text(encoding="utf-8"),
+                          Loader=StrictWorkflowLoader)
+        self.assertEqual(climk["permissions"], {"contents": "read"})
+        self.assertEqual(set(climk["on"]), {"workflow_dispatch"})
+        climk_steps = [step for job in climk["jobs"].values()
+                       for step in job.get("steps", [])
+                       if step.get("uses") == climk_upload]
+        self.assertEqual(len(climk_steps), 1)
+        step = climk_steps[0]
+        self.assertEqual(sorted(p.strip() for p in step["with"]["path"].splitlines()
+                                if p.strip()), sorted(climk_paths))
+        self.assertEqual(step["with"]["if-no-files-found"], "error")
+        self.assertEqual(step["with"]["retention-days"], 7)
+        self.assertEqual(step["with"]["name"], "climk-original-oasis-tile-proof")
 
     def test_manual_cds_source_workflow_is_opt_in_metadata_only(self) -> None:
         manual = ROOT / ".github/workflows/ciara2020-cds-original-source-manual.yml"
