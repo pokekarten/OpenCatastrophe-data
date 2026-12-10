@@ -95,3 +95,17 @@ jobs:
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as stream:
               stream.write("\n".join(lines)+"\n")
           PY
+
+      - name: Publish bounded, independently inspectable CLIMK proof (no source NetCDF)
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: climk-original-oasis-tile-proof
+          path: |
+            ${{ runner.temp }}/climk-original-hazard-tile/research_receipt.json
+            ${{ runner.temp }}/climk-original-hazard-tile/footprint.csv
+            ${{ runner.temp }}/climk-original-hazard-tile/footprint.bin
+            ${{ runner.temp }}/climk-original-hazard-tile/footprint.idx
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 9
