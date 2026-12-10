@@ -59,6 +59,26 @@ class ClimkOasisSyntheticTests(unittest.TestCase):
         self.assertEqual(receipt["unknown_weather_cells"],2)
         self.assertEqual(receipt["valid_gust_cells"],4)
         self.assertIn(b"1,24610,9,1.0",files["footprint.csv"])
+    def test_all_intensity_edges_are_lower_inclusive_and_last_upper_inclusive(self):
+        # Synthetic boundary regression for the published bin dictionary.
+        # No annual frequencies or original gust observations are inferred.
+        import csv
+        from io import StringIO
+        edges = [Decimal(x) for x in BINS.split(",")]
+        for k, edge in enumerate(edges):
+            with self.subTest(edge=str(edge)):
+                files, _ = fake(gust=[[float(edge)]])
+                row = next(csv.DictReader(StringIO(files["footprint.csv"].decode())))
+                expected = min(k + 1, len(edges) - 1)
+                self.assertEqual(int(row["intensity_bin_id"]), expected)
+                if k > 0:
+                    below = float(edge - Decimal("0.001"))
+                    files_below, _ = fake(gust=[[below]])
+                    prev = next(csv.DictReader(StringIO(files_below["footprint.csv"].decode())))
+                    self.assertEqual(int(prev["intensity_bin_id"]), k)
+        for bad in (-0.001, 200.001):
+            with self.subTest(outside=bad), self.assertRaises(ClimkOasisError):
+                fake(gust=[[bad]])
     def test_source_sha_not_replaceable(self):
         with self.assertRaisesRegex(ClimkOasisError,"pinned original"):
             fake(source_sha="f"*64)
