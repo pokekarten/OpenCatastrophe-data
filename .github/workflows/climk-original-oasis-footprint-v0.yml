@@ -92,11 +92,22 @@ jobs:
                   rows = list(csv.DictReader(stream))
               assert len(rows) == receipt["valid_gust_cells"] == 6
               assert len(area) == 6
+              assert len({int(r["areaperil_id"]) for r in rows}) == 6
+              assert receipt["local_experiment_event_id"] == storm + 1
+              with (base / "events.csv").open(newline="") as stream:
+                  events = list(csv.DictReader(stream))
+              assert len(events) == 1 and int(events[0]["event_id"]) == storm + 1
+              lat = ds.variables["latitude"][:]
+              lon = ds.variables["longitude"][:]
               for row in rows:
+                  assert int(row["event_id"]) == storm + 1
+                  assert Decimal(row["probability"]) == Decimal("1.0")
                   ap = int(row["areaperil_id"])
                   a = area[ap]
                   rr, cc = int(a["source_row"]), int(a["source_col"])
                   assert ap == rr * 269 + cc + 1
+                  assert Decimal(a["latitude"]) == Decimal(str(float(lat[rr])))
+                  assert Decimal(a["longitude"]) == Decimal(str(float(lon[cc])))
                   gust = wind[storm, rr, cc]
                   assert not bool(getattr(gust, "mask", False))
                   value = Decimal(str(float(gust)))
