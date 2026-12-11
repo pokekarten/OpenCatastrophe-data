@@ -65,6 +65,47 @@ jobs:
           test -s "$RUNNER_TEMP/climk-original-hazard-tile/footprint.bin"
           test -s "$RUNNER_TEMP/climk-original-hazard-tile/footprint.idx"
 
+      - name: Independently verify six original gusts against exported Oasis bins
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          import os
+          from decimal import Decimal
+          from pathlib import Path
+          from netCDF4 import Dataset
+          from scripts.inspect_climk_winds_era5_v0 import fetch_provider_bytes, verify_source_bytes
+          base = Path(os.environ["RUNNER_TEMP"]) / "climk-original-hazard-tile"
+          receipt = json.loads((base / "research_receipt.json").read_text())
+          original = fetch_provider_bytes()
+          identity = verify_source_bytes(original, require_sha256=True)
+          assert identity["sha256_observed"] == receipt["original_sha256_verified"]
+          with Dataset("climk-independent-verify", mode="r", memory=original) as ds:
+              wind = ds.variables["absolute_maxwindgusts"]
+              assert str(getattr(wind, "units", "")) == "m s**-1"
+              storm = receipt["storm_index_zero_based"]
+              with (base / "areaperil_dict.csv").open(newline="") as stream:
+                  area = {int(r["areaperil_id"]): r for r in csv.DictReader(stream)}
+              with (base / "intensity_bin_dict.csv").open(newline="") as stream:
+                  bins = {int(r["bin_index"]): (Decimal(r["bin_from"]), Decimal(r["bin_to"])) for r in csv.DictReader(stream)}
+              with (base / "footprint.csv").open(newline="") as stream:
+                  rows = list(csv.DictReader(stream))
+              assert len(rows) == receipt["valid_gust_cells"] == 6
+              assert len(area) == 6
+              for row in rows:
+                  ap = int(row["areaperil_id"])
+                  a = area[ap]
+                  rr, cc = int(a["source_row"]), int(a["source_col"])
+                  assert ap == rr * 269 + cc + 1
+                  gust = wind[storm, rr, cc]
+                  assert not bool(getattr(gust, "mask", False))
+                  value = Decimal(str(float(gust)))
+                  bin_id = int(row["intensity_bin_id"])
+                  low, high = bins[bin_id]
+                  assert (low <= value <= high) if bin_id == max(bins) else (low <= value < high), (ap, value, low, high)
+                  print(f"PASS area_peril={ap} row={rr} col={cc} gust_m_s={value} bin=[{low},{high}]")
+          PY
+
       - name: Produce exact original source and native footprint proof summary
         if: success()
         run: |
