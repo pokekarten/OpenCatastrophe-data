@@ -1,0 +1,80 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Exercise the actual coverage SELECT offline, not a second implementation.
+
+SQLite substitutes only the PostgreSQL array-overlap expression. Fixtures are
+synthetic audit rows, not original data or a PostgreSQL integration test.
+"""
+import sqlite3
+import unittest
+from pathlib import Path
+
+SQL = (Path(__file__).resolve().parents[1] / "research_runners/sql"
+       / "neon_sample_source_denominator_readonly_20261211.sql")
+PG_ARRAY = ("NOT (COALESCE(q.review_flags, ARRAY[]::text[])\n"
+            "   && ARRAY['RIGHTS_CONDITIONS_REVIEW_REQUIRED']::text[])")
+SQLITE_ARRAY = ("NOT EXISTS (SELECT 1 FROM json_each(COALESCE(q.review_flags, '[]'))"
+                " WHERE value = 'RIGHTS_CONDITIONS_REVIEW_REQUIRED')")
+
+
+def query(inventory, samples):
+    text = SQL.read_text(encoding="utf-8")
+    assert text.count(PG_ARRAY) == 1
+    statement = text.split("BEGIN READ ONLY;", 1)[1].split("ROLLBACK;", 1)[0]
+    statement = statement.replace(PG_ARRAY, SQLITE_ARRAY)
+    with sqlite3.connect(":memory:") as db:
+        db.row_factory = sqlite3.Row
+        db.execute("ATTACH DATABASE ':memory:' AS research")
+        db.execute("CREATE TABLE research.all_source_inventory_v0 (source_id TEXT)")
+        db.execute("""CREATE TABLE research.source_sample_quality_audit_v1 (
+          source_id TEXT, sample_kind TEXT, structural_checks_pass INTEGER,
+          inventory_records INTEGER, rights_records INTEGER,
+          source_byte_persistence_authorized INTEGER, allowed_scopes INTEGER,
+          conditional_scopes INTEGER, prohibited_scopes INTEGER, unknown_scopes INTEGER,
+          review_flags TEXT, model_input_approved INTEGER)""")
+        db.executemany("INSERT INTO research.all_source_inventory_v0 VALUES (?)",
+                       [(item,) for item in inventory])
+        db.executemany("INSERT INTO research.source_sample_quality_audit_v1 VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                       samples)
+        return dict(db.execute(statement).fetchone())
+
+
+def row(source, kind="observed_values", rights=1, flags="[]"):
+    return (source, kind, 1, 1, rights, 1, 1, 0, 0, 0, flags, 0)
+
+
+class CoverageTests(unittest.TestCase):
+    def test_orphan_excluded_even_with_positive_audit_flags(self):
+        r = query(["a", "b"], [row("a"), row("orphan"), row("orphan")])
+        self.assertEqual((r["inventory_with_sample"], r["inventory_missing_sample"]), (1, 1))
+        self.assertEqual((r["orphan_distinct_sources"], r["samples_not_in_inventory"]), (1, 2))
+        self.assertEqual(r["candidate_rows"], 1)
+
+    def test_duplicate_inventory_and_sample_ids(self):
+        r = query(["a", "a", "b"], [row("a"), row("a")])
+        self.assertEqual((r["inventory_distinct_sources"], r["inventory_with_sample"]), (2, 1))
+        self.assertEqual((r["candidate_rows"], r["candidate_sources"]), (2, 1))
+
+    def test_metadata_preview_observations_and_rights(self):
+        r = query(["a", "b", "c", "d", "e"], [row("a", "public_metadata"),
+                  row("b", "geospatial_preview"), row("c"), row("d", rights=0),
+                  row("e", flags='["RIGHTS_CONDITIONS_REVIEW_REQUIRED"]')])
+        self.assertEqual(r["inventory_with_sample"], 5)
+        self.assertEqual(r["inventory_with_nonmetadata"], 4)
+        self.assertEqual((r["candidate_rows"], r["preview_candidates"], r["observation_candidates"]), (2, 1, 1))
+        self.assertEqual(r["candidate_model_approved"], 0)
+
+    def test_empty_inventory(self):
+        r = query([], [row("a")])
+        self.assertEqual((r["inventory_distinct_sources"], r["inventory_with_sample"],
+                          r["inventory_missing_sample"], r["candidate_rows"]), (0, 0, 0, 0))
+        self.assertEqual(r["samples_not_in_inventory"], 1)
+
+    def test_empty_samples_and_invalid_inventory_id(self):
+        r = query(["a", None, ""], [])
+        self.assertEqual((r["inventory_distinct_sources"], r["inventory_missing_sample"],
+                          r["all_samples"], r["candidate_rows"]), (1, 1, 0, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()
