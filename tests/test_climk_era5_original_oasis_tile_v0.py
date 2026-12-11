@@ -54,6 +54,31 @@ class ClimkOasisSyntheticTests(unittest.TestCase):
         self.assertEqual(lines[3],"1,24610,3,1.0")
         files2,_=fake(gust=[[30]],shift=1)
         self.assertEqual(files2["footprint.csv"].decode().splitlines()[1],"1,24342,4,1.0")
+    def test_overlapping_tiles_preserve_global_area_peril_and_event(self):
+        # The same native source cell must not change its Oasis identity
+        # when independently exported in overlapping windows.
+        import csv
+        from io import StringIO
+
+        def rows(files, name):
+            return list(csv.DictReader(StringIO(files[name].decode())))
+
+        large, large_receipt = fake(gust=[[10, 20, 30], [40, None, 50]])
+        shifted, shifted_receipt = fake(gust=[[20, 30], [None, 50]], shift=1)
+        for filename in ("footprint.csv", "areaperil_dict.csv"):
+            full = {int(r["areaperil_id"]): r for r in rows(large, filename)}
+            for record in rows(shifted, filename):
+                area_id = int(record["areaperil_id"])
+                self.assertIn(area_id, full)
+                self.assertEqual(record, full[area_id])
+        self.assertEqual(large["events.csv"], shifted["events.csv"])
+        self.assertEqual(large_receipt["valid_gust_cells"], 5)
+        self.assertEqual(shifted_receipt["valid_gust_cells"], 3)
+        self.assertEqual(shifted_receipt["unknown_weather_cells"], 1)
+        for receipt in (large_receipt, shifted_receipt):
+            self.assertFalse(receipt["annual_oep_aep_authorized"])
+            self.assertFalse(receipt["native_oasis_full_model_run_verified"])
+
     def test_missing_not_zero_and_last_edge_is_inclusive(self):
         files,receipt=fake(gust=[[None,math.nan,0],[200,20,40]])
         self.assertEqual(receipt["unknown_weather_cells"],2)
