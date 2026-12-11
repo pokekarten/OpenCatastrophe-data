@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Exact CLIMK–WINDS v2 ERA5 NetCDF → native Oasis hazard tile
 
-**5 November 2026. Original provider-data scientific hazard tile study, no original data committed.**
+**Initial study 5 November 2026; verification update 11 December 2026. Original provider NetCDF is not committed.**
 
 ## Why this branch and not invented WISC files
 
@@ -76,6 +76,52 @@ asset to temporary memory, computes one hazard tile, then invokes
 This is an independent original-source follow-on to synthetic-only
 [WISC tile PR #1388](https://github.com/pokekarten/OpenCatastrophe-data/pull/1388).
 
+## Reproduced six-cell source-to-bin result (11 December 2026)
+
+The exact-head [Actions run 48699643912](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/48699643912)
+completed every step, including the independent source-value/bin check.
+Its seven-file [bounded artifact](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/48699643912/artifacts/16481205558)
+is 2,287 bytes with ZIP SHA-256
+`b43d5818e24377dbbd3c43f45cd9a6aa16df59ec07479e42a3722a152209ac6d`;
+it expires 18 December 2026. The artifact has only flat paths and contains
+no original NetCDF. Its receipt pins the 6,792,278-byte original to SHA-256
+`92856dea4578ac556ff5598176ff33411b56baa7c2af0170150e288bd5581102`.
+
+I independently fetched and verified those original bytes in memory in the
+Cloud workspace, derived the same four CSVs byte-for-byte, and regenerated
+`footprint.bin` / `footprint.idx` byte-for-byte. The local converter was
+OasisLMF 2.5.9; the hosted workflow uses 2.5.8. Both produce the artifact's
+80-byte binary (SHA-256
+`adf5f7ef78f616a655e9131906a5c15aa9253360b034b4f2c32d7127e6abdb5a`)
+and 20-byte index (SHA-256
+`ed359ce57701fb8c2299f4537166e3e60afc114688be84d2a6e04d6a3fd4a1fc`).
+The original NetCDF was not written to disk or included in the artifact.
+
+For source storm index 0 (`KYRILL`, source label `20070118`), all six
+valid cells in rows 90–91 and columns 130–132 map to Oasis intensity bin 4,
+`[30,40)` m/s, representative 35 m/s:
+
+| Source row | Source column | Latitude | Longitude | Original gust (m/s) | Oasis bin |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 90 | 130 | 49.50 | 10.50 | 35.1852072184279 | 4 |
+| 90 | 131 | 49.50 | 10.75 | 35.36977783737252 | 4 |
+| 90 | 132 | 49.50 | 11.00 | 35.773299876829874 | 4 |
+| 91 | 130 | 49.25 | 10.50 | 35.97958468623857 | 4 |
+| 91 | 131 | 49.25 | 10.75 | 35.62491957532538 | 4 |
+| 91 | 132 | 49.25 | 11.00 | 35.480158305564885 | 4 |
+
+The six values are attributed to the CLIMK–WINDS v2 ERA5 source at
+[Zenodo record 15305753](https://zenodo.org/records/15305753), licensed
+CC BY 4.0. They are six source-derived grid observations, not an annual
+event set. Neon sample #333 contains 25 values at other coordinates and
+does not independently validate these six cells; same-file hash identity
+alone is provenance, not cell-value parity.
+
+This verifies the six-cell numerical source-to-bin mapping and native
+Oasis binary/index serialization only. The 50 selected extremes are not a
+complete event-year universe; annual frequency, AEP/OEP, wind vulnerability,
+insured/reinsured losses, and model admission remain unverified.
+
 ## Run and limitations
 
 ```sh
@@ -99,6 +145,7 @@ zero-loss years, scientific wind vulnerability or insurer/RI
 terms are created. The annual frequency/EP and real-carrier claims
 remain explicitly **false** in the receipt.
 
-**Final run status:** read the exact GitHub Actions workflow results;
-do not interpret this document or the presence of a NetCDF URL as a
-successful new original-download test.
+**Final run status:** the exact-head source-to-bin workflow completed as
+recorded above. Do not interpret that bounded hazard-tile proof or the
+presence of a NetCDF URL as a complete catastrophe risk model or model
+admission.
