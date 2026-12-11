@@ -76,5 +76,49 @@ class CoverageTests(unittest.TestCase):
                           r["all_samples"], r["candidate_rows"]), (1, 1, 0, 0))
 
 
+
+RECONCILIATION_SQL = (Path(__file__).resolve().parents[1] / "research_runners/sql"
+                      / "neon_sample_source_reconciliation_readonly_20261211.sql")
+
+
+def reconcile(inventory, samples):
+    """Run the committed reconciliation SELECT against synthetic SQLite tables."""
+    sql = RECONCILIATION_SQL.read_text(encoding="utf-8")
+    statement = sql.split("BEGIN READ ONLY;", 1)[1].split("ROLLBACK;", 1)[0].strip()
+    with sqlite3.connect(":memory:") as db:
+        db.row_factory = sqlite3.Row
+        db.execute("ATTACH DATABASE ':memory:' AS research")
+        db.execute("CREATE TABLE research.all_source_inventory_v0 (source_id TEXT)")
+        db.execute("CREATE TABLE research.source_sample_v0 (source_id TEXT, sample_kind TEXT)")
+        db.executemany("INSERT INTO research.all_source_inventory_v0 VALUES (?)",
+                       [(x,) for x in inventory])
+        db.executemany("INSERT INTO research.source_sample_v0 VALUES (?, ?)", samples)
+        return [dict(row) for row in db.execute(statement)]
+
+
+class ReconciliationTests(unittest.TestCase):
+    def test_duplicate_inventory_with_missing_sample_is_reported_twice(self):
+        rows = reconcile(["a", "a", "b"], [("a", "public_metadata")])
+        self.assertEqual([(r["qc_state"], r["source_id"]) for r in rows],
+                         [("DUPLICATE_INVENTORY_SOURCE", "a"),
+                          ("INVENTORY_WITHOUT_SAMPLE", "b"),
+                          ("METADATA_ONLY", "a")])
+        self.assertEqual(rows[0]["inventory_rows"], 2)
+
+    def test_orphan_and_metadata_only_are_not_nonmetadata(self):
+        rows = reconcile(["a", "b"], [("a", "public_metadata"),
+                   ("orphan", "observed_values"), ("orphan", "geospatial_preview")])
+        self.assertEqual([(r["qc_state"], r["source_id"]) for r in rows],
+                         [("INVENTORY_WITHOUT_SAMPLE", "b"),
+                          ("METADATA_ONLY", "a"),
+                          ("ORPHAN_SAMPLE_SOURCE", "orphan")])
+        self.assertEqual(rows[-1]["sample_rows"], 2)
+
+    def test_valid_nonmetadata_sample_does_not_create_exception(self):
+        self.assertEqual(reconcile(["a"], [("a", "observed_values")]), [])
+
+    def test_empty_inventory_and_samples(self):
+        self.assertEqual(reconcile([], []), [])
+
 if __name__ == "__main__":
     unittest.main()
