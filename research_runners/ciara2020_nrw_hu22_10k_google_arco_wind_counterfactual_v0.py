@@ -271,7 +271,9 @@ def require_independently_accepted_actual_source_counterfactual(result: dict) ->
         raise CiaraCounterfactualBlocked("real insurer model/no-original-loss scientific quarantine changed")
 
 
-def run_live_counterfactual() -> dict:
+def run_live_counterfactual(*, include_internal_grid: bool = False) -> dict:
+    if type(include_internal_grid) is not bool:
+        raise CiaraCounterfactualBlocked("internal grid opt-in must be a strict boolean")
     cells = load_source_cell_aggregates()
     # Existing full 96-hour Google ARCO weather reader repeats publisher
     # metadata SHA checks, the earlier independently verified 1h gust
@@ -311,6 +313,10 @@ def run_live_counterfactual() -> dict:
         "individual_sites_or_polygon_coordinates_published": False,
     }
     require_independently_accepted_actual_source_counterfactual(result)
+    if include_internal_grid:
+        # Internal-only bridge for a separate, source-pinned site-level runner.
+        # The default command and returned receipt never contain the grid.
+        result["_internal_public_10x16_event_peak_gust_mps"] = matrix
     return result
 
 
