@@ -39,6 +39,12 @@ class TestPairReceipt(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(K.replace(b"cells_used=79", b"cells_used=0"), C)
 
+    def test_nonzero_grid_coverage_drift(self):
+        for altered_k, altered_c in ((K.replace(b"cells_used=79", b"cells_used=78"), C), (K, C.replace(b"grid_cells=93", b"grid_cells=94"))):
+            with self.subTest(k=altered_k, c=altered_c):
+                with self.assertRaises(ValueError):
+                    validate(altered_k, altered_c)
+
     def test_numeric_receipt_fields_reject_booleans_and_floats(self):
         invalid_pairs = (
             (K.replace(b"cells_used=79", b"cells_used=true"), C),
