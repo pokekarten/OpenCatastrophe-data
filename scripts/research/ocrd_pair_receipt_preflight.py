@@ -9,20 +9,23 @@ import re
 from pathlib import Path
 import tomllib
 
+def _positive_int(value: object) -> bool:
+    return type(value) is int and value > 0
+
 def validate(kb: bytes, cb: bytes) -> dict:
     k, c = tomllib.loads(kb.decode()), tomllib.loads(cb.decode())
     archive_k = k["original_fictional_OED_2025_source_zip_sha256"]
     archive_c = c["source_original_2022_HU_derived_10k_archive_sha256"]
     checks = {
-        "archive_hash_format": bool(re.fullmatch(r"[0-9a-f]{64}", archive_k)) and bool(re.fullmatch(r"[0-9a-f]{64}", archive_c)),
-        "positive_distinct_grid_coverage": k["distinct_original_rotated_XWS_grid_cells_used"] > 0 and c["source_2022_occupied_0p25deg_grid_cells"] > 0,
-        "population": k["fictional_source_building_location_count"] == c["public_2022_building_candidate_count"] == 10000,
-        "fictional_tiv": k["fictional_building_TIV_eur_reconciled"] == c["fictional_building_tiv_eur"],
+        "archive_hash_format": type(archive_k) is str and bool(re.fullmatch(r"[0-9a-f]{64}", archive_k)) and type(archive_c) is str and bool(re.fullmatch(r"[0-9a-f]{64}", archive_c)),
+        "positive_distinct_grid_coverage": _positive_int(k["distinct_original_rotated_XWS_grid_cells_used"]) and _positive_int(c["source_2022_occupied_0p25deg_grid_cells"]),
+        "population": type(k["fictional_source_building_location_count"]) is int and type(c["public_2022_building_candidate_count"]) is int and k["fictional_source_building_location_count"] == c["public_2022_building_candidate_count"] == 10000,
+        "fictional_tiv": _positive_int(k["fictional_building_TIV_eur_reconciled"]) and _positive_int(c["fictional_building_tiv_eur"]) and k["fictional_building_TIV_eur_reconciled"] == c["fictional_building_tiv_eur"],
         "candidate_archive": k["original_fictional_OED_2025_source_zip_sha256"] == c["source_original_2022_HU_derived_10k_archive_sha256"],
-        "counties": k["fictional_Kreis_count"] == c["source_2022_NRW_counties"] == 53,
-        "event_support": k["original_historical_event_count"] == 1 and c["historical_2020_google_era5_hourly_gust_frames"] == 96,
-        "counterfactual": not c["public_2022_building_occupancy_as_of_2020_verified"],
-        "no_native_loss": not k["oasis_native_Kyrill_GUL_IL_RI_executed"],
+        "counties": type(k["fictional_Kreis_count"]) is int and type(c["source_2022_NRW_counties"]) is int and k["fictional_Kreis_count"] == c["source_2022_NRW_counties"] == 53,
+        "event_support": type(k["original_historical_event_count"]) is int and k["original_historical_event_count"] == 1 and type(c["historical_2020_google_era5_hourly_gust_frames"]) is int and c["historical_2020_google_era5_hourly_gust_frames"] == 96,
+        "counterfactual": type(c["public_2022_building_occupancy_as_of_2020_verified"]) is bool and not c["public_2022_building_occupancy_as_of_2020_verified"],
+        "no_native_loss": type(k["oasis_native_Kyrill_GUL_IL_RI_executed"]) is bool and not k["oasis_native_Kyrill_GUL_IL_RI_executed"],
     }
     if not all(checks.values()):
         raise ValueError("receipt mismatch: " + ", ".join(x for x, ok in checks.items() if not ok))

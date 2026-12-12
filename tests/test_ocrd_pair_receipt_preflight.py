@@ -39,6 +39,23 @@ class TestPairReceipt(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(K.replace(b"cells_used=79", b"cells_used=0"), C)
 
+    def test_numeric_receipt_fields_reject_booleans_and_floats(self):
+        invalid_pairs = (
+            (K.replace(b"cells_used=79", b"cells_used=true"), C),
+            (K.replace(b"original_historical_event_count=1", b"original_historical_event_count=true"), C),
+            (K.replace(b"4826029500", b"4826029500.0"), C),
+            (K, C.replace(b"source_2022_occupied_0p25deg_grid_cells=93", b"source_2022_occupied_0p25deg_grid_cells=93.0")),
+        )
+        for invalid_k, invalid_c in invalid_pairs:
+            with self.subTest(k=invalid_k, c=invalid_c):
+                with self.assertRaises(ValueError):
+                    validate(invalid_k, invalid_c)
+
+    def test_provenance_flags_require_boolean_literals(self):
+        invalid_c = C.replace(b"verified=false", b"verified=0")
+        with self.assertRaises(ValueError):
+            validate(K, invalid_c)
+
     def test_population_mismatch(self):
         with self.assertRaises(ValueError):
             validate(K.replace(b"10000", b"9999"), C)
