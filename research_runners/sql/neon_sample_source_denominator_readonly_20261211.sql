@@ -16,8 +16,8 @@ WITH inventory AS (
   AND q.source_byte_persistence_authorized IS TRUE
   AND q.allowed_scopes > 0 AND q.conditional_scopes = 0
   AND q.prohibited_scopes = 0 AND q.unknown_scopes = 0
-  AND NOT (COALESCE(q.review_flags, ARRAY[]::text[])
-   && ARRAY['RIGHTS_CONDITIONS_REVIEW_REQUIRED']::text[])
+  AND q.review_flags IS NOT NULL
+  AND cardinality(q.review_flags) = 0
   AND q.sample_kind IN ('observed_values','geospatial_preview')
  ) AS candidate
  FROM research.source_sample_quality_audit_v1 q
