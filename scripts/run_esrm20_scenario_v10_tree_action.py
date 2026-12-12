@@ -236,23 +236,36 @@ def parse_terminal_result(body: object, *, execution_sha: str) -> bool:
         raise ScenarioTreeExecutionError("scenario result JSON is malformed") from exc
     if type(result) is not dict or set(result) != _RESULT_FIELDS:
         raise ScenarioTreeExecutionError("scenario result fields drifted")
-    for field, expected in _base_result(execution_sha=execution_sha).items():
+    base = _base_result(execution_sha=execution_sha)
+    for field, expected in base.items():
+        if field in {"target_sha", "execution_sha"}:
+            continue
         observed = result.get(field)
         if type(observed) is not type(expected) or observed != expected:
             raise ScenarioTreeExecutionError(f"scenario result drifted at {field}")
+    target_sha = result.get("target_sha")
+    observed_execution_sha = result.get("execution_sha")
+    if (
+        type(target_sha) is not str
+        or _SHA_RE.fullmatch(target_sha) is None
+        or type(observed_execution_sha) is not str
+        or _SHA_RE.fullmatch(observed_execution_sha) is None
+        or target_sha != observed_execution_sha
+    ):
+        raise ScenarioTreeExecutionError("scenario result execution identity is invalid")
     if result["status"] == "pass":
         if result["failure_class"] is not None:
             raise ScenarioTreeExecutionError("scenario PASS result carries failure class")
         validate_profile(result["profile"])
-        return True
+        return target_sha == execution_sha
     if result["status"] == "blocked":
         if result["failure_class"] != "metadata_acquisition_failure" or result["profile"] is not None:
             raise ScenarioTreeExecutionError("scenario blocked result widened evidence")
-        return True
+        return target_sha == execution_sha
     if result["status"] == "duplicate":
         if result["failure_class"] is not None or result["profile"] is not None:
             raise ScenarioTreeExecutionError("scenario duplicate result carries evidence")
-        return True
+        return target_sha == execution_sha
     raise ScenarioTreeExecutionError("scenario result has non-terminal status")
 
 
