@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
 """Non-admitting local SHA256 inventory for bounded DWD station metadata ZIPs.
 
 No download, source admission, rights inference, or original-byte persistence.
