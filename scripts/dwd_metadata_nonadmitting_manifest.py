@@ -19,6 +19,9 @@ MAX_TOTAL_UNCOMPRESSED_BYTES = 400000
 
 
 def inspect(path: Path):
+    # Never follow a caller-supplied symlink into an unreviewed local file.
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("regular non-symlink archive required")
     if path.stat().st_size > MAX_BYTES:
         raise ValueError("archive exceeds byte limit")
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
