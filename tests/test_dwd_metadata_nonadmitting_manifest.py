@@ -1,0 +1,41 @@
+"""Synthetic-only tests for non-admitting DWD metadata manifest."""
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from scripts.dwd_metadata_nonadmitting_manifest import inspect
+
+
+class ManifestTests(unittest.TestCase):
+    def make_zip(self, directory, name, content, compression=zipfile.ZIP_STORED):
+        path = Path(directory) / "sample.zip"
+        with zipfile.ZipFile(path, "w", compression=compression) as archive:
+            archive.writestr(name, content)
+        return path
+
+    def test_valid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = inspect(self.make_zip(directory, "metadata.txt", "DWD"))
+            self.assertEqual(len(result["members"]), 1)
+            self.assertFalse(result["historical_identity_verified"])
+            self.assertFalse(result["model_input_approved"])
+
+    def test_traversal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                inspect(self.make_zip(directory, "../bad", "x"))
+
+    def test_windows_drive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                inspect(self.make_zip(directory, "C:/bad", "x"))
+
+    def test_expansion_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.make_zip(directory, "large", "x" * 200001, zipfile.ZIP_DEFLATED)
+            with self.assertRaises(ValueError):
+                inspect(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
