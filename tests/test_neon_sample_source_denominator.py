@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Exercise the actual coverage SELECT offline, not a second implementation.
 
-SQLite substitutes only the PostgreSQL array-overlap expression. Fixtures are
+SQLite substitutes only the PostgreSQL array-cardinality expression. Fixtures are
 synthetic audit rows, not original data or a PostgreSQL integration test.
 """
 import sqlite3
@@ -11,8 +11,8 @@ from pathlib import Path
 
 SQL = (Path(__file__).resolve().parents[1] / "research_runners/sql"
        / "neon_sample_source_denominator_readonly_20261211.sql")
-PG_ARRAY = "q.review_flags IS NOT NULL\\n  AND cardinality(q.review_flags) = 0"
-SQLITE_ARRAY = "q.review_flags IS NOT NULL\\n  AND json_array_length(q.review_flags) = 0"
+PG_ARRAY = "q.review_flags IS NOT NULL\n  AND cardinality(q.review_flags) = 0"
+SQLITE_ARRAY = "q.review_flags IS NOT NULL\n  AND json_array_length(q.review_flags) = 0"
 
 
 def query(inventory, samples):
