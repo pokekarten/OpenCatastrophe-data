@@ -98,14 +98,19 @@ def _ciara_site_rows(
             or not (site_id.startswith("SYN-NRW-") and len(kreis) == 5 and kreis.isdecimal())
             or tiv <= 0 or str(tiv) != site["BuildingTIV"]):
             raise HazardCandidateBlocked("Ciara source grid support or fictional roster changed")
-        cell = (row, col)
-        counts[cell] = counts.get(cell, 0) + 1
-        tiv_by_cell[cell] = tiv_by_cell.get(cell, 0) + tiv
+        # The frozen 93-cell signature is in source lat/lon grid-step indices,
+        # whereas `row`/`col` address the cropped 10x16 matrix.
+        source_cell = (lat_idx, lon_idx)
+        counts[source_cell] = counts.get(source_cell, 0) + 1
+        tiv_by_cell[source_cell] = tiv_by_cell.get(source_cell, 0) + tiv
         selected.append((site_id, kreis, row, col, value))
     if (len(selected) != EXPECTED_SITES or len(counts) != 93
         or sum(tiv_by_cell.values()) != kyrill.EXPECTED_SYNTH_TIV):
         raise HazardCandidateBlocked("Ciara site-level coverage or fictional TIV conservation failed")
-    signature = "".join(f"{row}:{col}:{counts[row,col]}\n" for row, col in sorted(counts)).encode("ascii")
+    signature = "".join(
+        f"{lat_idx}:{lon_idx}:{counts[(lat_idx, lon_idx)]}\n"
+        for lat_idx, lon_idx in sorted(counts)
+    ).encode("ascii")
     if (hashlib.sha256(signature).hexdigest() != ciara.SOURCE_COUNT_SIGNATURE_SHA256
         or len(counts) != plan.get("occupied_grid_nodes_by_public_building_candidates")):
         raise HazardCandidateBlocked("Ciara site-level joins do not reproduce the frozen 93-cell profile")
@@ -185,6 +190,15 @@ def run(source_zip: Path) -> tuple[bytes, dict]:
     source_bytes = {name: xws_source.download(xws_source.ROOT + filename)
                     for name, filename in xws_source.PRODUCTS.items()}
     kyrill_rows, kyrill_receipt = kyrill.join(kyrill_sites, source_bytes)
+    kyrill_stream = io.StringIO(newline="")
+    kyrill_writer = csv.DictWriter(
+        kyrill_stream, fieldnames=kyrill.FIELDS, lineterminator="\n"
+    )
+    kyrill_writer.writeheader()
+    kyrill_writer.writerows(kyrill_rows)
+    kyrill_csv_sha256 = hashlib.sha256(
+        kyrill_stream.getvalue().encode("utf-8")
+    ).hexdigest()
     ciara_receipt = ciara.run_live_counterfactual(include_internal_grid=True)
     matrix = ciara_receipt.pop("_internal_public_10x16_event_peak_gust_mps", None)
     ciara_rows = _ciara_site_rows(sites, matrix, plan)
@@ -257,7 +271,7 @@ def run(source_zip: Path) -> tuple[bytes, dict]:
             "occupied_rotated_cells": len({(row["SourceXWSRotatedCellRow"],
                                               row["SourceXWSRotatedCellColumn"])
                                              for row in kyrill_rows}),
-            "output_csv_sha256": kyrill_receipt["site_hazard_csv_SHA256"],
+            "output_csv_sha256": kyrill_csv_sha256,
             "annual_EP_authorized": False,
         },
         "ciara_summary": {
