@@ -1,9 +1,13 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 import random
+import tempfile
 import unittest
 from decimal import Decimal as D, localcontext
-from research_runners.ciara2020_nrw10k_schwierz_aggregate_bounds_v0 import bounds, damage_ratio, LO, HI, MEAN, TIV, EPS
+from pathlib import Path
+from research_runners.ciara2020_nrw10k_schwierz_aggregate_bounds_v0 import (
+    bounds, damage_ratio, LO, HI, MEAN, TIV, EPS, write_result,
+)
 
 
 class ModelTests(unittest.TestCase):
@@ -28,6 +32,10 @@ class ModelTests(unittest.TestCase):
     def test_bound_malformed_support(self):
         with self.assertRaises(ValueError):
             bounds(TIV, LO, HI, HI + EPS, HI + EPS)
+        with self.assertRaises(ValueError):
+            bounds(TIV, LO, LO, LO, LO)
+        with self.assertRaises(ValueError):
+            bounds(0, LO, HI, MEAN, MEAN)
 
     def test_unsupported_vulnerability_interval(self):
         with self.assertRaises(ValueError):
@@ -37,6 +45,25 @@ class ModelTests(unittest.TestCase):
         lo, hi = bounds(TIV, LO - EPS, HI + EPS, MEAN - EPS, MEAN + EPS)
         self.assertAlmostEqual(float(lo), 204908.184, places=2)
         self.assertAlmostEqual(float(hi), 250651.548, places=2)
+
+    def test_output_never_follows_symlink_or_replaces_existing_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            existing = root / 'existing.json'
+            existing.write_text('keep', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'fresh path'):
+                write_result(existing, {'status': 'test'})
+            self.assertEqual(existing.read_text(encoding='utf-8'), 'keep')
+
+            link = root / 'linked.json'
+            link.symlink_to(existing)
+            with self.assertRaisesRegex(ValueError, 'fresh path'):
+                write_result(link, {'status': 'test'})
+            self.assertEqual(existing.read_text(encoding='utf-8'), 'keep')
+
+            fresh = root / 'fresh.json'
+            write_result(fresh, {'status': 'test'})
+            self.assertEqual(fresh.read_text(encoding='utf-8'), '{\n  "status": "test"\n}\n')
 
 
 if __name__ == '__main__':
