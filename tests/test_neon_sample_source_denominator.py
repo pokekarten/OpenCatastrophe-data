@@ -11,10 +11,8 @@ from pathlib import Path
 
 SQL = (Path(__file__).resolve().parents[1] / "research_runners/sql"
        / "neon_sample_source_denominator_readonly_20261211.sql")
-PG_ARRAY = ("NOT (COALESCE(q.review_flags, ARRAY[]::text[])\n"
-            "   && ARRAY['RIGHTS_CONDITIONS_REVIEW_REQUIRED']::text[])")
-SQLITE_ARRAY = ("NOT EXISTS (SELECT 1 FROM json_each(COALESCE(q.review_flags, '[]'))"
-                " WHERE value = 'RIGHTS_CONDITIONS_REVIEW_REQUIRED')")
+PG_ARRAY = "q.review_flags IS NOT NULL\\n  AND cardinality(q.review_flags) = 0"
+SQLITE_ARRAY = "q.review_flags IS NOT NULL\\n  AND json_array_length(q.review_flags) = 0"
 
 
 def query(inventory, samples):
@@ -75,6 +73,12 @@ class CoverageTests(unittest.TestCase):
                 self.assertEqual(r["inventory_with_sample"], 1)
                 self.assertEqual(r["candidate_rows"], 0)
                 self.assertEqual(r["candidate_sources"], 0)
+
+    def test_any_review_flag_or_null_flags_reject_candidate(self):
+        for flags in ('["OTHER_UNRESOLVED_REVIEW"]', None):
+            with self.subTest(flags=flags):
+                result = query(["a"], [row("a", flags=flags)])
+                self.assertEqual(result["candidate_rows"], 0)
 
     def test_metadata_never_passes_even_with_positive_rights(self):
         r = query(["a"], [row("a", kind="public_metadata")])
