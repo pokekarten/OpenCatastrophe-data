@@ -27,6 +27,32 @@ class ManifestTests(unittest.TestCase):
             self.assertFalse(result["historical_identity_verified"])
             self.assertFalse(result["model_input_approved"])
 
+    def test_manifest_binds_members_and_archive_to_one_snapshot(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.make_zip(directory, "metadata.txt", "original")
+            original = path.read_bytes()
+            replacement = path.with_name("replacement.zip")
+            with zipfile.ZipFile(replacement, "w") as archive:
+                archive.writestr("renamed.txt", "different byte count")
+            real_sha256 = hashlib.sha256
+
+            def replace_after_snapshot(payload=b""):
+                if payload == original:
+                    replacement.replace(path)
+                return real_sha256(payload)
+
+            with patch("scripts.dwd_metadata_nonadmitting_manifest.hashlib.sha256",
+                       side_effect=replace_after_snapshot):
+                result = inspect(path)
+
+            self.assertEqual(result["archive_size"], len(original))
+            self.assertEqual(result["archive_sha256"], real_sha256(original).hexdigest())
+            self.assertEqual(result["members"], [
+                {"name": "metadata.txt", "size": len(b"original"),
+                 "sha256": real_sha256(b"original").hexdigest()},
+            ])
+
     def test_symlink_archive_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = self.make_zip(directory, "metadata.txt", "DWD")

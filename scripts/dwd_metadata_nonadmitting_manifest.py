@@ -7,7 +7,9 @@ No download, source admission, rights inference, or original-byte persistence.
 """
 import argparse
 import hashlib
+from io import BytesIO
 import json
+import os
 from pathlib import Path
 import stat
 import zipfile
@@ -19,14 +21,24 @@ MAX_TOTAL_UNCOMPRESSED_BYTES = 400000
 
 
 def inspect(path: Path):
-    # Never follow a caller-supplied symlink into an unreviewed local file.
+    # Use one bounded buffer for outer identity and member inspection.
+    # A name may be replaced after open; later reads never reopen that name.
     if path.is_symlink() or not path.is_file():
         raise ValueError("regular non-symlink archive required")
-    if path.stat().st_size > MAX_BYTES:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    flags |= getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(path, flags), "rb") as source:
+        metadata = os.fstat(source.fileno())
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ValueError("regular non-symlink archive required")
+        if metadata.st_size > MAX_BYTES:
+            raise ValueError("archive exceeds byte limit")
+        payload = source.read(MAX_BYTES + 1)
+    if len(payload) > MAX_BYTES:
         raise ValueError("archive exceeds byte limit")
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    digest = hashlib.sha256(payload).hexdigest()
     members = []
-    with zipfile.ZipFile(path) as archive:
+    with zipfile.ZipFile(BytesIO(payload)) as archive:
         infos = archive.infolist()
         if len(infos) > MAX_MEMBERS:
             raise ValueError("too many members")
@@ -59,7 +71,7 @@ def inspect(path: Path):
                         raise ValueError("member expansion limit")
                     h.update(chunk)
             members.append({"name": name, "size": size, "sha256": h.hexdigest()})
-    return {"archive_size": path.stat().st_size, "archive_sha256": digest,
+    return {"archive_size": len(payload), "archive_sha256": digest,
             "members": members, "historical_identity_verified": False,
             "model_input_approved": False}
 
