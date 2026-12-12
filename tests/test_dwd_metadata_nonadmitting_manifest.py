@@ -23,6 +23,19 @@ class ManifestTests(unittest.TestCase):
             self.assertFalse(result["historical_identity_verified"])
             self.assertFalse(result["model_input_approved"])
 
+    def test_symlink_archive_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.make_zip(directory, "metadata.txt", "DWD")
+            link = Path(directory) / "alias.zip"
+            link.symlink_to(archive)
+            with self.assertRaisesRegex(ValueError, "non-symlink"):
+                inspect(link)
+
+    def test_directory_archive_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "regular"):
+                inspect(Path(directory))
+
     def test_traversal(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(ValueError):
