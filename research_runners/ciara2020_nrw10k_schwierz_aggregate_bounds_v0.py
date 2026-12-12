@@ -58,13 +58,23 @@ def damage_ratio(v):
     return (D('.00676')+t*(D('.03921')-D('.00676')))*(D('.00177515')+t*(D('.00367253')-D('.00177515')))
 
 def bounds(tiv, lo, hi, mean_lo, mean_hi):
-    if not lo<=mean_lo<=mean_hi<=hi: raise ValueError('invalid support or mean')
+    if (tiv<=0 or not lo<hi or not lo<=mean_lo<=mean_hi<=hi
+        or any(not v.is_finite() for v in (lo,hi,mean_lo,mean_hi))):
+        raise ValueError('invalid support, mean or total insured value')
     # Product of positive increasing affine functions is increasing convex.
     # Jensen lower bound and secant upper bound for TIV-weighted E[f(V)].
     lower=D(tiv)*damage_ratio(mean_lo)
     t=(mean_hi-lo)/(hi-lo)
     upper=D(tiv)*((1-t)*damage_ratio(lo)+t*damage_ratio(hi))
     return lower,upper
+
+def write_result(path, result):
+    """Create a fresh local receipt without following or replacing a target."""
+    if path.is_symlink() or path.exists() or not path.parent.is_dir():
+        raise ValueError('output must be a fresh path in an existing directory')
+    payload=(json.dumps(result,indent=2,sort_keys=True)+'\n').encode('utf-8')
+    with path.open('xb') as stream:
+        stream.write(payload)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('archive',type=Path);p.add_argument('output',type=Path);a=p.parse_args()
@@ -75,5 +85,5 @@ def main():
         money=lambda x: str(x.quantize(D('.01'),rounding=ROUND_HALF_UP))
         # If rounding every site to cents, aggregate deviation <= 50 EUR.
         result={'source_derived_archive_sha256':sha(raw),'source_weather_run':43489088388,'source_weather_grid_decoded_sha256':'5fb7c41963a94f88ee3651b51bfa84cc2f4bf379e1ee6f4eb4a4fb597d37f932','building_candidates':sum(counts.values()),'occupied_cells':len(counts),'fictional_tiv_eur':sum(values.values()),'actual_site_gusts_loaded':False,'wind_operator':'Ciara 96-hour maxima of ARCO ERA5 10fg','source_aggregate_min_mps':str(LO),'source_aggregate_max_mps':str(HI),'source_tiv_weighted_mean_mps':str(MEAN),'source_mean_support_margin_mps':str(EPS),'vulnerability':'uncalibrated Schwierz PAA times MDD; 30-35 m/s linear knots','conditional_expected_physical_loss_bounds_eur':{str(k):{'lower':money(lo*k),'upper':money(hi*k),'rounding_margin_if_per_site_eur':'50.00'} for k in (D('.5'),D(1),D(2))},'annual_EP':None,'insured_loss':None,'historical_claims':False}
-    a.output.write_text(json.dumps(result,indent=2,sort_keys=True)+'\n');print(json.dumps(result,indent=2))
+    write_result(a.output,result);print(json.dumps(result,indent=2))
 if __name__=='__main__':main()
