@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic-only tests for non-admitting DWD metadata manifest."""
 import tempfile
 import warnings
