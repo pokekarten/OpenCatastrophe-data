@@ -13,6 +13,7 @@ import zipfile
 MAX_BYTES = 30000
 MAX_MEMBERS = 32
 MAX_MEMBER_BYTES = 200000
+MAX_TOTAL_UNCOMPRESSED_BYTES = 400000
 
 
 def inspect(path: Path):
@@ -25,6 +26,7 @@ def inspect(path: Path):
         if len(infos) > MAX_MEMBERS:
             raise ValueError("too many members")
         seen_names = set()
+        total_uncompressed = 0
         for item in infos:
             name = item.filename
             if (not name or name.startswith("/") or "\\" in name or ":" in name
@@ -40,6 +42,9 @@ def inspect(path: Path):
                 raise ValueError("unsupported ZIP encryption/compression")
             if item.file_size > MAX_MEMBER_BYTES:
                 raise ValueError("oversized member")
+            total_uncompressed += item.file_size
+            if total_uncompressed > MAX_TOTAL_UNCOMPRESSED_BYTES:
+                raise ValueError("archive expansion limit")
             with archive.open(item) as f:
                 h = hashlib.sha256()
                 size = 0
