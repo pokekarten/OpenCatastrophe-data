@@ -1,10 +1,11 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 """Offline negative tests for OCRD receipt preflight (no network/Neon)."""
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "research"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "research"))
 from ocrd_pair_receipt_preflight import validate
 
 K = b"""fictional_source_building_location_count=10000
