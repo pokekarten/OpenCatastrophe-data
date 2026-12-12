@@ -176,17 +176,30 @@ def build_two_event_rows(
     return rows
 
 
+def require_same_roster_coordinates(
+    canonical_sites: list[dict[str, str]],
+    kyrill_sites: list[dict[str, str]],
+) -> None:
+    """Fail closed unless both historical joins use the same IDs and coordinates."""
+    canonical_by_id = {site.get("LocNumber"): site for site in canonical_sites}
+    kyrill_by_id = {site.get("LocNumber"): site for site in kyrill_sites}
+    if (len(canonical_by_id) != len(canonical_sites)
+        or len(kyrill_by_id) != len(kyrill_sites)
+        or set(canonical_by_id) != set(kyrill_by_id)):
+        raise HazardCandidateBlocked("Ciara content roster differs from Kyrill exact-wrapper roster")
+    for site_id, site in canonical_by_id.items():
+        other = kyrill_by_id[site_id]
+        if (site.get("Longitude") != other.get("Longitude")
+            or site.get("Latitude") != other.get("Latitude")):
+            raise HazardCandidateBlocked("Ciara content roster coordinates differ from Kyrill exact-wrapper roster")
+
+
 def run(source_zip: Path) -> tuple[bytes, dict]:
     sites, source_manifest, plan = _read_repacked_roster(source_zip)
     # Kyrill's existing strict loader remains pinned to the exact current d472
     # wrapper. It performs another SHA, manifest, member, CRC and roster check.
     kyrill_sites, _ = kyrill.original_fictional_oed(source_zip)
-    kyrill_by_id = {site["LocNumber"]: site for site in kyrill_sites}
-    if ({site["LocNumber"] for site in sites} != set(kyrill_by_id)
-        or any(kyrill_by_id[site["LocNumber"]]["Longitude"] != site["Longitude"]
-               or kyrill_by_id[site["LocNumber"]]["Latitude"] != site["Latitude"]
-               for site in sites)):
-        raise HazardCandidateBlocked("Ciara content roster differs from Kyrill exact-wrapper roster")
+    require_same_roster_coordinates(sites, kyrill_sites)
     source_bytes = {name: xws_source.download(xws_source.ROOT + filename)
                     for name, filename in xws_source.PRODUCTS.items()}
     kyrill_rows, kyrill_receipt = kyrill.join(kyrill_sites, source_bytes)

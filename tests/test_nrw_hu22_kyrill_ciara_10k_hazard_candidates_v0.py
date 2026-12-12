@@ -49,6 +49,35 @@ class TwoEventHazardCandidateTests(unittest.TestCase):
         with self.assertRaises(runner.HazardCandidateBlocked):
             runner.build_two_event_rows(kyrill, ciara, sites)
 
+    def test_exact_roster_ids_and_coordinates_pass(self):
+        canonical = [
+            {"LocNumber": "site-a", "Latitude": "51.000", "Longitude": "7.000"},
+            {"LocNumber": "site-b", "Latitude": "52.000", "Longitude": "8.000"},
+        ]
+        runner.require_same_roster_coordinates(canonical, [dict(row) for row in canonical])
+
+    def test_same_ids_with_different_coordinates_block(self):
+        canonical = [{"LocNumber": "site-a", "Latitude": "51.000", "Longitude": "7.000"}]
+        for field in ("Latitude", "Longitude"):
+            with self.subTest(field=field):
+                other = [dict(canonical[0])]
+                other[0][field] = "9.000"
+                with self.assertRaisesRegex(runner.HazardCandidateBlocked, "coordinates differ"):
+                    runner.require_same_roster_coordinates(canonical, other)
+
+    def test_duplicate_or_different_roster_ids_block(self):
+        canonical = [
+            {"LocNumber": "site-a", "Latitude": "51", "Longitude": "7"},
+            {"LocNumber": "site-b", "Latitude": "52", "Longitude": "8"},
+        ]
+        with self.subTest(case="duplicate"):
+            duplicate = [dict(canonical[0]), dict(canonical[0])]
+            with self.assertRaisesRegex(runner.HazardCandidateBlocked, "roster differs"):
+                runner.require_same_roster_coordinates(canonical, duplicate)
+        with self.subTest(case="missing"):
+            with self.assertRaisesRegex(runner.HazardCandidateBlocked, "roster differs"):
+                runner.require_same_roster_coordinates(canonical, canonical[:1])
+
 
 if __name__ == "__main__":
     unittest.main()
