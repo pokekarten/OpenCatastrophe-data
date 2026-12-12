@@ -105,6 +105,19 @@ class ReconciliationTests(unittest.TestCase):
                           ("METADATA_ONLY", "a")])
         self.assertEqual(rows[0]["inventory_rows"], 2)
 
+    def test_duplicate_inventory_without_sample_reports_both_defects(self):
+        rows = reconcile(["a", "a"], [])
+        self.assertEqual([(r["qc_state"], r["source_id"]) for r in rows],
+                         [("DUPLICATE_INVENTORY_SOURCE", "a"),
+                          ("INVENTORY_WITHOUT_SAMPLE", "a")])
+        self.assertEqual(rows[0]["inventory_rows"], 2)
+        self.assertEqual(rows[1]["sample_rows"], 0)
+
+    def test_metadata_plus_preview_is_not_metadata_only(self):
+        rows = reconcile(["a"], [("a", "public_metadata"),
+                                 ("a", "geospatial_preview")])
+        self.assertEqual(rows, [])
+
     def test_orphan_and_metadata_only_are_not_nonmetadata(self):
         rows = reconcile(["a", "b"], [("a", "public_metadata"),
                    ("orphan", "observed_values"), ("orphan", "geospatial_preview")])
