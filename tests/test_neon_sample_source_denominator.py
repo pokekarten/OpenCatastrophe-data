@@ -64,6 +64,24 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual((r["candidate_rows"], r["preview_candidates"], r["observation_candidates"]), (2, 1, 1))
         self.assertEqual(r["candidate_model_approved"], 0)
 
+    def test_candidate_gate_rejects_each_missing_rights_or_integrity_condition(self):
+        # Column indices match the synthetic audit row contract above.
+        for index, bad in [(2, 0), (3, 0), (4, 0), (5, 0),
+                           (6, 0), (7, 1), (8, 1), (9, 1)]:
+            with self.subTest(column=index):
+                sample = list(row("a"))
+                sample[index] = bad
+                r = query(["a"], [tuple(sample)])
+                self.assertEqual(r["inventory_with_sample"], 1)
+                self.assertEqual(r["candidate_rows"], 0)
+                self.assertEqual(r["candidate_sources"], 0)
+
+    def test_metadata_never_passes_even_with_positive_rights(self):
+        r = query(["a"], [row("a", kind="public_metadata")])
+        self.assertEqual(r["inventory_with_sample"], 1)
+        self.assertEqual(r["inventory_with_nonmetadata"], 0)
+        self.assertEqual(r["candidate_rows"], 0)
+
     def test_empty_inventory(self):
         r = query([], [row("a")])
         self.assertEqual((r["inventory_distinct_sources"], r["inventory_with_sample"],
