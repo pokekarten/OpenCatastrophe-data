@@ -24,11 +24,15 @@ def inspect(path: Path):
         infos = archive.infolist()
         if len(infos) > MAX_MEMBERS:
             raise ValueError("too many members")
+        seen_names = set()
         for item in infos:
             name = item.filename
             if (not name or name.startswith("/") or "\\" in name or ":" in name
                     or any(p in ("", ".", "..") for p in name.split("/"))):
                 raise ValueError("unsafe member name")
+            if name in seen_names:
+                raise ValueError("duplicate ZIP member name")
+            seen_names.add(name)
             mode = (item.external_attr >> 16) & 0xffff
             if stat.S_IFMT(mode) and not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
                 raise ValueError("unsafe member type")
