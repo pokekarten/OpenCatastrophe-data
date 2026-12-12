@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
 """Offline contract regression for the two NRW 10k historical receipts."""
 from pathlib import Path
 import tomllib
