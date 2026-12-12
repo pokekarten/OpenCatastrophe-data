@@ -42,6 +42,16 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate ZIP member"):
                 inspect(path)
 
+    def test_aggregate_expansion_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "aggregate.zip"
+            with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("a.txt", "a" * 150000)
+                archive.writestr("b.txt", "b" * 150000)
+                archive.writestr("c.txt", "c" * 150000)
+            with self.assertRaisesRegex(ValueError, "archive expansion limit"):
+                inspect(path)
+
     def test_expansion_limit(self):
         with tempfile.TemporaryDirectory() as directory:
             path = self.make_zip(directory, "large", "x" * 200001, zipfile.ZIP_DEFLATED)
