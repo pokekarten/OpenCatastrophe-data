@@ -68,7 +68,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("archives", nargs="+", type=Path)
     args = parser.parse_args()
-    print(json.dumps({x.name: inspect(x) for x in args.archives},
+    # Keep one result per input. Basename-keyed mappings silently discarded
+    # metadata archives with the same filename from different station folders.
+    print(json.dumps([{"path": str(x), **inspect(x)} for x in args.archives],
                      indent=2, sort_keys=True))
 
 
