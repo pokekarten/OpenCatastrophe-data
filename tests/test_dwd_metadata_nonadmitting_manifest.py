@@ -1,5 +1,6 @@
 """Synthetic-only tests for non-admitting DWD metadata manifest."""
 import tempfile
+import warnings
 import unittest
 import zipfile
 from pathlib import Path
@@ -29,6 +30,17 @@ class ManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(ValueError):
                 inspect(self.make_zip(directory, "C:/bad", "x"))
+
+    def test_duplicate_member_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "duplicate.zip"
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                with zipfile.ZipFile(path, "w") as archive:
+                    archive.writestr("metadata.txt", "old")
+                    archive.writestr("metadata.txt", "new")
+            with self.assertRaisesRegex(ValueError, "duplicate ZIP member"):
+                inspect(path)
 
     def test_expansion_limit(self):
         with tempfile.TemporaryDirectory() as directory:
