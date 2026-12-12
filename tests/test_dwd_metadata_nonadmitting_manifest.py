@@ -5,8 +5,12 @@ import tempfile
 import warnings
 import unittest
 import zipfile
+import json
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
-from scripts.dwd_metadata_nonadmitting_manifest import inspect
+from unittest.mock import patch
+from scripts.dwd_metadata_nonadmitting_manifest import inspect, main
 
 
 class ManifestTests(unittest.TestCase):
@@ -72,6 +76,24 @@ class ManifestTests(unittest.TestCase):
             path = self.make_zip(directory, "large", "x" * 200001, zipfile.ZIP_DEFLATED)
             with self.assertRaises(ValueError):
                 inspect(path)
+
+    def test_cli_preserves_archives_with_same_basename(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = root / "station-1" / "metadata.zip"
+            second = root / "station-2" / "metadata.zip"
+            first.parent.mkdir()
+            second.parent.mkdir()
+            for path, contents in ((first, "first"), (second, "second")):
+                with zipfile.ZipFile(path, "w") as archive:
+                    archive.writestr("metadata.txt", contents)
+            output = StringIO()
+            with patch("sys.argv", ["dwd_metadata_nonadmitting_manifest", str(first), str(second)]), \
+                 redirect_stdout(output):
+                main()
+            results = json.loads(output.getvalue())
+            self.assertEqual(len(results), 2)
+            self.assertEqual({item["path"] for item in results}, {str(first), str(second)})
 
 
 if __name__ == "__main__":
