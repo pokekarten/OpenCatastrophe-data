@@ -1,0 +1,59 @@
+name: Globus NOAA CO-OPS Harvey North Jetty receipt
+on:
+  push:
+    branches: [research/globus-noaa-coops-harvey-north-jetty-20261215]
+    paths: [.github/workflows/globus-noaa-coops-harvey-north-jetty.yml]
+permissions: {}
+jobs:
+  receipt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fetch one public historical verified series
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' --fail --silent --show-error --max-time 25 --connect-timeout 8 --max-filesize 131072 -o coops.json 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20170825&end_date=20170830&station=8771341&product=hourly_height&datum=MLLW&time_zone=gmt&units=metric&format=json&application=GlobusResearch'
+          python3 - <<'PY'
+          from datetime import datetime, timedelta
+          from decimal import Decimal
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          b=Path('coops.json').read_bytes()
+          x=json.loads(b)
+          if 'error' in x or x['metadata']['id']!='8771341' or not x['data']:
+              raise SystemExit("missing expected NOAA station response")
+          a=datetime(2017,8,25)
+          hours={a+timedelta(hours=n) for n in range(144)}
+          y=[]
+          seen=set()
+          for row in x['data']:
+              at=datetime.strptime(row['t'],'%Y-%m-%d %H:%M')
+              if at in seen or at not in hours:
+                  raise SystemExit("duplicate or out-of-window/non-hour UTC label")
+              seen.add(at)
+              h=row['v'].strip()
+              if h:
+                  z=Decimal(h)
+                  if not z.is_finite() or abs(z)>20:
+                      raise SystemExit("unexpected non-finite or implausible value")
+                  y.append((at,z))
+          if not y:
+              raise SystemExit("no numeric hourly height")
+          y.sort()
+          if len(y)<100:
+              raise SystemExit("too sparse for this bounded research preview")
+          top=max(y,key=lambda q:q[1])
+          print('NOAA_COOPS_VERIFIED_HOURLY_HEIGHT_RESEARCH_ONLY')
+          result={'bytes':len(b),'sha256':sha256(b).hexdigest(),'station':x['metadata']['id'],
+           'expected_hours':len(hours),'rows':len(seen),'numeric':len(y),
+           'missing_numeric_hours':len(hours)-len(y),'basis':'m relative to local MLLW; UTC',
+           'peak':[top[0].strftime('%Y-%m-%dT%H:%MZ'),str(top[1])],
+           'daily_counts':[sum(when.date()==(a+timedelta(days=j)).date() for when,val in y) for j in range(6)],
+           'selected':[ [when.strftime('%Y-%m-%dT%H:%MZ'),str(val)] for when,val in y if when.hour==12]+[[top[0].strftime('%Y-%m-%dT%H:%MZ'),str(top[1])]],
+           'meaning':'historical levels at a station; not surge residual, inundation depth, exposure or model input',
+           'attribution':'NOAA / NOS / CO-OPS'}
+          print(json.dumps(result,sort_keys=True))
+          PY
