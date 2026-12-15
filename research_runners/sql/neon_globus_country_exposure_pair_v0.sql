@@ -4,18 +4,26 @@
 -- Same provider workbook does not establish polygon equivalence or a physical
 -- asset inventory. 2025/2030 are published projections, not observations.
 -- No writes, no model-input admission, no inferred values for absent codes.
+-- Select eligible packets by identity, workbook, units and role, never by a
+-- database-local row ID. Multiple qualifying packets fail closed below.
 WITH
 a AS (
     SELECT sample_json AS j FROM research.source_sample_v0
-    WHERE sample_id = 446
-      AND source_id = 'ec-jrc.ghsl.ghs-country-stats.r2024a'
-      AND model_input_approved = false
+    WHERE source_id = 'ec-jrc.ghsl.ghs-country-stats.r2024a'
+      AND research_only = true AND model_input_approved = false
+      AND sample_json->>'workbook_sha256' = '6c16eef8c3b09be372bab2dcb05bd0f0f611e75266345ac6f8184e9bb65b8682'
+      AND sample_json->'epochs' = '[2020,2025,2030]'::jsonb
+      AND sample_json->>'unit' = 'km²'
+      AND jsonb_typeof(sample_json->'rows') = 'object'
 ),
 b AS (
     SELECT sample_json AS j FROM research.source_sample_v0
-    WHERE sample_id = 431
-      AND source_id = 'ec-jrc.ghsl.ghs-country-stats.r2024a'
-      AND model_input_approved = false
+    WHERE source_id = 'ec-jrc.ghsl.ghs-country-stats.r2024a'
+      AND research_only = true AND model_input_approved = false
+      AND sample_json->>'book_sha256' = '6c16eef8c3b09be372bab2dcb05bd0f0f611e75266345ac6f8184e9bb65b8682'
+      AND sample_json->>'epoch' = '2020'
+      AND sample_json->>'unit' = 'estimated residents'
+      AND jsonb_typeof(sample_json->'novel_areas') = 'array'
 ),
 built AS (
     SELECT key AS code, CASE WHEN jsonb_typeof(value) = 'array' THEN
