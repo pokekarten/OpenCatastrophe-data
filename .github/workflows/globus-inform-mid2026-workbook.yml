@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+# Research receipt only: no workbook, scores or external components are retained.
+name: Globus INFORM Mid 2026 workbook receipt
+on:
+  push:
+    branches:
+      - research/globus-inform-mid2026-workbook-20261215
+    paths:
+      - ".github/workflows/globus-inform-mid2026-workbook.yml"
+permissions: {}
+jobs:
+  workbook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify the publisher XLSX without exporting any scores
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -q --proto '=https' --proto-redir '=https' --location --max-redirs 0 \
+            --connect-timeout 12 --max-time 45 --max-filesize 4000000 --fail --silent --show-error \
+            'https://drmkc.jrc.ec.europa.eu/inform-index/Portals/0/InfoRM/2026/INFORM_Risk_Mid_2026_v073.xlsx' \
+            --output "$tmp/workbook.xlsx"
+          python - "$tmp/workbook.xlsx" <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path, PurePosixPath
+          import sys
+          from xml.etree import ElementTree as ET
+          import zipfile
+
+          def profile(path):
+              raw = Path(path).read_bytes()
+              if not 100 <= len(raw) <= 4_000_000:
+                  raise ValueError("invalid workbook byte count")
+              with zipfile.ZipFile(path) as archive:
+                  entries = archive.infolist()
+                  names = [v.filename for v in entries]
+                  if len(names) != len(set(names)) or not 1 <= len(names) <= 1024:
+                      raise ValueError("invalid member names/count")
+                  if any(PurePosixPath(n).is_absolute()
+                         or ".." in PurePosixPath(n).parts or "\\" in n or ":" in n
+                         or n.casefold().endswith("vbaproject.bin") for n in names):
+                      raise ValueError("unexpected workbook member")
+                  if sum(v.file_size for v in entries) > 40_000_000:
+                      raise ValueError("expanded workbook too large")
+                  if archive.testzip() is not None:
+                      raise ValueError("invalid workbook CRC")
+                  ct = "[Content_Types].xml"
+                  req = {ct, "xl/workbook.xml", "xl/_rels/workbook.xml.rels"}
+                  if not req.issubset(names):
+                      raise ValueError("not an OOXML workbook")
+                  def parse(n):
+                      data = archive.read(n)
+                      if b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper():
+                          raise ValueError("unexpected XML declaration")
+                      return ET.fromstring(data)
+                  ct_xml = parse(ct)
+                  xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"
+                  if not any(n.get("PartName") == "/xl/workbook.xml"
+                             and n.get("ContentType") == xlsx for n in ct_xml):
+                      raise ValueError("not non-macro XLSX")
+                  wb = parse("xl/workbook.xml")
+                  ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+                  tabs = wb.findall(f"{ns}sheets/{ns}sheet")
+                  worksheets = [n for n in names if n.startswith("xl/worksheets/sheet")
+                                and n.endswith(".xml")]
+                  if not tabs or not worksheets:
+                      raise ValueError("no readable worksheets")
+                  counts = [len(parse(n).findall(f".//{ns}sheetData/{ns}row")) for n in worksheets]
+                  if not sum(counts):
+                      raise ValueError("empty worksheets")
+              return {"status": "XLSX_PROFILED_RESEARCH_ONLY", "edition": "INFORM Risk Mid 2026 v073",
+                      "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
+                      "zip_crc_all_members": True, "workbook_tabs": len(tabs),
+                      "worksheet_xml_members": len(worksheets), "sheet_rows_with_header": sum(counts),
+                      "values_retained": 0, "artifacts_retained": 0, "model_input_approved": False}
+          print(json.dumps(profile(sys.argv[1]), sort_keys=True))
+          PY
