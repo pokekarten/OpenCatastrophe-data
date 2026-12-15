@@ -1,0 +1,191 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+# Non-commercial research only. Never publish source bytes or map values.
+name: Globus Risk Map Source Intake
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/globus-riskmap-source-intake.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: globus-riskmap-intake-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - id: gem-hazard
+            url: "https://zenodo.org/records/20735384/files/gshm_v2026_1_vector.zip?download=1"
+            kind: zip
+            md5: "7470e54534f4a4307a7310aa766ab11b"
+            cap: 1200000000
+          - id: storm-geotiff
+            url: "https://zenodo.org/api/records/10931452"
+            kind: storm
+            md5: "92450d478ff80ec0a723a3a24bd3aaf0"
+            cap: 1500000000
+          - id: gar-exposure
+            url: "https://risk.preventionweb.net/download/GAR15_exposure_summary_g1513.zip"
+            kind: zip
+            md5: ""
+            cap: 150000000
+          - id: gar-aal
+            url: "https://risk.preventionweb.net/download/GAR15_risk_results_g156.zip"
+            kind: zip
+            md5: ""
+            cap: 300000000
+          - id: gar-flood-100
+            url: "https://risk.preventionweb.net/download/flood_100_g157.zip"
+            kind: zip
+            md5: ""
+            cap: 100000000
+          - id: gem-risk
+            url: "https://zenodo.org/api/records/20208597"
+            kind: catalogue
+            md5: ""
+            cap: 4000000
+          - id: gem-liquefaction
+            url: "https://zenodo.org/api/records/21650026"
+            kind: catalogue
+            md5: ""
+            cap: 4000000
+          - id: aqueduct
+            url: "https://datasets.wri.org/datasets/aqueduct-floods-hazard-maps"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: oxford-gri
+            url: "https://global.infrastructureresilience.org/downloads"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: gwis
+            url: "https://gwis.jrc.ec.europa.eu/applications/data-and-services"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: gdo
+            url: "https://drought.emergency.copernicus.eu/"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: inform
+            url: "https://drmkc.jrc.ec.europa.eu/inform-index/"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: thinkhazard
+            url: "https://gfdrr.github.io/thinkhazard/data-references/"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: rdl
+            url: "https://catalog.riskdatalibrary.org/"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: glofas
+            url: "https://global-flood.emergency.copernicus.eu/"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+    steps:
+      - name: Bounded provider retrieval (no persisted originals)
+        env:
+          SOURCE_ID: ${{ matrix.id }}
+          SOURCE_URL: ${{ matrix.url }}
+          SOURCE_KIND: ${{ matrix.kind }}
+          EXPECTED_MD5: ${{ matrix.md5 }}
+          BYTE_CAP: ${{ matrix.cap }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import tempfile
+          import urllib.request
+          import zipfile
+          from urllib.parse import urlsplit
+
+          source = os.environ["SOURCE_ID"]
+          kind = os.environ["SOURCE_KIND"]
+          url = os.environ["SOURCE_URL"]
+          cap = int(os.environ["BYTE_CAP"])
+          expected = os.environ["EXPECTED_MD5"]
+          # Fixed publisher origins only; no credentials, no arbitrary inputs.
+          class SameHostHTTPS(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  old, new = urlsplit(req.full_url), urlsplit(newurl)
+                  if new.scheme != "https" or old.hostname != new.hostname:
+                      raise ValueError("cross-host or non-HTTPS redirect: review required")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          opener = urllib.request.build_opener(SameHostHTTPS())
+          def fetch(url, target, cap):
+              if urlsplit(url).scheme != "https":
+                  raise ValueError("HTTPS required")
+              sha, md5, size = hashlib.sha256(), hashlib.md5(), 0
+              req = urllib.request.Request(url, headers={"User-Agent": "Globus-research-source-intake/0.1"})
+              with opener.open(req, timeout=45) as response, target.open("wb") as out:
+                  if response.status != 200:
+                      raise ValueError("not a complete HTTP 200 response")
+                  length = response.headers.get("Content-Length")
+                  if length is not None and int(length) > cap:
+                      raise ValueError("provider file exceeds byte cap")
+                  while chunk := response.read(1024 * 1024):
+                      size += len(chunk)
+                      if size > cap:
+                          raise ValueError("stream exceeds byte cap")
+                      sha.update(chunk)
+                      md5.update(chunk)
+                      out.write(chunk)
+                  if length is not None and size != int(length):
+                      raise ValueError("incomplete response")
+              if size == 0:
+                  raise ValueError("empty source response")
+              return {"bytes": size, "sha256": sha.hexdigest(), "md5": md5.hexdigest()}
+
+          with tempfile.TemporaryDirectory(prefix="globus-riskmap-") as tmp:
+              target = pathlib.Path(tmp) / "source"
+              if kind == "storm":
+                  # Upstream is CC0; check the exact derived Zenodo record's
+                  # licence before downloading the 1.1 GB archive.
+                  fetch(url, target, 4_000_000)
+                  record = json.loads(target.read_bytes())
+                  license_id = record.get("metadata", {}).get("license", {}).get("id")
+                  if license_id not in {"cc0-1.0", "cc-by-4.0", "cc-by-sa-4.0", "cc-by-nc-4.0", "cc-by-nc-sa-4.0"}:
+                      print(json.dumps({"source": source, "status": "LICENCE_REVIEW_REQUIRED",
+                                        "model_input_approved": False}))
+                      raise SystemExit(0)
+                  candidates = [f for f in record.get("files", [])
+                                if f.get("key") == "STORM_FIXED_RETURN_PERIODS.zip"]
+                  if len(candidates) != 1 or candidates[0].get("checksum") != "md5:" + expected:
+                      raise ValueError("unexpected STORM file identity")
+                  url = "https://zenodo.org/records/10931452/files/STORM_FIXED_RETURN_PERIODS.zip?download=1"
+                  kind = "zip"
+              receipt = fetch(url, target, cap)
+              if kind == "zip":
+                  if expected and receipt["md5"] != expected:
+                      raise ValueError("publisher MD5 mismatch")
+                  if not zipfile.is_zipfile(target):
+                      raise ValueError("not a ZIP archive")
+                  with zipfile.ZipFile(target) as z:
+                      receipt["zip_members"] = len(z.infolist())
+                      if not receipt["zip_members"]:
+                          raise ValueError("empty ZIP directory")
+                  status = "ARCHIVE_RECEIVED_RESEARCH_ONLY"
+              else:
+                  status = "CATALOGUE_RESPONSE_ONLY"
+              print(json.dumps({"source": source, "status": status, **receipt,
+                                "publisher_checksum_checked": bool(expected and kind == "zip"),
+                                "model_input_approved": False,
+                                "source_bytes_persisted": False}, sort_keys=True))
+          PY
