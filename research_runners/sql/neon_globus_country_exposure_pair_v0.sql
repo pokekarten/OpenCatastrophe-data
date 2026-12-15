@@ -59,6 +59,7 @@ checks AS (
             AND a.j->>'unit' = 'km²'
             AND b.j->>'unit' = 'estimated residents'
             AND a.j->'missing_atlas_areas' = b.j->'atlas_without_exact_product_row'
+            AND a.j->'missing_atlas_areas' @> '["HKG","MAC"]'::jsonb
         ) = 1
         AND (SELECT count(*) = 247 AND count(DISTINCT code) = 247 FROM built)
         AND (SELECT count(*) = 247 AND count(DISTINCT code) = 247 FROM pop)
