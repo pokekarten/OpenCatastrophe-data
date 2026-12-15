@@ -1,0 +1,112 @@
+name: Globus NOAA GHCN-D Harvey station receipt
+on:
+  push:
+    branches: [research/globus-noaa-ghcnd-iah-harvey-receipt-20261215]
+    paths: ['.github/workflows/globus-noaa-ghcnd-iah-harvey-receipt.yml']
+permissions: {}
+concurrency:
+  group: globus-noaa-ghcnd-iah-harvey-receipt
+  cancel-in-progress: false
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check one CC0 NOAA NODD gzip and ten daily station dates
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          cd "$dir"
+          cat > sample.py <<'PY'
+          import csv, gzip, hashlib, io, json, re, sys, zlib
+          from datetime import date, timedelta
+          from pathlib import Path
+          
+          STATION = "USW00012960"
+          DAYS = {(date(2017, 8, 24) + timedelta(i)).strftime("%Y%m%d") for i in range(10)}
+          MAX_GZIP = 4_000_000
+          MAX_CSV = 14_000_000
+          DOI_SCOPE = "NOAA NODD GHCN-D by-station daily archive; mutable object, not a timed rainfall series"
+          
+          
+          def sample(data):
+              if not 0 < len(data) <= MAX_GZIP or not data.startswith(b"\x1f\x8b"):
+                  raise ValueError("not a bounded gzip response")
+              with gzip.GzipFile(fileobj=io.BytesIO(data)) as gz:
+                  raw = gz.read(MAX_CSV + 1)
+              if not 0 < len(raw) <= MAX_CSV:
+                  raise ValueError("empty/oversized expansion")
+              found = {}
+              for row in csv.reader(io.StringIO(raw.decode("ascii"), newline=""), strict=True):
+                  if len(row) not in (7, 8) or row[0] != STATION:
+                      raise ValueError("station/schema mismatch")
+                  _, day, variable, value, m, q, s, *time = row
+                  if (not re.fullmatch(r"[0-9]{8}", day) or not re.fullmatch(r"[A-Z0-9]{4}", variable)
+                      or any(len(f) > 1 for f in (m, q, s)) or
+                      (time and time[0] and not re.fullmatch(r"[0-9]{4}", time[0]))):
+                      raise ValueError("malformed daily keys or flags")
+                  if day not in DAYS or variable != "PRCP":
+                      continue
+                  if day in found or not re.fullmatch(r"-?[0-9]{1,6}", value):
+                      raise ValueError("duplicate or malformed event-day PRCP")
+                  n = int(value)
+                  if n < 0 and n != -9999:
+                      raise ValueError("unexpected negative rainfall")
+                  state = ("missing_sentinel" if n == -9999 else "flagged_quality" if q else
+                           "trace_not_measured_depth" if m == "T" else
+                           "source_or_measurement_out_of_scope" if s != "W" or m not in ("",)
+                           else "reported_wban_asos")
+                  found[day] = {"date":day,"state":state,"tenth_mm":n if state=="reported_wban_asos" else None,
+                                "mflag":m,"qflag":q,"sflag":s,"observation_time":time[0] if time and time[0] else None}
+              if not found or not any(r["tenth_mm"] is not None for r in found.values()):
+                  raise ValueError("no eligible WBAN/ASOS daily record")
+              rows = [found.get(d, {"date":d,"state":"no_record","tenth_mm":None}) for d in sorted(DAYS)]
+              digest = lambda b: hashlib.sha256(b).hexdigest()
+              canonical = json.dumps(rows,sort_keys=True,separators=(",",":")).encode()
+              return {"scope":DOI_SCOPE,"gzip_bytes":len(data),"gzip_sha256":digest(data),
+                      "gzip_crc_and_length_checked":True,"csv_bytes":len(raw),"csv_sha256":digest(raw),
+                      "station":STATION,"unit":"0.1 mm","selected_rows":rows,"row_sha256":digest(canonical),
+                      "research_only":True,"model_input_approved":False}
+          
+          
+          def fixture():
+              a = b"USW00012960,20170826,PRCP,2126,,,W,\n"
+              t = b"USW00012960,20170827,PRCP,0,T,,W,\n"
+              z = b"USW00012960,20170828,PRCP,0,,,W,\n"
+              n = b"USW00012960,20170829,PRCP,-9999,,,W,\n"
+              q = b"USW00012960,20170830,PRCP,12,,X,W,\n"
+              m = b"USW00012960,20170831,PRCP,500,D,,W,\n"
+              c = b"USW00012960,20170901,PRCP,500,,,Z,\n"
+              raw = a+t+z+n+q+m+c
+              gz = gzip.compress(raw,mtime=0)
+              out=sample(gz)
+              r={x["date"]:x for x in out["selected_rows"]}
+              if ([r[d]["tenth_mm"] for d in sorted(r)] != [None,None,2126,None,0,None,None,None,None,None]
+                  or r["20170827"]["state"]!="trace_not_measured_depth"):
+                  raise RuntimeError("fixture result")
+              crc = gz[:-8]+bytes([gz[-8]^1])+gz[-7:]
+              for bad in (b"<html>",crc,gz[:-7],gzip.compress(a+a),gzip.compress(t),
+                          gzip.compress(a.replace(STATION.encode(),b"UNKNOWNHOST")),
+                          gzip.compress(a.replace(b"2126",b"-3"))):
+                  try:
+                      sample(bad)
+                  except (ValueError, EOFError, OSError, UnicodeError, csv.Error, zlib.error):
+                      continue
+                  raise RuntimeError("invalid input passed")
+              print("synthetic: eight controls passed")
+          
+          
+          if __name__ == "__main__":
+              if sys.argv[1:] == ["--fixture"]:
+                  fixture()
+              elif len(sys.argv)==2:
+                  print(json.dumps(sample(Path(sys.argv[1]).read_bytes()),sort_keys=True,separators=(",",":")))
+              else:
+                  raise SystemExit("provide one gzip path")
+          PY
+          python3 sample.py --fixture
+          code="$(curl -sS --connect-timeout 10 --max-time 35 --max-filesize 4000000 --proto '=https' -o station.csv.gz -w '%{http_code}' 'https://noaa-ghcn-pds.s3.amazonaws.com/csv.gz/by_station/USW00012960.csv.gz')"
+          printf 'http_status=%s\n' "$code"
+          test "$code" = '200'
+          python3 sample.py station.csv.gz
