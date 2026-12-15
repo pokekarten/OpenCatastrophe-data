@@ -18,17 +18,29 @@ b AS (
       AND model_input_approved = false
 ),
 built AS (
-    SELECT key AS code, (value->>0)::numeric AS area2020,
-           (value->>1)::numeric AS area2025, (value->>2)::numeric AS area2030
-    FROM a CROSS JOIN LATERAL jsonb_each(j->'rows')
+    SELECT key AS code, CASE WHEN jsonb_typeof(value) = 'array' THEN
+         CASE WHEN jsonb_array_length(value) = 3 AND length(value->>0) <= 64
+                   AND (value->>0) ~ '^[0-9]+([.][0-9]+)?$'
+              THEN (value->>0)::numeric END END AS area2020,
+           CASE WHEN jsonb_typeof(value) = 'array' THEN
+         CASE WHEN jsonb_array_length(value) = 3 AND length(value->>1) <= 64
+                   AND (value->>1) ~ '^[0-9]+([.][0-9]+)?$'
+              THEN (value->>1)::numeric END END AS area2025, CASE WHEN jsonb_typeof(value) = 'array' THEN
+         CASE WHEN jsonb_array_length(value) = 3 AND length(value->>2) <= 64
+                   AND (value->>2) ~ '^[0-9]+([.][0-9]+)?$'
+              THEN (value->>2)::numeric END END AS area2030
+    FROM a CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(j->'rows') = 'object' THEN j->'rows' ELSE '{}'::jsonb END)
 ),
 pop AS (
-    SELECT value->>0 AS code, (value->>1)::numeric AS population
-    FROM b CROSS JOIN LATERAL jsonb_array_elements(j->'novel_areas')
+    SELECT value->>0 AS code, CASE WHEN jsonb_typeof(value) = 'array' THEN
+         CASE WHEN jsonb_array_length(value) = 2 AND length(value->>1) <= 64
+                   AND (value->>1) ~ '^[0-9]+([.][0-9]+)?$'
+              THEN (value->>1)::numeric END END AS population
+    FROM b CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(j->'novel_areas') = 'array' THEN j->'novel_areas' ELSE '[]'::jsonb END)
 ),
 missing AS (
     SELECT value AS code FROM a
-    CROSS JOIN LATERAL jsonb_array_elements_text(j->'missing_atlas_areas')
+    CROSS JOIN LATERAL jsonb_array_elements_text(CASE WHEN jsonb_typeof(j->'missing_atlas_areas') = 'array' THEN j->'missing_atlas_areas' ELSE '[]'::jsonb END)
 ),
 pairs AS (
     SELECT * FROM built FULL JOIN pop USING (code)
@@ -44,6 +56,7 @@ checks AS (
             AND a.j->'epoch_status'->>'2025' = 'published projection'
             AND a.j->'epoch_status'->>'2030' = 'published projection'
             AND b.j->>'epoch' = '2020'
+            AND a.j->>'unit' = 'km²'
             AND b.j->>'unit' = 'estimated residents'
             AND a.j->'missing_atlas_areas' = b.j->'atlas_without_exact_product_row'
         ) = 1
