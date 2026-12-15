@@ -1,0 +1,108 @@
+name: Globus WorldPop R2024B Pacific receipt
+on:
+  push:
+    branches:
+      - 'research/globus-worldpop-r2024b-pacific-20261215'
+    paths:
+      - '.github/workflows/globus-worldpop-r2024b-pacific-receipt.yml'
+permissions: {}
+concurrency:
+  group: globus-worldpop-pacific-once
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.repository == 'pokekarten/OpenCatastrophe-data'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Inspect three public originals, without publishing raster files
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'from osgeo import gdal; import numpy'; then
+            sudo apt-get -qq update
+            sudo apt-get install --yes --no-install-recommends python3-gdal
+          fi
+          d=$(mktemp -d)
+          cd "$d"
+          cat > probe.py <<'PY'
+          import hashlib, json, math, sys
+          from pathlib import Path
+          import numpy as np
+          from osgeo import gdal, osr
+
+          gdal.UseExceptions()
+          code, url = sys.argv[1:]
+          path = Path(code+".tif")
+          data = path.read_bytes()
+          if not (0 < len(data) <= 4_000_000):
+              raise ValueError("original byte bound")
+          ds = gdal.OpenEx(str(path), gdal.OF_RASTER, allowed_drivers=["GTiff"])
+          if ds is None or ds.RasterCount != 1 or ds.GetFileList() != [str(path)]:
+              raise ValueError("not an isolated single-band GeoTIFF")
+          grid = ds.GetGeoTransform(can_return_null=True)
+          srs = ds.GetSpatialRef()
+          target = osr.SpatialReference()
+          target.ImportFromEPSG(4326)
+          for crs in (srs, target):
+              if crs is None:
+                  raise ValueError("missing CRS")
+              crs.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+          if not srs.IsSame(target):
+              raise ValueError("CRS is not WGS84 geographic")
+          if grid is None or not (grid[2] == grid[4] == 0 and
+                abs(grid[1]-1/1200) < 1e-9 and abs(grid[5]+1/1200) < 1e-9):
+              raise ValueError("expected north-up 3 arc second grid")
+          w, h = ds.RasterXSize, ds.RasterYSize
+          if w < 1 or h < 1 or w*h > 200_000_000 or w > 100_000:
+              raise ValueError("pixel bound")
+          band = ds.GetRasterBand(1)
+          mask = band.GetMaskBand()
+          flags = band.GetMaskFlags()
+          if flags & gdal.GMF_ALPHA:
+              raise ValueError("alpha is not population validity")
+          valid = zero = pos = 0
+          total = 0.0
+          samples = []
+          for y in range(0, h, 128):
+              rows = min(128, h-y)
+              vals = band.ReadAsArray(0, y, w, rows)
+              choice = mask.ReadAsArray(0, y, w, rows) != 0
+              chosen = vals[choice]
+              if not np.all(np.isfinite(chosen)) or np.any(chosen < 0):
+                  raise ValueError("unmasked non-finite or negative population")
+              count_nonzero = np.count_nonzero(chosen)
+              valid += int(chosen.size)
+              pos += int(count_nonzero)
+              zero += int(chosen.size-count_nonzero)
+              total += float(np.sum(chosen, dtype=np.float64))
+              if len(samples) < 6 and count_nonzero:
+                  flat = np.flatnonzero(choice & (vals > 0))[:6-len(samples)]
+                  samples.extend([int(y+x//w),int(x%w),float(vals.flat[x])] for x in flat)
+          if not valid or not pos or not math.isfinite(total) or len(samples) != 6:
+              raise ValueError("no adequate population sample")
+          nodata = band.GetNoDataValue()
+          if nodata is not None and not math.isfinite(nodata):
+              nodata = str(nodata)
+          print("POP_RECEIPT "+json.dumps(dict(code=code, url=url, bytes=len(data),
+              sha256=hashlib.sha256(data).hexdigest(), model="WorldPop R2024B v1 / 2024 unconstrained",
+              attribution="WorldPop, University of Southampton, DOI 10.5258/SOTON/WP00802, CC BY 4.0",
+              unit="people/pixel (publisher)", band_unit=band.GetUnitType(), format="GeoTIFF",
+              crs="EPSG:4326", geotransform=grid, width=w, height=h, source_nodata=nodata,
+              mask_flags=flags, valid=valid, model_zero=zero, positive=pos,
+              masked=w*h-valid, sum_people=total, positive_cells=samples,
+              research_only=True, model_input_approved=False, gdal=gdal.VersionInfo("RELEASE_NAME")),
+              allow_nan=False, sort_keys=True))
+          PY
+          good=0
+          for code in NRU TUV MHL; do
+            lower="$(printf '%s' "$code" | tr 'A-Z' 'a-z')"
+            url="https://data.worldpop.org/GIS/Population/Global_2015_2030/R2024B/2024/$code/v1/100m/unconstrained/$(printf '%s' "$lower")_pop_2024_UC_100m_R2024B_v1.tif"
+            if curl -fSs --proto '=https' --connect-timeout 8 --max-time 45 --max-filesize 4000000 "$url" -o "$code.tif" && /usr/bin/python3 probe.py "$code" "$url"; then
+              good=$((good+1))
+            else
+              printf 'NO_VALIDATED_RASTER %s\n' "$code"
+            fi
+          done
+          printf 'VALIDATED_COUNTRIES %s/3\n' "$good"
+          test "$good" -eq 3
