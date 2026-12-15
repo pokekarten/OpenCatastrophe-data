@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+# Research-only structural receipt. Never publish data, coordinates of samples or raster values.
+name: Globus GAR15 cyclone 100-year raster receipt
+on:
+  push:
+    branches: [research/globus-gar15-cyclone100-content]
+    paths: [.github/workflows/globus-gar15-cyclone100-content.yml]
+permissions:
+  contents: read
+concurrency:
+  group: globus-gar15-cyclone100-content
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install bounded GIS dependency
+        run: |
+          python -m pip install --only-binary=:all: --disable-pip-version-check "rasterio==1.4.3"
+      - name: Verify original archive and inspect a bounded raster window
+        shell: bash
+        run: |
+          set -euo pipefail
+          d=$(mktemp -d)
+          trap 'rm -rf "$d"' EXIT
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-filesize 2000000 \
+            --connect-timeout 12 --max-time 75 -o "$d/source.zip" \
+            'https://risk.preventionweb.net/download/Cyclonic%20wind_RT100years_g152.zip'
+          python - "$d" <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path, PurePosixPath
+          import shutil
+          import stat
+          import sys
+          import zipfile
+          import rasterio
+          from rasterio.windows import Window
+
+          root = Path(sys.argv[1])
+          archive = root / "source.zip"
+          archive_sha = sha256(archive.read_bytes()).hexdigest()
+          if archive_sha != "006edb635c7be4b7d142148fa9e64ef0664865f34aca295b98d45c016dfc8c5d":
+              raise SystemExit("provider bytes differ from prior receipt")
+          out = root / "raster"
+          out.mkdir()
+          with zipfile.ZipFile(archive) as z:
+              members = z.infolist()
+              names = [m.filename for m in members]
+              total = sum(m.file_size for m in members)
+              if not 1 <= len(members) <= 128 or len(set(names)) != len(names) or total > 100_000_000:
+                  raise SystemExit("archive shape outside audit scope")
+              for member in members:
+                  name = member.filename
+                  p = PurePosixPath(name)
+                  if p.is_absolute() or ".." in p.parts or "\\" in name or stat.S_ISLNK(member.external_attr >> 16):
+                      raise SystemExit("unsafe archive member")
+              if z.testzip() is not None:
+                  raise SystemExit("archive CRC validation failed")
+              for member in members:
+                  if not member.is_dir():
+                      target = out.joinpath(*PurePosixPath(member.filename).parts)
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(member) as stream, target.open("xb") as dest:
+                          shutil.copyfileobj(stream, dest, 1 << 20)
+          headers = list(out.rglob("hdr.adf"))
+          files = [p for p in out.rglob("*") if p.is_file() and p.suffix.lower() in (".tif", ".tiff")]
+          candidates = [p.parent for p in headers] + files
+          if len(candidates) != 1:
+              print(json.dumps({"archive_sha256": archive_sha, "crc_verified": True,
+                  "members": len(members), "header_candidates": len(candidates),
+                  "member_extensions": sorted({Path(x).suffix.lower() for x in names if Path(x).suffix}),
+                  "raster_profiled": False, "model_input_approved": False}))
+              raise SystemExit("expected one raster, no format guessed")
+          with rasterio.open(candidates[0]) as r:
+              w, h = min(r.width, 64), min(r.height, 64)
+              window = Window((r.width - w) // 2, (r.height - h) // 2, w, h)
+              mask = r.read_masks(1, window=window)
+              print(json.dumps({"archive_sha256": archive_sha, "crc_verified": True,
+                  "members": len(members), "uncompressed_bytes": total,
+                  "driver": r.driver, "shape": [r.height, r.width], "bands": r.count,
+                  "crs": r.crs.to_string() if r.crs else None, "resolution_in_native_units": r.res,
+                  "dtype": r.dtypes[0], "band_units": r.units[0] if r.units else None,
+                  "nodata_defined": r.nodata is not None, "window_valid_count": int((mask != 0).sum()),
+                  "window_cell_count": w*h, "return_period_years_publisher_label": 100,
+                  "research_only": True, "model_input_approved": False,
+                  "retained_original_or_sample": False}, allow_nan=False, sort_keys=True))
+          PY
