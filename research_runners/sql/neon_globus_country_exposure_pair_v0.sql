@@ -73,6 +73,15 @@ checks AS (
         AND (SELECT count(*) = 247 AND count(DISTINCT code) = 247 FROM pop)
         AND (SELECT count(*) = 2 AND count(DISTINCT code) = 2 FROM missing)
         AND NOT EXISTS (SELECT 1 FROM missing JOIN pairs USING (code))
+        -- Match the agreed ISO 3166-1 alpha-3 roster, not just two packets
+        -- that may contain the same typo. Canonical bytes: C-ordered codes
+        -- joined with literal commas, UTF-8, no ending newline.
+        AND (
+            SELECT encode(sha256(convert_to(
+                string_agg(code, ',' ORDER BY code COLLATE "C"), 'UTF8'
+            )), 'hex')
+            FROM (SELECT code FROM pairs UNION ALL SELECT code FROM missing) roster
+        ) = '4abac41ca1c7a1e337a3c01e92ca539603090b9f46990f162ecbc66932d236d6'
         AND NOT EXISTS (SELECT 1 FROM pairs WHERE
             code IS NULL OR code !~ '^[A-Z]{3}$'
             OR area2020 IS NULL OR area2025 IS NULL OR area2030 IS NULL
