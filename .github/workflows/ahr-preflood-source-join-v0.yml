@@ -1,0 +1,109 @@
+name: Ahr preflood source join, aggregate research receipt only
+on:
+  push:
+    branches: ['research/ahr-preflood-osm-intake-20261218']
+    paths: ['.github/workflows/ahr-preflood-source-join-v0.yml']
+permissions: {}
+jobs:
+  source-join:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download licensed public originals without uploading them
+        shell: bash
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          trap 'rm -rf "$p"' EXIT
+          get() { curl -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 120 --max-filesize "$1" -o "$2" "$3"; }
+          get 178000000 "$p/rlp.osm.pbf" 'https://download.geofabrik.de/europe/germany/rheinland-pfalz-210101.osm.pbf'
+          get 6324743 "$p/gfz.zip" 'https://datapub.gfz-potsdam.de/download/10.5880.GFZ.4.4.2021.005nAEUn9/2021-005_Apel_Data_Altenahr-Sinzig.zip'
+          get 5785961 "$p/cems.zip" 'https://cems-mapping-website.s3.eu-west-1.amazonaws.com/static/activations/EMSR517/EMSR517_AOI15_GRA_MONIT01_r1_RTP01_v3_vector.zip'
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-gdal osmium-tool
+          cat > "$p/audit.py" <<'PY'
+          import hashlib,json,math,subprocess,sys
+          from collections import Counter
+          from pathlib import Path
+          from zipfile import ZipFile
+          from osgeo import gdal,ogr,osr
+          gdal.UseExceptions();ogr.UseExceptions()
+          def need(ok,label):
+              if not ok: raise ValueError(label)
+          def pin(p,size,want=None):
+              need(p.stat().st_size==size, "unexpected public source byte length")
+              with p.open("rb") as fh: value=hashlib.file_digest(fh,"sha256").hexdigest()
+              need(want is None or value==want,"public source digest mismatch")
+              return value
+          def srs(code):
+              s=osr.SpatialReference();s.ImportFromEPSG(code);s.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER);return s
+          def move(g,t):
+              q=g.Clone();need(q.Transform(t)==0,"CRS transformation failed");return q
+          def depth_class(v, nodata):
+              if v is None or v == nodata:
+                  return "unknown_depth"
+              need(math.isfinite(v) and v>=0,"invalid depth value")
+              return "positive_model_depth" if v>0 else "modeled_zero"
+          def cell(g,gt,nx,ny):
+              j=math.floor((g.GetX()-gt[0])/gt[1]); i=math.floor((g.GetY()-gt[3])/gt[5])
+              return (i,j) if 0<=i<ny and 0<=j<nx else None
+          if len(sys.argv)==2 and sys.argv[1]=="--self-test":
+              for d,w in [(None,"unknown_depth"),(-9999.0,"unknown_depth"),(0.0,"modeled_zero"),(.5,"positive_model_depth")]:
+                  need(depth_class(d,-9999.0)==w,"depth classifier")
+              try: depth_class(-1,-9999.0)
+              except ValueError: pass
+              else: raise ValueError("invalid depth accepted")
+              gt=(100,10,0,200,0,-10); p=ogr.Geometry(ogr.wkbPoint)
+              for (x,y),want in [((100,200),(0,0)),((119.99,180.01),(1,1)),((120,190),None),((110,180),None),((99.99,199),None)]:
+                  p.Empty();p.AddPoint_2D(x,y);need(cell(p,gt,2,2)==want,"pixel edge rule")
+              print("10 synthetic depth/grid controls passed");sys.exit(0)
+          root=Path(sys.argv[1]).resolve(strict=True)
+          pbf=root/"rlp.osm.pbf"; flood=root/"gfz.zip"; cems=root/"cems.zip"
+          osm_sha=pin(pbf,177434211)
+          gfz_sha=pin(flood,6324743,"b4c59ee84446ac71b68d96c29e6c87670b783fbb45ccdd29a112a47757dc689b")
+          cems_sha=pin(cems,5785961,"dc65d1861a850c4bc6fb2985759d45c1f08cb45c8345cbe027eef160de216808")
+          with ZipFile(flood) as z:
+              n="results/Altenahr-Sinzig_fluvial_flood2021_corrected_forecast_water_depth_max.asc"
+              need(z.getinfo(n).file_size==14121831,"unexpected corrected grid member size")
+              raw=z.read(n)
+              need(hashlib.sha256(raw).hexdigest()=="a7c565c9b365d7645858481460b32d4a24a4f1eb771b5a8153ab05410825561f","corrected grid member hash")
+              depth_file=root/"corrected.asc";depth_file.write_bytes(raw)
+          raster=gdal.Open(str(depth_file)); band=raster.GetRasterBand(1); gt=raster.GetGeoTransform()
+          nx,ny=raster.RasterXSize,raster.RasterYSize; nodata=band.GetNoDataValue()
+          need((nx,ny,gt,nodata)==(2092,675,(32357390.,10.,0.,5602930.,0.,-10.),-9999.),"corrected depth grid identity")
+          vals=band.ReadAsArray()
+          aoi_file=f"/vsizip/{cems}/EMSR517_AOI15_GRA_MONIT01_areaOfInterestA_r1_v3.shp"
+          ds=ogr.Open(aoi_file); l=ds.GetLayer()
+          need(l.GetSpatialRef().GetAuthorityCode(None)=="4326" and l.GetSpatialRef().GetDataAxisToSRSAxisMapping()==[2,1],"CEMS axis order")
+          need(l.GetFeatureCount()==1,"unexpected AOI feature count")
+          f=l.GetNextFeature(); aoi=f.GetGeometryRef().Clone();need(aoi.IsValid(),"invalid AOI")
+          x0,x1,y0,y1=aoi.GetEnvelope(); pad=.002
+          region=f"{x0-pad},{y0-pad},{x1+pad},{y1+pad}"
+          clip=root/"clip.osm.pbf"
+          subprocess.run(["osmium","extract","--strategy=complete_ways","--bbox",region,"--output",str(clip),str(pbf)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
+          osm=ogr.Open(str(clip)); buildings=osm.GetLayerByName("multipolygons")
+          need(buildings.GetLayerDefn().GetFieldIndex("building")>=0,"missing building tag field")
+          xf=osr.CoordinateTransformation(srs(4326),srs(4647))
+          counts=Counter()
+          for feat in buildings:
+              if feat.GetField("building") in (None,"","no"):
+                  continue
+              g=feat.GetGeometryRef()
+              if g is None or not g.IsValid():
+                  counts["invalid_polygon"]+=1; continue
+              p=g.PointOnSurface()
+              if not aoi.Intersects(p):
+                  continue
+              ij=cell(move(p,xf),gt,nx,ny)
+              depth=vals[ij].item() if ij is not None else None
+              counts[depth_class(depth,nodata)]+=1
+          need(sum(counts[k] for k in ("unknown_depth","positive_model_depth","modeled_zero"))>0,"no candidate footprints in declared area")
+          print(json.dumps({
+           "sources_sha256":{"geofabrik":osm_sha,"gfz":gfz_sha,"copernicus":cems_sha},
+           "exposure_source":"Geofabrik / OpenStreetMap contributors, ODbL 1.0, YYYYMMDD archive 2021-01-01",
+           "depth_source":"Apel, GFZ v1, CC BY 4.0, retrospectively corrected event maximum in m",
+           "scope":"point on surface of OSM-tagged polygon within AOI15; not complete inventory, damage, observed water depth, paid claim, or same-image support",
+           "counts":dict(sorted(counts.items())),"coordinates_or_ids_exported":False,"model_input_approved":False},sort_keys=True))
+          PY
+          /usr/bin/python3 "$p/audit.py" --self-test
+          /usr/bin/python3 "$p/audit.py" "$p"
