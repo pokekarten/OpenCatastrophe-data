@@ -1,0 +1,54 @@
+name: Globus PMTiles GIS smoke test
+on:
+  push:
+    branches:
+      - research/pmtiles-gis-smoke-20261218
+    paths:
+      - .github/workflows/globus-pmtiles-gis-smoke.yml
+permissions: {}
+jobs:
+  pmtiles-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Install GDAL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gdal-bin
+          gdalinfo --version
+      - name: Download pinned upstream PMTiles and test synthetic vector tiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          cd "$(mktemp -d)"
+          cat > source.geojson <<'JSON'
+          {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"status":"positive","depth_m":1.5},"geometry":{"type":"Point","coordinates":[7.101,50.101]}},{"type":"Feature","properties":{"status":"zero","depth_m":0},"geometry":{"type":"Point","coordinates":[7.104,50.104]}},{"type":"Feature","properties":{"status":"unknown","depth_m":null},"geometry":{"type":"Point","coordinates":[7.107,50.107]}}]}
+          JSON
+          ogr2ogr -f MBTiles fixture.mbtiles source.geojson -nln sample -dsco MINZOOM=8 -dsco MAXZOOM=8
+          curl --fail --silent --show-error --location --retry 2 --max-time 60 -o release.tgz https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz
+          echo '3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  release.tgz' | sha256sum -c
+          member="$(tar -tzf release.tgz | grep -Ex '(\./)?pmtiles')"
+          test -n "$member"
+          tar -xOzf release.tgz -- "$member" > pmtiles
+          chmod 755 pmtiles
+          ./pmtiles convert fixture.mbtiles fixture.pmtiles
+          ./pmtiles verify fixture.pmtiles
+          printf 'NOT A PMTILES FILE\n' > invalid.pmtiles
+          if ./pmtiles verify invalid.pmtiles; then
+            echo "ERROR: malformed archive accepted" >&2; exit 1
+          fi
+          echo "GIS_INVALID_ARCHIVE_REJECTED"
+          ogr2ogr -f GeoJSON readback.geojson fixture.pmtiles sample -oo ZOOM_LEVEL=8
+          python3 - <<'PY'
+          import json, math
+          rows = json.load(open("readback.geojson"))["features"]
+          expected = {"positive": (1.5, 7.101, 50.101), "zero": (0, 7.104, 50.104), "unknown": (None, 7.107, 50.107)}
+          assert len(rows) == 3
+          for row in rows:
+              depth, lon, lat = expected.pop(row["properties"]["status"])
+              assert row["properties"].get("depth_m") == depth
+              assert math.dist(row["geometry"]["coordinates"], (lon, lat)) < 0.001
+          assert not expected
+          print("GIS_PAYLOAD_PASS: 3 features, positive=1.5, zero=0, unknown=null, geometry preserved within 0.001 degrees")
+          PY
