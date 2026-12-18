@@ -36,6 +36,12 @@ SOURCE_CSV_SHA256 = {
     "location.csv": "c3ebcba4ab7279e4275cbb867c20271109935d0e8ba1063dbf67231a2547df3c",
     "physical_candidate_evidence.csv": "360ed86bd5ebda1346132951755ba8507c5eac97a7716b8b2e7291f8d41df207",
 }
+# The 2026-12-12 Actions artifact uses a different ZIP wrapper from the first
+# accepted Ciara source archive.  This path is deliberately separate from the
+# exact-wrapper gate above: accept only the frozen manifest bytes and every
+# frozen CSV member byte, then rerun the complete roster/cell validator.
+REPACKED_MANIFEST_SHA256 = "b4713a9a09a55193d39b64550bc1408ba588303d8a4e658f05536b3dbe14b416"
+REPACKED_KNOWN_WRAPPER_SHA256 = "d472810c5f7f0bd2d32f5791b7a9bb99a28391183863b31543b04f799a3b3669"
 EXPECTED_SITES = 10000
 EXPECTED_COUNTIES = 53
 EXPECTED_SOURCE_TIV_EUR = 4_826_029_500
@@ -220,6 +226,108 @@ def plan_from_archived_source(path: Path) -> dict:
     result["source_derived_10k_archive_sha256"] = SOURCE_ARTIFACT_SHA256
     result["source_derived_csv_sha256"] = dict(SOURCE_CSV_SHA256)
     return result
+
+
+def _read_repacked_source_members(
+    path: Path,
+    *,
+    expected_manifest_sha256: str,
+    expected_member_sha256: dict[str, str],
+    expected_original_hu_sha256: str,
+) -> tuple[dict[str, bytes], dict, str]:
+    """Read a bounded content-pinned ZIP without trusting its own manifest."""
+    if (path.is_symlink() or not path.is_file()
+        or not 0 < path.stat().st_size <= 30_000_000):
+        raise CiaraAreaBlocked("bounded content-verified source ZIP required")
+    archive_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    try:
+        with zipfile.ZipFile(path) as archive:
+            infos = archive.infolist()
+            names = [item.filename for item in infos]
+            if (len(infos) != 4 or len(set(names)) != 4
+                or set(names) != SOURCE_ARCHIVE_MEMBERS
+                or any(item.is_dir() or item.flag_bits & 1
+                       or item.file_size > 12_000_000
+                       or item.compress_size > 2_000_000
+                       for item in infos)
+                or sum(item.file_size for item in infos) > 30_000_000
+                or archive.testzip() is not None):
+                raise CiaraAreaBlocked("repacked source ZIP envelope, size or CRC changed")
+            contents = {name: archive.read(name) for name in SOURCE_ARCHIVE_MEMBERS}
+    except (OSError, zipfile.BadZipFile, RuntimeError) as exc:
+        raise CiaraAreaBlocked("invalid repacked source ZIP") from exc
+
+    manifest_bytes = contents["manifest.json"]
+    if hashlib.sha256(manifest_bytes).hexdigest() != expected_manifest_sha256:
+        raise CiaraAreaBlocked("repacked source manifest is not the frozen manifest")
+    for name, expected_sha in expected_member_sha256.items():
+        if name not in contents or hashlib.sha256(contents[name]).hexdigest() != expected_sha:
+            raise CiaraAreaBlocked("repacked source member differs from frozen bytes: " + name)
+    try:
+        manifest = json.loads(manifest_bytes.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise CiaraAreaBlocked("invalid frozen source manifest JSON") from exc
+    audit = manifest.get("source_full_zip_audit", {})
+    if (manifest.get("schema") != SOURCE_SCHEMA
+        or manifest.get("status") != "GEOCODED_FICTIONAL_INSURANCE_NOT_MODEL_ADMITTED"
+        or manifest.get("source_original_2022_HU_complete_archive_SHA256")
+            != expected_original_hu_sha256
+        or manifest.get("source_original_2022_HU_full_CRCs_verified") is not True
+        or manifest.get("output_file_SHA256") != expected_member_sha256
+        or manifest.get("physical_building_candidates_selected") != EXPECTED_SITES
+        or manifest.get("real_source_counties_represented") != EXPECTED_COUNTIES
+        or manifest.get("fictional_policy_count") != EXPECTED_SITES
+        or manifest.get("model_input_approved") is not False
+        or manifest.get("insurer_building_TIV_observed") is not False
+        or manifest.get("physical_building_footprints_are_actual_RV_insured_sites") is not False
+        or audit.get("full_original_source_archive_bytes") != 901_092_946
+        or audit.get("full_original_source_zip_sha256") != expected_original_hu_sha256
+        or audit.get("all_four_original_member_CRCs_verified_by_ZipExtFile_EOF") is not True
+        or audit.get("model_input_approved") is not False
+        or audit.get("source_2022_hu_buildings_prove_company_insured_risks") is not False):
+        raise CiaraAreaBlocked("frozen source/roster/nonadmission manifest drift")
+    return contents, manifest, archive_sha
+
+
+def content_verified_repacked_source(path: Path) -> tuple[dict[str, bytes], dict, dict]:
+    """Validate a rewrapped artifact by frozen content, never by its own claims.
+
+    The historical `plan_from_archived_source` remains exact-wrapper pinned.
+    This explicit lane admits only the frozen manifest and all three frozen CSV
+    hashes, then independently reruns schema, ID, coordinates, county and TIV
+    checks.  The observed wrapper hash is reported separately from the legacy
+    exact archive identity.
+    """
+    contents, _manifest, wrapper_sha = _read_repacked_source_members(
+        path,
+        expected_manifest_sha256=REPACKED_MANIFEST_SHA256,
+        expected_member_sha256=SOURCE_CSV_SHA256,
+        expected_original_hu_sha256=SOURCE_SHA,
+    )
+    if wrapper_sha == SOURCE_ARTIFACT_SHA256:
+        raise CiaraAreaBlocked(
+            "exact legacy ZIP wrapper must use the exact-archive validation mode"
+        )
+    with CONTRACT.open("rb") as f:
+        validate_contract(tomllib.load(f))
+    result = build_area_plan(_read_csv(contents["location.csv"]),
+                             _read_csv(contents["account.csv"]),
+                             _read_csv(contents["physical_candidate_evidence.csv"]))
+    result["historical_original_NRW_HU2022_zip_sha256"] = SOURCE_SHA
+    result["source_derived_10k_archive_sha256"] = wrapper_sha
+    result["source_derived_10k_wrapper_sha256"] = wrapper_sha
+    result["legacy_source_archive_wrapper_sha256"] = SOURCE_ARTIFACT_SHA256
+    result["source_derived_csv_sha256"] = dict(SOURCE_CSV_SHA256)
+    result["frozen_repacked_manifest_sha256"] = REPACKED_MANIFEST_SHA256
+    result["content_verified_repacked_wrapper_mode"] = True
+    result["wrapper_byte_identity_equals_legacy_archive"] = False
+    result["source_original_archive_reacquired_this_run"] = False
+    return contents, _manifest, result
+
+
+def plan_from_content_verified_repacked_archive(path: Path) -> dict:
+    """Return only the bounded plan from the explicit repacked-content lane."""
+    return content_verified_repacked_source(path)[2]
 
 
 def main() -> int:
