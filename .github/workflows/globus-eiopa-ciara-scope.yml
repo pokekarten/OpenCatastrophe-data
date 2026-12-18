@@ -1,0 +1,50 @@
+name: Globus EIOPA Ciara scope research
+on:
+  push:
+    branches:
+      - research/eiopa-ciara-original-scope-20261218
+    paths:
+      - .github/workflows/globus-eiopa-ciara-scope.yml
+permissions: {}
+jobs:
+  qualify-workbook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify official loss workbook and inspect Ciara scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$(mktemp -d)"; trap 'rm -rf "$d"' EXIT; cd "$d"
+          curl -fLsS --retry 1 --max-time 45 --connect-timeout 10 --max-filesize 15000000 'https://www.eiopa.europa.eu/document/download/50e6b095-174c-4d9c-b9dd-1376dc1d43eb_en?filename=Historical+loss+data.xlsx' -o loss.xlsx
+          wc -c loss.xlsx
+          sha256sum loss.xlsx
+          echo '201bef4a15dccf4cb56edfe80fd2327b9bcd51ce3d815befb0730ffec5394fd6  loss.xlsx' | sha256sum -c
+          python3 - <<'PY'
+          import zipfile, xml.etree.ElementTree as E, re, json
+          n={"m":"http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+          with zipfile.ZipFile("loss.xlsx") as w:
+              assert w.testzip() is None
+              names=w.namelist()
+              assert "xl/workbook.xml" in names
+              strings=[]
+              if "xl/sharedStrings.xml" in names:
+                strings=["".join(s.itertext()) for s in E.fromstring(w.read("xl/sharedStrings.xml")).findall("m:si",n)]
+              results={}
+              for name in names:
+                if not re.fullmatch(r"xl/worksheets/sheet\d+\.xml",name):continue
+                root=E.fromstring(w.read(name))
+                hits=[]
+                for row in root.findall(".//m:row",n):
+                  d={}
+                  for c in row.findall("m:c",n):
+                    v=c.findtext("m:v",None,n)
+                    typ=c.get("t")
+                    if typ=="s" and v is not None:v=strings[int(v)]
+                    elif typ=="inlineStr":v="".join(c.find("m:is",n).itertext())
+                    if v is not None:d[c.get("r")]=v
+                  if any(re.search(r"\bciara\b",z,re.I) for z in d.values()):hits.append(row.get("r"))
+                results[name]={"rows":len(root.findall(".//m:row",n)),"ciara_label_rows":len(hits)}
+              print("GLOBUS_EIOPA_WORKBOOK "+json.dumps(results,sort_keys=True))
+              assert any(x["ciara_label_rows"] for x in results.values()), "No explicit Ciara label in data rows; do not assume event identity"
+          PY
