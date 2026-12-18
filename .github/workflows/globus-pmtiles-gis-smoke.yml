@@ -49,12 +49,12 @@ jobs:
               depth, lon, lat = expected.pop(row["properties"]["status"])
               assert row["properties"].get("depth_m") == depth
               geometry = row["geometry"]
-    assert geometry["type"] in ("Point", "MultiPoint")
-    coords = geometry["coordinates"]
-    if geometry["type"] == "MultiPoint":
-        assert len(coords) == 1
-        coords = coords[0]
-    assert math.dist(coords, (lon, lat)) < 0.001
+              assert geometry["type"] in ("Point", "MultiPoint")
+              coords = geometry["coordinates"]
+              if geometry["type"] == "MultiPoint":
+                  assert len(coords) == 1
+                  coords = coords[0]
+              assert math.dist(coords, (lon, lat)) < 0.001
           assert not expected
           print("GIS_PAYLOAD_PASS: 3 features, positive=1.5, zero=0, unknown=null, geometry preserved within 0.001 degrees")
           PY
