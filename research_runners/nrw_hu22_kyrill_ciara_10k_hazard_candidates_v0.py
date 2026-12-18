@@ -141,6 +141,10 @@ def _ciara_site_rows(
 def build_two_event_rows(
     xws_rows: list[dict], ciara_rows: list[dict[str, str]], sites: list[dict[str, str]]
 ) -> list[dict[str, str]]:
+    if (len(xws_rows) != EXPECTED_SITES
+        or len(ciara_rows) != EXPECTED_SITES
+        or len(sites) != EXPECTED_SITES):
+        raise HazardCandidateBlocked("expected one input row per site in each roster")
     xws_by_site = {row.get("FictionalLocNumber"): row for row in xws_rows}
     ciara_by_site = {row.get("FictionalLocNumber"): row for row in ciara_rows}
     site_ids = {row.get("LocNumber") for row in sites}
