@@ -1,0 +1,53 @@
+name: Globus JRC return-period pair research
+on:
+  push:
+    branches:
+      - research/jrc-rp50-rp100-pair-20261218
+    paths:
+      - .github/workflows/globus-jrc-rp-compare.yml
+permissions: {}
+jobs:
+  check-pair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - name: Install raster inspector
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gdal python3-numpy
+      - name: Compare matching original depth tiles without publishing rasters
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$(mktemp -d)"
+          trap 'rm -rf "$d"' EXIT
+          cd "$d"
+          base=https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard
+          for rp in 50 100; do
+            curl -fLsS --retry 1 --connect-timeout 12 --max-time 90 --max-filesize 40000000 "$base/RP$rp/ID10_N60_W150_RP${rp}_depth.tif" -o "rp$rp.tif"
+            wc -c "rp$rp.tif"
+            sha256sum "rp$rp.tif"
+          done
+          echo '1ad6150ea7dcd8ed80a3aa1b710b50ba5af3de2dcc33c2f2feda1a6a93f0d86f  rp50.tif' | sha256sum -c
+          /usr/bin/python3 - <<'PY'
+          from osgeo import gdal, osr
+          import hashlib, json
+          import numpy as np
+          gdal.UseExceptions()
+          a,b=(gdal.Open(f"rp{i}.tif") for i in (50,100))
+          for d in (a,b):
+              assert d.GetDriver().ShortName=="GTiff" and d.RasterCount==1
+              assert d.GetRasterBand(1).GetNoDataValue() is not None
+          assert (a.RasterXSize,a.RasterYSize)==(b.RasterXSize,b.RasterYSize)
+          assert a.GetGeoTransform()==b.GetGeoTransform()
+          assert a.GetSpatialRef().IsSame(b.GetSpatialRef())
+          x,y=(d.GetRasterBand(1).ReadAsArray() for d in (a,b))
+          m,n=(np.isfinite(q)&(q!=d.GetRasterBand(1).GetNoDataValue()) for q,d in ((x,a),(y,b)))
+          assert int(m.sum())==59369 and bool(n.any())
+          both=m&n
+          assert bool(both.any()) and np.all(x[m]>=0) and np.all(y[n]>=0)
+          mask=lambda x: int(x.sum())
+          result={"shape":[a.RasterYSize,a.RasterXSize],"valid_rp50":mask(m),"valid_rp100":mask(n),"common":mask(both),"rp50_only":mask(m&~n),"rp100_only":mask(n&~m),"neither":mask(~m&~n),"rp100_lower_on_common":mask(both&(y<x)),"rp100_higher_on_common":mask(both&(y>x)),"rp100_equal_on_common":mask(both&(y==x))}
+          assert sum(result[k] for k in ("common","rp50_only","rp100_only","neither"))==x.size
+          print("GLOBUS_JRC_PAIR "+json.dumps(result,sort_keys=True))
+          PY
