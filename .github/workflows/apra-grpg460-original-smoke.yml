@@ -1,0 +1,45 @@
+name: Verify historical APRA GRPG 460 download
+# Public APRA publication, April 2014. CC BY 3.0 AU (PDF p. 2); no endorsement.
+# No original or derived content is uploaded; logs contain transport/identity checks only.
+on:
+  push:
+    branches:
+      - research/apra-grpg460-original-20261218
+    paths:
+      - .github/workflows/apra-grpg460-original-smoke.yml
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Install PDF inspector
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Check original versions without uploading them
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$(mktemp -d)"; trap 'rm -rf "$d"' EXIT; cd "$d"
+          root=https://www.apra.gov.au/system/files/GRPG-460-Reinsurance-Counterparty-Data-Collection-April-2014
+          for name in primary alternate; do
+            u="$root.pdf"; if [ "$name" = alternate ]; then u="${root}_0.pdf"; fi
+            if curl -fLsS --connect-timeout 12 --max-time 35 --max-filesize 2000000 "$u" -o "$name.pdf"; then
+              grep -aq '^%PDF-' "$name.pdf"
+              wc -c "$name.pdf"; sha256sum "$name.pdf"
+              pdfinfo "$name.pdf" | grep '^Pages:'
+              pdftotext -f 1 -l 2 "$name.pdf" "$name.edition.txt"
+              grep -q 'GRPG 460' "$name.edition.txt"
+              grep -q 'April 2014' "$name.edition.txt"
+              grep -q 'Attribution 3.0 Australia' "$name.edition.txt"
+              echo "APRA_BYTES_AND_EDITION_OK $name"
+            else
+              rm -f "$name.pdf"
+              echo "APRA_DOWNLOAD_UNAVAILABLE $name"
+            fi
+          done
+          test -s primary.pdf || test -s alternate.pdf
+          if test -s primary.pdf && test -s alternate.pdf; then
+            if cmp -s primary.pdf alternate.pdf; then echo APRA_SAME_BYTES; else echo APRA_DIFFERENT_BYTES; fi
+          fi
