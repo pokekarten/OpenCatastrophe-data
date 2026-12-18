@@ -42,11 +42,11 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Temporal scope:** Continuously maintained operational register; historical/future maintenance events vary by asset  
 **Resolution / granularity:** Documented Linked Data REST API with asset and maintenance activity/task/plan JSON endpoints, selectable _limit; relationships require asset-level keys and version-aware joins  
 **Potential roles:** `defence_asset_condition_context`, `maintenance_date_sensitivity`, `flood_defence_join_challenge`  
-**Access hint:** `official_documented_ogl3_asset_management_api_no_live_original_value_probe_for_this_identity`  
+**Access hint:** `official_documented_ogl3_asset_management_api_mediated_asset_values_no_direct_origin_receipt`  
 **Authoritative source:** <https://environment.data.gov.uk/asset-management/doc/reference>  
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
-**Note:** Official developer documentation describes GET endpoints, query limit and a response meta.license identifying UK OGL 3.0. This is not identical to the AIMS spatial feature layer and its join keys, ownership, availability and source-rights scope require separate verification. Documentation was inspected, but no trusted original value read or asset-to-feature link was proven. A maintenance activity record is not a verified breach history, insurance loss or structural performance estimate. Do not ingest complete asset data or infer protection quality.
+**Note:** Official developer documentation describes GET endpoints, query limit and a response meta.license identifying UK OGL 3.0. This is not identical to the AIMS spatial feature layer and its join keys, ownership, availability and source-rights scope require separate verification. Documentation and mediated original asset-value responses (including asset IDs 224221 and 24285, inspected 2026-12-10 to 2026-12-11) were inspected; these mediated observations are not byte-exact direct-origin receipts, do not establish an independently reproducible SHA-256, and do not prove an asset-to-spatial-feature join. A maintenance activity record is not a verified breach history, insurance loss or structural performance estimate. Do not ingest complete asset data or infer protection quality.
 
 ## USACE National Levee Database public floodwall GIS layer
 

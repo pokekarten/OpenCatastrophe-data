@@ -10,7 +10,7 @@ from ocrd_pair_receipt_preflight import validate
 
 K = b"""fictional_source_building_location_count=10000
 fictional_building_TIV_eur_reconciled=4826029500
-original_fictional_OED_2025_source_zip_sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+original_fictional_OED_2025_source_zip_sha256="5b0055ce71314f7d7baf4f67008cd4abba3df28a4bce0690bbe9521a3cc35757"
 fictional_Kreis_count=53
 original_historical_event_count=1
 oasis_native_Kyrill_GUL_IL_RI_executed=false
@@ -18,7 +18,7 @@ distinct_original_rotated_XWS_grid_cells_used=79
 """
 C = b"""public_2022_building_candidate_count=10000
 fictional_building_tiv_eur=4826029500
-source_original_2022_HU_derived_10k_archive_sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+source_original_2022_HU_derived_10k_archive_sha256="5b0055ce71314f7d7baf4f67008cd4abba3df28a4bce0690bbe9521a3cc35757"
 source_2022_NRW_counties=53
 historical_2020_google_era5_hourly_gust_frames=96
 public_2022_building_occupancy_as_of_2020_verified=false
@@ -33,7 +33,7 @@ class TestPairReceipt(unittest.TestCase):
 
     def test_invalid_archive_digest_format(self):
         with self.assertRaises(ValueError):
-            validate(K.replace(b"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", b"not-a-sha256"), C)
+            validate(K.replace(b"5b0055ce71314f7d7baf4f67008cd4abba3df28a4bce0690bbe9521a3cc35757", b"not-a-sha256"), C)
 
     def test_zero_grid_coverage(self):
         with self.assertRaises(ValueError):
@@ -72,7 +72,18 @@ class TestPairReceipt(unittest.TestCase):
 
     def test_archive_mismatch(self):
         with self.assertRaises(ValueError):
-            validate(K.replace(b'"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"', b'"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"'), C)
+            validate(K.replace(b'"5b0055ce71314f7d7baf4f67008cd4abba3df28a4bce0690bbe9521a3cc35757"', b'"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"'), C)
+
+    def test_correlated_archive_substitution_is_not_original_evidence(self):
+        original = b"5b0055ce71314f7d7baf4f67008cd4abba3df28a4bce0690bbe9521a3cc35757"
+        for substitute in (b"0" * 64, b"f" * 64):
+            with self.subTest(substitute=substitute), self.assertRaisesRegex(ValueError, "candidate_archive"):
+                validate(K.replace(original, substitute), C.replace(original, substitute))
+
+    def test_correlated_tiv_change_is_not_the_reviewed_roster(self):
+        for substitute in (b"4826029501", b"4826029499"):
+            with self.subTest(substitute=substitute), self.assertRaisesRegex(ValueError, "fictional_tiv"):
+                validate(K.replace(b"4826029500", substitute), C.replace(b"4826029500", substitute))
 
     def test_temporal_misclassification(self):
         with self.assertRaises(ValueError):

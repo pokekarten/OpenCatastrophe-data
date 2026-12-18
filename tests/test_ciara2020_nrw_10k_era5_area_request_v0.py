@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import warnings
 from unittest.mock import patch
 import zipfile
 
@@ -177,11 +178,19 @@ class CiaraNRWAreaTests(unittest.TestCase):
                 "model_input_approved":False,
                 "insurer_building_TIV_observed":False,
                 "physical_building_footprints_are_actual_RV_insured_sites":False,
+                "source_full_zip_audit":{
+                    "full_original_source_archive_bytes":901_092_946,
+                    "full_original_source_zip_sha256":area.SOURCE_SHA,
+                    "all_four_original_member_CRCs_verified_by_ZipExtFile_EOF":True,
+                    "model_input_approved":False,
+                    "source_2022_hu_buildings_prove_company_insured_risks":False,
+                },
             }
+            manifest_bytes=json.dumps(manifest,sort_keys=True).encode()
             with zipfile.ZipFile(p,"w",compression=zipfile.ZIP_DEFLATED) as z:
                 for name,blob in blobs.items():
                     z.writestr(name,blob)
-                z.writestr("manifest.json",json.dumps(manifest,sort_keys=True))
+                z.writestr("manifest.json",manifest_bytes)
             file_sha=hashlib.sha256(p.read_bytes()).hexdigest()
             with patch.object(area,"SOURCE_ARTIFACT_SHA256",file_sha),patch.dict(
                     area.SOURCE_CSV_SHA256,pins,clear=True):
@@ -190,6 +199,83 @@ class CiaraNRWAreaTests(unittest.TestCase):
                 self.assertEqual(result["source_2022_NRW_counties"],53)
                 self.assertEqual(result["historical_source_fictional_building_TIV_EUR"],4826029500)
                 self.assertFalse(result["request_executed"])
+
+            # The explicit content lane must accept distinct ZIP wrappers only
+            # when all frozen manifest/member bytes remain identical.
+            repacked=Path(td)/"same_members_different_zip_wrapper.zip"
+            with zipfile.ZipFile(repacked,"w",compression=zipfile.ZIP_DEFLATED,
+                                 compresslevel=1) as z:
+                for name,blob in blobs.items():
+                    z.writestr(name,blob)
+                z.writestr("manifest.json",manifest_bytes)
+            with patch.object(area,"SOURCE_ARTIFACT_SHA256","f"*64), \
+                 patch.object(area,"REPACKED_MANIFEST_SHA256",
+                              hashlib.sha256(manifest_bytes).hexdigest()), \
+                 patch.dict(area.SOURCE_CSV_SHA256,pins,clear=True):
+                original_sha=hashlib.sha256(p.read_bytes()).hexdigest()
+                repacked_sha=hashlib.sha256(repacked.read_bytes()).hexdigest()
+                self.assertNotEqual(original_sha,repacked_sha)
+                _,_,accepted=area.content_verified_repacked_source(repacked)
+                self.assertEqual(accepted["source_derived_10k_wrapper_sha256"],repacked_sha)
+                self.assertTrue(accepted["content_verified_repacked_wrapper_mode"])
+
+                tampered=Path(td)/"changed_member.zip"
+                altered={**blobs,"location.csv":blobs["location.csv"]+b"\n"}
+                with zipfile.ZipFile(tampered,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                    for name,blob in altered.items():
+                        z.writestr(name,blob)
+                    z.writestr("manifest.json",manifest_bytes)
+                with self.assertRaisesRegex(area.CiaraAreaBlocked,"member differs"):
+                    area._read_repacked_source_members(
+                        tampered,expected_manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
+                        expected_member_sha256=pins,expected_original_hu_sha256=area.SOURCE_SHA)
+
+                altered_manifest={**manifest,"model_input_approved":True}
+                altered_manifest_bytes=json.dumps(altered_manifest,sort_keys=True).encode()
+                rehashed=Path(td)/"rehashed_untrusted_manifest.zip"
+                with zipfile.ZipFile(rehashed,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                    for name,blob in blobs.items():
+                        z.writestr(name,blob)
+                    z.writestr("manifest.json",altered_manifest_bytes)
+                with self.assertRaisesRegex(area.CiaraAreaBlocked,"not the frozen manifest"):
+                    area._read_repacked_source_members(
+                        rehashed,expected_manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
+                        expected_member_sha256=pins,expected_original_hu_sha256=area.SOURCE_SHA)
+
+                wrong_source={**manifest,
+                    "source_original_2022_HU_complete_archive_SHA256":"a"*64}
+                wrong_audit={**manifest["source_full_zip_audit"],
+                    "full_original_source_zip_sha256":"a"*64}
+                wrong_source["source_full_zip_audit"]=wrong_audit
+                wrong_source_bytes=json.dumps(wrong_source,sort_keys=True).encode()
+                wrong_source_zip=Path(td)/"wrong_original_source.zip"
+                with zipfile.ZipFile(wrong_source_zip,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                    for name,blob in blobs.items():
+                        z.writestr(name,blob)
+                    z.writestr("manifest.json",wrong_source_bytes)
+                with self.assertRaisesRegex(area.CiaraAreaBlocked,"frozen source/roster"):
+                    area._read_repacked_source_members(
+                        wrong_source_zip,
+                        expected_manifest_sha256=hashlib.sha256(wrong_source_bytes).hexdigest(),
+                        expected_member_sha256=pins,expected_original_hu_sha256=area.SOURCE_SHA)
+
+                for case,extra_member in (("duplicate",("manifest.json",manifest_bytes)),
+                                          ("extra",("unexpected.txt",b"extra"))):
+                    with self.subTest(case=case):
+                        unsafe=Path(td)/(case+"_member.zip")
+                        with warnings.catch_warnings():
+                            warnings.simplefilter("ignore",UserWarning)
+                            with zipfile.ZipFile(unsafe,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                                for name,blob in blobs.items():
+                                    z.writestr(name,blob)
+                                z.writestr("manifest.json",manifest_bytes)
+                                z.writestr(*extra_member)
+                        with self.assertRaisesRegex(area.CiaraAreaBlocked,"envelope"):
+                            area._read_repacked_source_members(
+                                unsafe,
+                                expected_manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
+                                expected_member_sha256=pins,
+                                expected_original_hu_sha256=area.SOURCE_SHA)
 
 
 if __name__ == "__main__":

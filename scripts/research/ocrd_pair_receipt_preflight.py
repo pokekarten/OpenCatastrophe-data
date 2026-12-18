@@ -9,6 +9,10 @@ import re
 from pathlib import Path
 import tomllib
 
+# Reviewed aggregate scope; receipt claims do not verify original archive bytes.
+REVIEWED_ARCHIVE_SHA256 = "5b0055ce71314f7d7baf4f67008cd4abba3df28a4bce0690bbe9521a3cc35757"
+REVIEWED_TIV_EUR = 4_826_029_500
+
 def _positive_int(value: object) -> bool:
     return type(value) is int and value > 0
 
@@ -20,8 +24,8 @@ def validate(kb: bytes, cb: bytes) -> dict:
         "archive_hash_format": type(archive_k) is str and bool(re.fullmatch(r"[0-9a-f]{64}", archive_k)) and type(archive_c) is str and bool(re.fullmatch(r"[0-9a-f]{64}", archive_c)),
         "pinned_distinct_grid_coverage": type(k["distinct_original_rotated_XWS_grid_cells_used"]) is int and k["distinct_original_rotated_XWS_grid_cells_used"] == 79 and type(c["source_2022_occupied_0p25deg_grid_cells"]) is int and c["source_2022_occupied_0p25deg_grid_cells"] == 93,
         "population": type(k["fictional_source_building_location_count"]) is int and type(c["public_2022_building_candidate_count"]) is int and k["fictional_source_building_location_count"] == c["public_2022_building_candidate_count"] == 10000,
-        "fictional_tiv": _positive_int(k["fictional_building_TIV_eur_reconciled"]) and _positive_int(c["fictional_building_tiv_eur"]) and k["fictional_building_TIV_eur_reconciled"] == c["fictional_building_tiv_eur"],
-        "candidate_archive": k["original_fictional_OED_2025_source_zip_sha256"] == c["source_original_2022_HU_derived_10k_archive_sha256"],
+        "fictional_tiv": _positive_int(k["fictional_building_TIV_eur_reconciled"]) and _positive_int(c["fictional_building_tiv_eur"]) and k["fictional_building_TIV_eur_reconciled"] == c["fictional_building_tiv_eur"] == REVIEWED_TIV_EUR,
+        "candidate_archive": archive_k == archive_c == REVIEWED_ARCHIVE_SHA256,
         "counties": type(k["fictional_Kreis_count"]) is int and type(c["source_2022_NRW_counties"]) is int and k["fictional_Kreis_count"] == c["source_2022_NRW_counties"] == 53,
         "event_support": type(k["original_historical_event_count"]) is int and k["original_historical_event_count"] == 1 and type(c["historical_2020_google_era5_hourly_gust_frames"]) is int and c["historical_2020_google_era5_hourly_gust_frames"] == 96,
         "counterfactual": type(c["public_2022_building_occupancy_as_of_2020_verified"]) is bool and not c["public_2022_building_occupancy_as_of_2020_verified"],
@@ -39,6 +43,7 @@ def validate(kb: bytes, cb: bytes) -> dict:
         "source_sha256": {"kyrill_receipt": hashlib.sha256(kb).hexdigest(),
                           "ciara_receipt": hashlib.sha256(cb).hexdigest()},
         "limitations": [
+            "Original archive bytes are not read or verified by the receipt check",
             "No proof of shared stable building IDs from aggregate receipts",
             "XWS rotated grid and ERA5 0.25 degree grid are distinct operators",
             "2022 building candidates with 2007/2020 weather are counterfactual",

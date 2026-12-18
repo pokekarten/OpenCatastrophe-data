@@ -131,7 +131,13 @@ def original_96h_grid(
         import xarray as xr
         ds = xr.open_zarr(
             SOURCE_ERA5_DATA_URL, chunks=None,
-            storage_options={"token": "anon"}, consolidated=True,
+            # gcsfs uses aiohttp, which does not inherit HTTPS proxy settings
+            # unless requested explicitly. Honor standard cloud proxy variables
+            # and bound each provider request so unavailable chunks fail closed.
+            storage_options={
+                "token": "anon", "session_kwargs": {"trust_env": True},
+                "timeout": 20,
+            }, consolidated=True,
         )
         field = ds[VAR]
         if (field.dims != ("time", "latitude", "longitude")
