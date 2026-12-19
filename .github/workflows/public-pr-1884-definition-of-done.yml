@@ -17,17 +17,24 @@ jobs:
           cd "$work"
           git init -q
           git remote add origin https://github.com/pokekarten/OpenCatastrophe-data.git
-          git fetch --depth=2 origin refs/pull/1884/merge
-          test "$(git rev-parse FETCH_HEAD)" = 43df01e25d65e135fe9acdbbf498e9792cca7ff3
-          git checkout --detach --quiet FETCH_HEAD
-          test "$(git rev-parse HEAD^1)" = 629dcb43fb7e380543f987891c683bde8672dd44
-          test "$(git rev-parse HEAD^2)" = 2096533535f0451ddd7d640a107312bce99bed50
+          base=472ca0cbeeafc45fdada4b90dc333b2676a5e8db
+          head=2096533535f0451ddd7d640a107312bce99bed50
+          git -c remote.origin.promisor=true fetch --filter=blob:none --no-tags origin "$base" "$head"
+          tree="$(git merge-tree --write-tree "$base" "$head")"
+          git cat-file -e "$tree^{tree}"
+          printf 'Base %s\nHead %s\nTested merge tree %s\n' "$base" "$head" "$tree"
+          commit="$(git -c user.name='OpenCat validation' -c user.email='validation@example.invalid' commit-tree "$tree" -p "$base" -p "$head" -m 'Isolated test merge')"
+          git checkout --detach --quiet "$commit"
+          test "$(git rev-parse HEAD^{tree})" = "$tree"
+          test "$(git rev-parse HEAD^1)" = "$base"
+          test "$(git rev-parse HEAD^2)" = "$head"
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends python3-numpy python3-shapely python3-pyproj python3-openpyxl python3-gdal gdal-bin
-          dpkg-query -W python3-numpy python3-shapely python3-pyproj python3-openpyxl python3-gdal gdal-bin
+          sudo apt-get install -y -qq --no-install-recommends python3-numpy python3-openpyxl python3-gdal gdal-bin
+          dpkg-query -W python3-numpy python3-openpyxl python3-gdal gdal-bin
           venv="$(mktemp -d)"
           /usr/bin/python3 -m venv --system-site-packages "$venv"
-          "$venv/bin/python" -c 'import numpy, shapely, pyproj, openpyxl; from osgeo import gdal'
+          "$venv/bin/python" -m pip install --disable-pip-version-check -q --only-binary=:all: 'shapely==2.1.2' 'pyproj==3.7.2'
+          "$venv/bin/python" -c 'import numpy, shapely, pyproj, openpyxl; from osgeo import gdal; print(shapely.__version__, pyproj.__version__, shapely.geos_version_string); assert shapely.__version__ == "2.1.2" and pyproj.__version__ == "3.7.2"'
           "$venv/bin/python" -m pip install --disable-pip-version-check -q -r requirements-dev.txt
           "$venv/bin/python" scripts/check_all.py
           "$venv/bin/reuse" lint
