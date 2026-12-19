@@ -1,0 +1,44 @@
+name: Public Debian runtime smoke
+on:
+  push:
+    branches: [research/runtime-smoke-debian13-20261219]
+    paths: [.github/workflows/public-debian-runtime-smoke.yml]
+permissions: {}
+jobs:
+  public-runtime-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check Debian Chromium and PostgreSQL/PostGIS on artificial inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --interactive debian:trixie-slim /bin/bash -se <<'CONTAINER'
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends chromium postgresql-17 postgresql-17-postgis-3 r-base-core >/tmp/package-install.log 2>&1 || { tail -60 /tmp/package-install.log; exit 1; }
+          dpkg-query -W chromium postgresql-17 postgresql-17-postgis-3 r-base-core
+          mkdir -p /tmp/smoke-pg/sock /tmp/smoke-browser
+          chown -R postgres:postgres /tmp/smoke-pg
+          chown nobody:nogroup /tmp/smoke-browser
+          pg=/usr/lib/postgresql/17/bin
+          runuser -u postgres -- "$pg/initdb" -D /tmp/smoke-pg/data --auth=peer --no-locale >/dev/null
+          trap 'runuser -u postgres -- /usr/lib/postgresql/17/bin/pg_ctl -D /tmp/smoke-pg/data -m fast -w stop >/dev/null 2>&1 || true' EXIT
+          runuser -u postgres -- "$pg/pg_ctl" -D /tmp/smoke-pg/data -o "-c listen_addresses='' -k /tmp/smoke-pg/sock -p 55437" -l /tmp/smoke-pg/log -w start
+          runuser -u postgres -- psql -X -v ON_ERROR_STOP=1 -h /tmp/smoke-pg/sock -p 55437 postgres <<'SQL'
+          CREATE EXTENSION postgis;
+          SELECT PostGIS_Full_Version();
+          DO $verify$
+          BEGIN
+            IF NOT ST_Intersects(ST_GeomFromText('POINT(0 0)',4326),ST_MakeEnvelope(-1,-1,1,1,4326))
+               OR ST_Intersects(ST_GeomFromText('POINT(2 2)',4326),ST_MakeEnvelope(-1,-1,1,1,4326))
+            THEN RAISE EXCEPTION 'spatial QA failed'; END IF;
+          END;
+          $verify$;
+          SQL
+          printf '%s\n' '<html><body><output id="test">PENDING</output><script>document.querySelector("#test").textContent="GLOBUS_JS_OK";</script></body></html>' >/tmp/smoke-browser/index.html
+          for dimensions in 1365,768 390,844; do
+            runuser -u nobody -- env HOME=/tmp/smoke-browser chromium --headless --no-sandbox --disable-dev-shm-usage --disable-background-networking --user-data-dir=/tmp/smoke-browser/profile --window-size="$dimensions" --dump-dom file:///tmp/smoke-browser/index.html 2>/tmp/browser.log | grep -F '<output id="test">GLOBUS_JS_OK</output>'
+          done
+          Rscript --vanilla -e 'stopifnot(sum(c(1L,2L,3L)) == 6L); sessionInfo()'
+          CONTAINER
