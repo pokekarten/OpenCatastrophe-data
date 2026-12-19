@@ -122,6 +122,8 @@ class Oq:
             "structural_vulnerability": "fixed/v.xml",
         }
         self.concurrent_tasks = 2
+        self.investigation_time = 1.0
+        self.ses_per_logic_tree_path = 10
 
 
 def rows():
@@ -143,6 +145,30 @@ def events():
 
 
 class SelectionTests(unittest.TestCase):
+    def test_completed_native_events_with_year_and_ses_preserve_receipt(self):
+        fields = ("id", "rup_id", "rlz_id", "year", "ses_id")
+        dtypes = {"id": "uint32", "rup_id": "uint32", "rlz_id": "uint16",
+                  "year": "uint32", "ses_id": "uint32"}
+        timed = [dict(e, year=1, ses_id=i + 1) for i, e in enumerate(events())]
+        actual = select_oq313_risk_by_event_receipt(
+            Store(rows(), timed, event_fields=fields, event_dtypes=dtypes), Oq())
+        expected = select_oq313_risk_by_event_receipt(Store(rows(), events()), Oq())
+        self.assertEqual(actual, expected)
+
+        for field in ("year", "ses_id"):
+            bad_types = dict(dtypes, **{field: "uint64"})
+            with self.subTest(field=field, kind="dtype"), self.assertRaisesRegex(
+                    OQ313DatastoreSelectionError, f"events {field} dtype must be uint32"):
+                select_oq313_risk_by_event_receipt(
+                    Store(rows(), timed, event_fields=fields, event_dtypes=bad_types), Oq())
+            for value in (0, 2 if field == "year" else 11):
+                bad = list(timed)
+                bad[0] = dict(bad[0], **{field: value})
+                with self.subTest(field=field, value=value), self.assertRaises(
+                        OQ313DatastoreSelectionError):
+                    select_oq313_risk_by_event_receipt(
+                        Store(rows(), bad, event_fields=fields, event_dtypes=dtypes), Oq())
+
     def test_selects_runtime_k_structural_lti_and_binds_ruptures(self):
         payload, receipt = select_oq313_risk_by_event_receipt(
             Store(rows(), events()), Oq()

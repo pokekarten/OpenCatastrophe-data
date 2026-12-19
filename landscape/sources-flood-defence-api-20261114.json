@@ -51,12 +51,12 @@
         "flood_defence_join_challenge"
       ],
       "authoritative_url": "https://environment.data.gov.uk/asset-management/doc/reference",
-      "access_class_hint": "official_documented_ogl3_asset_management_api_no_live_original_value_probe_for_this_identity",
+      "access_class_hint": "official_documented_ogl3_asset_management_api_mediated_asset_values_no_direct_origin_receipt",
       "candidate_status": "evidence_checked",
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
-      "note": "Official developer documentation describes GET endpoints, query limit and a response meta.license identifying UK OGL 3.0. This is not identical to the AIMS spatial feature layer and its join keys, ownership, availability and source-rights scope require separate verification. Documentation was inspected, but no trusted original value read or asset-to-feature link was proven. A maintenance activity record is not a verified breach history, insurance loss or structural performance estimate. Do not ingest complete asset data or infer protection quality."
+      "note": "Official developer documentation describes GET endpoints, query limit and a response meta.license identifying UK OGL 3.0. This is not identical to the AIMS spatial feature layer and its join keys, ownership, availability and source-rights scope require separate verification. Documentation and mediated original asset-value responses (including asset IDs 224221 and 24285, inspected 2026-12-10 to 2026-12-11) were inspected; these mediated observations are not byte-exact direct-origin receipts, do not establish an independently reproducible SHA-256, and do not prove an asset-to-spatial-feature join. A maintenance activity record is not a verified breach history, insurance loss or structural performance estimate. Do not ingest complete asset data or infer protection quality."
     },
     {
       "candidate_id": "us.usace.nld.public-floodwalls.2026",

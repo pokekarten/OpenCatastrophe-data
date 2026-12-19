@@ -33,11 +33,13 @@ _EXPECTED_DTYPES = {
     "loss": "float32",
 }
 _EXPECTED_EVENT_FIELDS = ("id", "rup_id", "rlz_id")
+_TIMED_EVENT_FIELDS = _EXPECTED_EVENT_FIELDS + ("year", "ses_id")
 _EXPECTED_EVENT_DTYPES = {
     "id": "uint32",
     "rup_id": "uint32",
     "rlz_id": "uint16",
 }
+_TIMED_EVENT_DTYPES = {**_EXPECTED_EVENT_DTYPES, "year": "uint32", "ses_id": "uint32"}
 
 
 class OQ313DatastoreSelectionError(ValueError):
@@ -136,14 +138,15 @@ def _frame_records(frame: object) -> list[object]:
 def _assert_events_native_dtype(raw: object) -> None:
     dtype = getattr(raw, "dtype", None)
     names = getattr(dtype, "names", None)
-    if names is None or tuple(names) != _EXPECTED_EVENT_FIELDS:
+    if names is None or tuple(names) not in (_EXPECTED_EVENT_FIELDS, _TIMED_EVENT_FIELDS):
         raise OQ313DatastoreSelectionError(
-            f"events fields must be exactly {_EXPECTED_EVENT_FIELDS}"
+            f"events fields must be exactly {_EXPECTED_EVENT_FIELDS} or {_TIMED_EVENT_FIELDS}"
         )
     fields = getattr(dtype, "fields", None)
     if not isinstance(fields, Mapping):
         raise OQ313DatastoreSelectionError("cannot inspect events structured dtype")
-    for name, expected_dtype in _EXPECTED_EVENT_DTYPES.items():
+    expected = _TIMED_EVENT_DTYPES if tuple(names) == _TIMED_EVENT_FIELDS else _EXPECTED_EVENT_DTYPES
+    for name, expected_dtype in expected.items():
         try:
             field_spec = fields[name]
             field_dtype = field_spec[0]
@@ -157,12 +160,22 @@ def _assert_events_native_dtype(raw: object) -> None:
             )
 
 
-def _event_to_rupture(dstore: object) -> dict[int, tuple[int, int]]:
+def _event_to_rupture(dstore: object, oq: object) -> dict[int, tuple[int, int]]:
     try:
         raw = dstore[EVENTS_DATASET][:]
     except (KeyError, TypeError, AttributeError) as exc:
         raise OQ313DatastoreSelectionError("cannot read events dataset") from exc
     _assert_events_native_dtype(raw)
+    timed = tuple(raw.dtype.names) == _TIMED_EVENT_FIELDS
+    if timed:
+        years = getattr(oq, "investigation_time", None)
+        sessions = getattr(oq, "ses_per_logic_tree_path", None)
+        if (type(years) not in (int, float) or not 1 <= years <= (1 << 32) - 1
+                or int(years) != years):
+            raise OQ313DatastoreSelectionError("invalid investigation_time for events")
+        sessions = _uint(sessions, label="oq.ses_per_logic_tree_path", maximum=(1 << 32) - 1)
+        if sessions == 0:
+            raise OQ313DatastoreSelectionError("oq.ses_per_logic_tree_path must be positive")
     links: dict[int, tuple[int, int]] = {}
     for index, record in enumerate(raw):
         try:
@@ -181,6 +194,11 @@ def _event_to_rupture(dstore: object) -> dict[int, tuple[int, int]]:
                 label=f"events[{index}].rlz_id",
                 maximum=(1 << 16) - 1,
             )
+            if timed:
+                year = _uint(record["year"], label=f"events[{index}].year", maximum=int(years))
+                ses_id = _uint(record["ses_id"], label=f"events[{index}].ses_id", maximum=sessions)
+                if year == 0 or ses_id == 0:
+                    raise OQ313DatastoreSelectionError("events year and ses_id must be positive")
         except (KeyError, TypeError, IndexError) as exc:
             raise OQ313DatastoreSelectionError("events row shape drifted") from exc
         if event_id in links:
@@ -231,7 +249,7 @@ def select_oq313_risk_by_event_receipt(
         maximum=(1 << 31) - 1,
     )
     records = _frame_records(frame)
-    event_links = _event_to_rupture(dstore)
+    event_links = _event_to_rupture(dstore, oq)
 
     selected: list[dict[str, object]] = []
     seen_events: set[int] = set()
