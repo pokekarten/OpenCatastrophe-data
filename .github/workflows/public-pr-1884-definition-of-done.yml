@@ -22,8 +22,12 @@ jobs:
           git checkout --detach --quiet FETCH_HEAD
           test "$(git rev-parse HEAD^1)" = 629dcb43fb7e380543f987891c683bde8672dd44
           test "$(git rev-parse HEAD^2)" = 2096533535f0451ddd7d640a107312bce99bed50
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends python3-numpy python3-shapely python3-pyproj python3-openpyxl python3-gdal gdal-bin
+          dpkg-query -W python3-numpy python3-shapely python3-pyproj python3-openpyxl python3-gdal gdal-bin
           venv="$(mktemp -d)"
-          python3 -m venv --system-site-packages "$venv"
+          /usr/bin/python3 -m venv --system-site-packages "$venv"
+          "$venv/bin/python" -c 'import numpy, shapely, pyproj, openpyxl; from osgeo import gdal'
           "$venv/bin/python" -m pip install --disable-pip-version-check -q -r requirements-dev.txt
           "$venv/bin/python" scripts/check_all.py
           "$venv/bin/reuse" lint
