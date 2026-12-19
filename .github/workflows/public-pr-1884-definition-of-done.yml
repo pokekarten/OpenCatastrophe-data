@@ -1,0 +1,29 @@
+name: Verify exact public PR 1884 merge tree
+on:
+  push:
+    branches: [research/verify-1884-full-20261219]
+    paths: [.github/workflows/public-pr-1884-definition-of-done.yml]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Verify public Git preview and run full repository checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cd "$work"
+          git init -q
+          git remote add origin https://github.com/pokekarten/OpenCatastrophe-data.git
+          git fetch --depth=2 origin refs/pull/1884/merge
+          test "$(git rev-parse FETCH_HEAD)" = 43df01e25d65e135fe9acdbbf498e9792cca7ff3
+          git checkout --detach --quiet FETCH_HEAD
+          test "$(git rev-parse HEAD^1)" = 629dcb43fb7e380543f987891c683bde8672dd44
+          test "$(git rev-parse HEAD^2)" = 2096533535f0451ddd7d640a107312bce99bed50
+          venv="$(mktemp -d)"
+          python3 -m venv --system-site-packages "$venv"
+          "$venv/bin/python" -m pip install --disable-pip-version-check -q -r requirements-dev.txt
+          "$venv/bin/python" scripts/check_all.py
+          "$venv/bin/reuse" lint
