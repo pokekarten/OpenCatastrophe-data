@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import copy
 from fractions import Fraction
-from scripts.climk_era5_synthetic_damage_preview_v0 import _ratio
+from scripts.climk_era5_synthetic_damage_preview_v0 import _ratio, _sha
 import json
 from pathlib import Path
 import sys
@@ -19,7 +19,7 @@ from climk_kyrill_two_cell_spatial_preview_v0 import (
 
 
 def mocked():
-    _,assets,_=synthetic_inputs()
+    _,assets,vlt=synthetic_inputs()
     source={
         'schema_version':'oc-climk-era5-synthetic-native-point-sample-v0',
         'status':'SOURCE_VERIFIED_SYNTHETIC_HAZARD_SAMPLE_NOT_LOSS',
@@ -60,8 +60,8 @@ def mocked():
             'external_re_inward_gross':None,'external_re_retained_net':None,
             'asset_conditional_damage':loss,
             'total_conditional_ground_up_eur_exact':{'numerator':sum((Fraction(x['conditional_expected_ground_up_eur_exact']['numerator'],x['conditional_expected_ground_up_eur_exact']['denominator']) for x in loss),Fraction()).numerator,'denominator':sum((Fraction(x['conditional_expected_ground_up_eur_exact']['numerator'],x['conditional_expected_ground_up_eur_exact']['denominator']) for x in loss),Fraction()).denominator},
-            'synthetic_asset_roster_sha256':'fake-test-only',
-            'uncalibrated_vlt_sha256':'fake-test-only'}
+            'synthetic_asset_roster_sha256':_sha(assets),
+            'uncalibrated_vlt_sha256':_sha(vlt)}
     return source,damage,assets
 
 
@@ -132,6 +132,22 @@ class SyntheticTwoCellPreview(unittest.TestCase):
         rows[0]['conditional_expected_ground_up_eur_exact']={'numerator':(original+10000).numerator,'denominator':(original+10000).denominator}
         rows[2]['conditional_expected_ground_up_eur_exact']={'numerator':(other-10000).numerator,'denominator':(other-10000).denominator}
         with self.assertRaisesRegex(SpatialPreviewError,'differs from authored VLT'):
+            validate_spatial_preview(sample=a,damage=b,assets=c)
+
+    def test_tampered_synthetic_input_hashes_rejected(self):
+        for key in ('synthetic_asset_roster_sha256', 'uncalibrated_vlt_sha256'):
+            a,b,c=mocked()
+            b[key]='0'*64
+            with self.subTest(key=key), self.assertRaisesRegex(
+                    SpatialPreviewError, 'SHA256 mismatch'):
+                validate_spatial_preview(sample=a,damage=b,assets=c)
+
+    def test_modified_roster_rejected_even_with_recomputed_hash(self):
+        a,b,c=mocked()
+        c['rows'][0]['asset_id']='DIFFERENT_FICTIONAL_ID'
+        b['asset_conditional_damage'][0]['asset_id']='DIFFERENT_FICTIONAL_ID'
+        b['synthetic_asset_roster_sha256']=_sha(c)
+        with self.assertRaisesRegex(SpatialPreviewError, 'authored inputs'):
             validate_spatial_preview(sample=a,damage=b,assets=c)
 
     def test_loss_conservation_rejected(self):
