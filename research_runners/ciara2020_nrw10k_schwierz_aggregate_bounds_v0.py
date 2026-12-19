@@ -6,7 +6,7 @@ No per-cell gust reconstruction; hypothetical Schwierz response, not insured los
 """
 import argparse, csv, hashlib, io, json, zipfile
 from collections import Counter
-from decimal import Decimal as D, ROUND_HALF_UP, localcontext
+from decimal import Decimal as D, ROUND_HALF_UP, ROUND_FLOOR, ROUND_CEILING, localcontext
 from pathlib import Path
 
 MEMBER_SHA = {
@@ -82,8 +82,8 @@ def main():
     with localcontext() as c:
         c.prec=45
         lo,hi=bounds(TIV,LO-EPS,HI+EPS,MEAN-EPS,MEAN+EPS)
-        money=lambda x: str(x.quantize(D('.01'),rounding=ROUND_HALF_UP))
+        money=lambda x, rounding: str(x.quantize(D('.01'),rounding=rounding))
         # If rounding every site to cents, aggregate deviation <= 50 EUR.
-        result={'source_derived_archive_sha256':sha(raw),'source_weather_run':43489088388,'source_weather_grid_decoded_sha256':'5fb7c41963a94f88ee3651b51bfa84cc2f4bf379e1ee6f4eb4a4fb597d37f932','building_candidates':sum(counts.values()),'occupied_cells':len(counts),'fictional_tiv_eur':sum(values.values()),'actual_site_gusts_loaded':False,'wind_operator':'Ciara 96-hour maxima of ARCO ERA5 10fg','source_aggregate_min_mps':str(LO),'source_aggregate_max_mps':str(HI),'source_tiv_weighted_mean_mps':str(MEAN),'source_mean_support_margin_mps':str(EPS),'vulnerability':'uncalibrated Schwierz PAA times MDD; 30-35 m/s linear knots','conditional_expected_physical_loss_bounds_eur':{str(k):{'lower':money(lo*k),'upper':money(hi*k),'rounding_margin_if_per_site_eur':'50.00'} for k in (D('.5'),D(1),D(2))},'annual_EP':None,'insured_loss':None,'historical_claims':False}
+        result={'source_derived_archive_sha256':sha(raw),'source_weather_run':43489088388,'source_weather_grid_decoded_sha256':'5fb7c41963a94f88ee3651b51bfa84cc2f4bf379e1ee6f4eb4a4fb597d37f932','building_candidates':sum(counts.values()),'occupied_cells':len(counts),'fictional_tiv_eur':sum(values.values()),'actual_site_gusts_loaded':False,'wind_operator':'Ciara 96-hour maxima of ARCO ERA5 10fg','source_aggregate_min_mps':str(LO),'source_aggregate_max_mps':str(HI),'source_tiv_weighted_mean_mps':str(MEAN),'source_mean_support_margin_mps':str(EPS),'vulnerability':'uncalibrated Schwierz PAA times MDD; 30-35 m/s linear knots','conditional_expected_physical_loss_bounds_eur':{str(k):{'lower':money(lo*k,ROUND_FLOOR),'upper':money(hi*k,ROUND_CEILING),'rounding_margin_if_per_site_eur':'50.00'} for k in (D('.5'),D(1),D(2))},'annual_EP':None,'insured_loss':None,'historical_claims':False}
     write_result(a.output,result);print(json.dumps(result,indent=2))
 if __name__=='__main__':main()

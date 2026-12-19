@@ -1,16 +1,38 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
+import json
 import random
 import tempfile
 import unittest
+from unittest.mock import patch
 from decimal import Decimal as D, localcontext
 from pathlib import Path
 from research_runners.ciara2020_nrw10k_schwierz_aggregate_bounds_v0 import (
-    bounds, damage_ratio, LO, HI, MEAN, TIV, EPS, write_result,
+    bounds, damage_ratio, LO, HI, MEAN, TIV, EPS, write_result, main,
 )
 
 
 class ModelTests(unittest.TestCase):
+
+    def test_cli_export_rounds_bounds_outward(self):
+        # Stub only the independently tested archive intake. The CLI uses
+        # pinned original aggregate inputs and produces the real receipt.
+        with tempfile.TemporaryDirectory() as td:
+            output = Path(td) / "bounds.json"
+            with patch("sys.argv", ["runner", "synthetic.zip", str(output)]), patch(
+                "research_runners.ciara2020_nrw10k_schwierz_aggregate_bounds_v0.read_exposure",
+                return_value=(b"synthetic", {"cell": 10000}, {"cell": TIV}),
+            ), patch("builtins.print"):
+                main()
+            observed = json.loads(output.read_bytes())["conditional_expected_physical_loss_bounds_eur"]
+        with localcontext() as ctx:
+            ctx.prec = 45
+            lower, upper = bounds(TIV, LO - EPS, HI + EPS, MEAN - EPS, MEAN + EPS)
+            for multiplier, row in observed.items():
+                k = D(multiplier)
+                self.assertLessEqual(D(row["lower"]), lower * k)
+                self.assertGreaterEqual(D(row["upper"]), upper * k)
+
     def test_jensen_secant_random_mixtures(self):
         rng = random.Random(94249765)
         with localcontext() as c:
