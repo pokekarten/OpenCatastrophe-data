@@ -141,5 +141,22 @@ class ClimkOasisSyntheticTests(unittest.TestCase):
             self.assertEqual(b["output_files"][k]["sha256"],hashlib.sha256(value).hexdigest())
             self.assertEqual(b["output_files"][k]["bytes"],len(value))
 
+class PortableAttribution(unittest.TestCase):
+    def test_standalone_citation_and_derivation(self):
+        files, receipt = fake(gust=[[10, 20, 30]])
+        exported = json.loads(json.dumps(receipt))
+        source = exported["source_attribution"]
+        self.assertEqual(source["doi"], "10.5281/zenodo.15305753")
+        self.assertEqual(source["license"], "CC-BY-4.0")
+        self.assertEqual(source["license_url"], "https://creativecommons.org/licenses/by/4.0/")
+        self.assertEqual(len(source["creators"]), 5)
+        self.assertIn("version", source)
+        self.assertIn("changes", source)
+        self.assertFalse(exported["annual_oep_aep_authorized"])
+        self.assertFalse(exported["native_oasis_full_model_run_verified"])
+        for name, identity in exported["output_files"].items():
+            self.assertEqual(hashlib.sha256(files[name]).hexdigest(), identity["sha256"])
+
+
 if __name__ == "__main__":
     unittest.main()
