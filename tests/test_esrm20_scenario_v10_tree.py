@@ -248,6 +248,36 @@ class ScenarioV10TreeActionTests(unittest.TestCase):
         with self.assertRaisesRegex(action.ScenarioTreeExecutionError, "widened evidence"):
             action.parse_terminal_result(bad, execution_sha=EXECUTION_SHA)
 
+    def test_terminal_result_from_an_older_main_commit_is_ignored(self) -> None:
+        stale_sha = "c" * 40
+        stale = {
+            **action._base_result(execution_sha=stale_sha),
+            "status": "pass",
+            "failure_class": None,
+            "profile": self._profile(),
+        }
+        body = action.RESULT_MARKER + "\n" + json.dumps(
+            stale, sort_keys=True, separators=(",", ":")
+        )
+        self.assertFalse(action.parse_terminal_result(body, execution_sha=EXECUTION_SHA))
+
+    def test_terminal_result_with_disagreeing_execution_identity_is_rejected(self) -> None:
+        stale = {
+            **action._base_result(execution_sha="c" * 40),
+            "status": "pass",
+            "failure_class": None,
+            "profile": self._profile(),
+        }
+        stale["execution_sha"] = "d" * 40
+        body = action.RESULT_MARKER + "\n" + json.dumps(
+            stale, sort_keys=True, separators=(",", ":")
+        )
+        with self.assertRaisesRegex(
+            action.ScenarioTreeExecutionError,
+            "execution identity is invalid",
+        ):
+            action.parse_terminal_result(body, execution_sha=EXECUTION_SHA)
+
 
 if __name__ == "__main__":
     unittest.main()
