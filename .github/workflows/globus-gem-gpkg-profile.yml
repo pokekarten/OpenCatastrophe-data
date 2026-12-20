@@ -18,11 +18,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - name: Offline validator controls and exact-source profile
+      - name: Offline validator controls and opt-in exact-source profile
+        env:
+          DOWNLOAD_GEM_ORIGINAL: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           python3 - <<'PY'
           import hashlib
           import json
+          import os
           import pathlib
           import sqlite3
           import tempfile
@@ -162,6 +165,11 @@ jobs:
           with tempfile.TemporaryDirectory(prefix="globus-gem-") as work:
               root = pathlib.Path(work)
               synthetic(root)
+              mode = os.environ.get("DOWNLOAD_GEM_ORIGINAL", "false")
+              require(mode in {"true", "false"}, "invalid original download gate")
+              if mode == "false":
+                  print("PR/offline checks only; exact-source profile requires manual dispatch")
+                  raise SystemExit(0)
               archive = root / "source.zip"
               opener = urllib.request.build_opener(SameHostHTTPS())
               req = urllib.request.Request(URL, headers={"User-Agent": "Globus-research-profile/0.1"})
