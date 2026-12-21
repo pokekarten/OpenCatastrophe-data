@@ -173,10 +173,10 @@ class PublicSurfaceTests(unittest.TestCase):
                 "${{ runner.temp }}/xws-daria-1990-original-metadata-receipt.json",
             ),
         }
-        # CLIMK-WINDS-v2: exact v4.6.2 pin and a single bounded, derived
+        # CLIMK-WINDS-v2: exact v7.0.2 pin and a single bounded, derived
         # six-cell research receipt; the original NetCDF must not be uploaded.
         climk_workflow = ".github/workflows/climk-original-oasis-footprint-v0.yml"
-        climk_upload = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+        climk_upload = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
         climk_paths = (
             "${{ runner.temp }}/climk-original-hazard-tile/research_receipt.json",
             "${{ runner.temp }}/climk-original-hazard-tile/footprint.csv",
@@ -253,6 +253,7 @@ class PublicSurfaceTests(unittest.TestCase):
         self.assertEqual(step["with"]["if-no-files-found"], "error")
         self.assertEqual(step["with"]["retention-days"], 7)
         self.assertEqual(step["with"]["name"], "climk-original-oasis-tile-proof")
+        self.assertEqual(step["with"].get("archive", "true"), "true")
 
     def test_manual_cds_source_workflow_is_opt_in_metadata_only(self) -> None:
         manual = ROOT / ".github/workflows/ciara2020-cds-original-source-manual.yml"
