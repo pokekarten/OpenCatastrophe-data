@@ -38,6 +38,8 @@ jobs:
           "$bin" check src/OmegaExamples.antt
           cd ../..
           mkdir -p xl-public/src xl-negative/src
+          printf '%s\n' 'pub mod XL' > xl-public/src/Lib.antt
+          printf '%s\n' 'pub mod Bad' > xl-negative/src/Lib.antt
           printf '%s\n' '{"name":"xl","mounts":{"std":"../lib","native":"../lib/native"},"native-extensions":["nat"]}' > xl-public/antt-project.json
           printf '%s\n' '{"name":"bad","mounts":{"std":"../lib","native":"../lib/native"},"native-extensions":["nat"]}' > xl-negative/antt-project.json
           cat > xl-public/src/XL.antt <<'EOF'
@@ -59,7 +61,7 @@ jobs:
           false_bound : (g a l r : ℕ) → min (g - a) (min l r) ≤ 0
           false_bound g a l r = omega
           EOF
-          sha256sum xl-public/src/XL.antt xl-negative/src/Bad.antt
+          sha256sum xl-public/src/Lib.antt xl-public/src/XL.antt xl-negative/src/Lib.antt xl-negative/src/Bad.antt
           cd xl-public
           export ANTT_CACHE_DIR="$(mktemp -d)"
           "$bin" check src
