@@ -1,0 +1,76 @@
+name: Rattle AnTT pinned synthetic research proof
+on:
+  push:
+    branches:
+      - research/rattle-antt-public-proof-20261222
+    paths:
+      - .github/workflows/rattle-antt-public-proof-20261222.yml
+permissions:
+  contents: read
+concurrency:
+  group: rattle-antt-public-proof-20261222
+  cancel-in-progress: false
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Build public exact revision with bounded memory
+        shell: bash
+        run: |
+          set -euxo pipefail
+          free -h
+          df -h .
+          grep -m1 -o avx2 /proc/cpuinfo
+          curl --fail --location --retry 2 --max-time 180 'https://codeload.github.com/anthropics/rattle/tar.gz/3237c1496bb7566637d2bacf51c67d8c984d4e56' -o rattle.tar.gz
+          echo '4e5d430bc3da0ac290af65d97899923e08cb2941e95258d198666c8b752446f0  rattle.tar.gz' | sha256sum -c -
+          tar -xzf rattle.tar.gz
+          cd rattle-3237c1496bb7566637d2bacf51c67d8c984d4e56/antt
+          rustup toolchain install nightly-2026-08-15 --profile minimal
+          rustc +nightly-2026-08-15 --version
+          cargo +nightly-2026-08-15 fetch --locked
+          cargo +nightly-2026-08-15 build --locked --offline --release -j1 -p antt -p antt-core --config profile.release.lto=false --config profile.release.codegen-units=16 --config profile.release.opt-level=1 --config profile.release.overflow-checks=true
+          sha256sum target/release/antt target/release/antt-core
+          bin="$(realpath target/release/antt)"
+          core="$(realpath target/release/antt-core)"
+          cd lib/native
+          export ANTT_CACHE_DIR="$(mktemp -d)"
+          "$bin" check src/OmegaExamples.antt
+          cd ../..
+          mkdir -p xl-public/src xl-negative/src
+          printf '%s\n' '{"name":"xl","mounts":{"std":"../lib","native":"../lib/native"},"native-extensions":["nat"]}' > xl-public/antt-project.json
+          printf '%s\n' '{"name":"bad","mounts":{"std":"../lib","native":"../lib/native"},"native-extensions":["nat"]}' > xl-negative/antt-project.json
+          cat > xl-public/src/XL.antt <<'EOF'
+          from Prim.Native.Nat use min, ℕ, ◌+◌, ◌-◌, ◌≤◌
+          from std.Path use ◌≡◌
+          gross_bound : (g a l r : ℕ) → min (g - a) (min l r) ≤ g
+          gross_bound g a l r = omega
+          limit_bound : (g a l r : ℕ) → min (g - a) (min l r) ≤ l
+          limit_bound g a l r = omega
+          cap_bound : (g a l r : ℕ) → min (g - a) (min l r) ≤ r
+          cap_bound g a l r = omega
+          gross_conservation : (g a l r : ℕ) → (g - min (g - a) (min l r)) + min (g - a) (min l r) ≡ g
+          gross_conservation g a l r = omega
+          cap_conservation : (g a l r : ℕ) → (r - min (g - a) (min l r)) + min (g - a) (min l r) ≡ r
+          cap_conservation g a l r = omega
+          EOF
+          cat > xl-negative/src/Bad.antt <<'EOF'
+          from Prim.Native.Nat use min, ℕ, ◌-◌, ◌≤◌
+          false_bound : (g a l r : ℕ) → min (g - a) (min l r) ≤ 0
+          false_bound g a l r = omega
+          EOF
+          sha256sum xl-public/src/XL.antt xl-negative/src/Bad.antt
+          cd xl-public
+          export ANTT_CACHE_DIR="$(mktemp -d)"
+          "$bin" check src
+          "$core" --allow-native-ext nat --show xl.XL.gross_conservation "$ANTT_CACHE_DIR"
+          cd ../xl-negative
+          export ANTT_CACHE_DIR="$(mktemp -d)"
+          set +e
+          "$bin" check src > bad.log 2>&1
+          bad_status=$?
+          set -e
+          cat bad.log
+          test "$bad_status" -eq 1
+          echo "FALSE_PROOF_REJECTED=$bad_status"
+          echo "Scope: proof checker only; not full Rattle bootstrap or production validation."
