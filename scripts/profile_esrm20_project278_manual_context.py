@@ -221,7 +221,7 @@ def _require_parent_identity() -> None:
             "6a69d92ecb7df5e9b31c3609246baadff24e0f59ea352b576e900d74ad779590",
         ),
         (parent.PARSER_PACKAGE, "pypdf"),
-        (parent.EXPECTED_PARSER_VERSION, "6.16.2"),
+        (parent.EXPECTED_PARSER_VERSION, "7.2.0"),
     )
     for observed, expected in exact:
         if type(observed) is not type(expected) or observed != expected:
