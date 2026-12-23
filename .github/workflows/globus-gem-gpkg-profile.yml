@@ -1,0 +1,199 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+# GEM v2026.1 / DOI 10.5281/zenodo.20735384. Noncommercial research only.
+# Publisher map terms: CC BY-NC-SA 4.0. Do not upload original or derived maps.
+name: Globus GEM GeoPackage structure proof
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/globus-gem-gpkg-profile.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: globus-gem-gpkg-profile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Offline validator controls and opt-in exact-source profile
+        env:
+          DOWNLOAD_GEM_ORIGINAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import sqlite3
+          import tempfile
+          import urllib.request
+          import zipfile
+          from urllib.parse import urlsplit
+
+          EXPECTED_SIZE = 935540326
+          EXPECTED_MD5 = "7470e54534f4a4307a7310aa766ab11b"
+          EXPECTED_SHA256 = "a98dacde3301a982005bfded0e07d7c918192f73161b3d65b44ecb94d3781583"
+          MAX_MEMBER_BYTES = 2_000_000_000
+          URL = "https://zenodo.org/records/20735384/files/gshm_v2026_1_vector.zip?download=1"
+
+          def require(condition, message):
+              if not condition:
+                  raise ValueError(message)
+
+          def quote(name):
+              require(isinstance(name, str) and 0 < len(name) <= 256 and
+                      all(ord(c) >= 32 for c in name), "invalid identifier")
+              return '"' + name.replace('"', '""') + '"'
+
+          def profile(path):
+              require(path.is_file(), "missing GeoPackage")
+              with sqlite3.connect(path.resolve().as_uri() + "?mode=ro&immutable=1",
+                                   uri=True) as con:
+                  con.execute("PRAGMA query_only=ON")
+                  require(con.execute("PRAGMA application_id").fetchone()[0]
+                          == 0x47504B47, "not GeoPackage")
+                  layers = con.execute("""
+                      SELECT c.table_name, c.srs_id, g.column_name,
+                             g.geometry_type_name, g.srs_id, s.organization,
+                             s.organization_coordsys_id
+                      FROM gpkg_contents c
+                      JOIN gpkg_geometry_columns g ON g.table_name=c.table_name
+                      JOIN gpkg_spatial_ref_sys s ON s.srs_id=g.srs_id
+                      WHERE c.data_type='features'
+                      ORDER BY c.table_name, g.column_name
+                  """).fetchall()
+                  declared = con.execute("SELECT count(*) FROM gpkg_contents "
+                                         "WHERE data_type='features'").fetchone()[0]
+                  require(0 < declared == len(layers) <= 64, "incomplete layer metadata")
+                  require(len({r[0] for r in layers}) == declared, "duplicate layer")
+                  result = []
+                  for table, csrs, geom, kind, gsrs, org, org_id in layers:
+                      require(csrs == gsrs, "inconsistent CRS reference")
+                      require(con.execute("SELECT type FROM sqlite_schema WHERE name=?",
+                                          (table,)).fetchone() == ("table",),
+                              "feature layer is not a table")
+                      cols = con.execute("PRAGMA table_info(" + quote(table) + ")").fetchall()
+                      require(geom in {r[1] for r in cols}, "missing geometry column")
+                      count, populated = con.execute(
+                          "SELECT count(*),count(" + quote(geom) + ") FROM " + quote(table)
+                      ).fetchone()
+                      # No geometry blobs, numeric hazard fields, or source rows emitted.
+                      result.append({"table": table, "declared_geometry_type": kind,
+                                     "srs_id": gsrs, "crs_authority": org,
+                                     "crs_authority_code": org_id,
+                                     "feature_rows": count,
+                                     "non_null_geometry_rows": populated,
+                                     "declared_columns": [{"name": r[1], "type": r[2]}
+                                                          for r in cols]})
+                  return result
+
+          def extract_gpkg(archive, target):
+              with zipfile.ZipFile(archive) as z:
+                  members = [m for m in z.infolist()
+                             if not m.is_dir() and m.filename.lower().endswith(".gpkg")]
+                  require(len(members) == 1, "expected exactly one GeoPackage")
+                  m = members[0]
+                  require(0 < m.file_size <= MAX_MEMBER_BYTES, "member size outside bound")
+                  sha, size = hashlib.sha256(), 0
+                  # Write to our fixed filename, never extract source paths.
+                  with z.open(m) as src, target.open("wb") as out:
+                      while chunk := src.read(1024 * 1024):
+                          size += len(chunk)
+                          require(size <= m.file_size and size <= MAX_MEMBER_BYTES,
+                                  "expanded size overflow")
+                          out.write(chunk)
+                          sha.update(chunk)
+                  require(size == m.file_size, "member length mismatch")
+                  # Reading to EOF through ZipFile also verifies this member's CRC.
+                  return {"gpkg_bytes": size, "gpkg_sha256": sha.hexdigest(),
+                          "gpkg_member_crc_verified": True, "zip_members": len(z.infolist())}
+
+          def synthetic(root):
+              good = root / "fixture.gpkg"
+              with sqlite3.connect(good) as con:
+                  con.executescript("""
+                      PRAGMA application_id=1196444487;
+                      CREATE TABLE gpkg_contents(table_name TEXT,data_type TEXT,srs_id INT);
+                      CREATE TABLE gpkg_geometry_columns(table_name TEXT,column_name TEXT,
+                                                         geometry_type_name TEXT,srs_id INT);
+                      CREATE TABLE gpkg_spatial_ref_sys(srs_id INT,organization TEXT,
+                                                       organization_coordsys_id INT);
+                      CREATE TABLE example(fid INTEGER PRIMARY KEY, geom BLOB, pga REAL);
+                      INSERT INTO gpkg_contents VALUES('example','features',4326);
+                      INSERT INTO gpkg_geometry_columns VALUES('example','geom','POINT',4326);
+                      INSERT INTO gpkg_spatial_ref_sys VALUES(4326,'EPSG',4326);
+                      INSERT INTO example VALUES(1,X'00',0.1),(2,NULL,NULL);
+                  """)
+              rows = profile(good)
+              require(len(rows) == 1 and rows[0]["feature_rows"] == 2 and
+                      rows[0]["non_null_geometry_rows"] == 1, "positive fixture failed")
+              archive = root / "fixture.zip"
+              with zipfile.ZipFile(archive, "w") as z:
+                  z.write(good, "example.gpkg")
+              extracted = root / "fixture-copy.gpkg"
+              rec = extract_gpkg(archive, extracted)
+              require(rec["gpkg_member_crc_verified"] and profile(extracted) == rows,
+                      "roundtrip failed")
+              with sqlite3.connect(good) as con:
+                  con.execute("UPDATE gpkg_contents SET srs_id=3857")
+              try:
+                  profile(good)
+              except ValueError:
+                  pass
+              else:
+                  raise RuntimeError("wrong CRS accepted")
+              with zipfile.ZipFile(archive, "a") as z:
+                  z.write(extracted, "second.gpkg")
+              try:
+                  extract_gpkg(archive, root / "unexpected.gpkg")
+              except ValueError:
+                  pass
+              else:
+                  raise RuntimeError("duplicate member accepted")
+              print("PASS 4 offline structural controls")
+
+          class SameHostHTTPS(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  old, new = urlsplit(req.full_url), urlsplit(newurl)
+                  require(new.scheme == "https" and old.hostname == new.hostname,
+                          "redirect requires review")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          with tempfile.TemporaryDirectory(prefix="globus-gem-") as work:
+              root = pathlib.Path(work)
+              synthetic(root)
+              mode = os.environ.get("DOWNLOAD_GEM_ORIGINAL", "false")
+              require(mode in {"true", "false"}, "invalid original download gate")
+              if mode == "false":
+                  print("PR/offline checks only; exact-source profile requires manual dispatch")
+                  raise SystemExit(0)
+              archive = root / "source.zip"
+              opener = urllib.request.build_opener(SameHostHTTPS())
+              req = urllib.request.Request(URL, headers={"User-Agent": "Globus-research-profile/0.1"})
+              sha, md5, size = hashlib.sha256(), hashlib.md5(), 0
+              with opener.open(req, timeout=60) as response, archive.open("wb") as out:
+                  require(response.status == 200, "expected complete response")
+                  while chunk := response.read(1024 * 1024):
+                      size += len(chunk)
+                      require(size <= EXPECTED_SIZE, "source exceeds pinned size")
+                      out.write(chunk)
+                      sha.update(chunk)
+                      md5.update(chunk)
+              require(size == EXPECTED_SIZE and sha.hexdigest() == EXPECTED_SHA256 and
+                      md5.hexdigest() == EXPECTED_MD5, "source identity mismatch")
+              gpkg = root / "source.gpkg"
+              receipt = extract_gpkg(archive, gpkg)
+              print(json.dumps({
+                  "source": "GEM Foundation Global Seismic Hazard Map v2026.1",
+                  "doi": "10.5281/zenodo.20735384",
+                  "research_only": True, "model_input_approved": False,
+                  "source_bytes_persisted": False, "archive_sha256": sha.hexdigest(),
+                  "archive_bytes": size, "publisher_md5_verified": True,
+                  "geometry_validity_verified": False, "hazard_values_verified": False,
+                  "declared_publisher_measure": "PGA on reference rock Vs30 800 m/s; 10% exceedance in 50 years",
+                  "feature_layers": profile(gpkg), **receipt
+              }, sort_keys=True))
+          PY
