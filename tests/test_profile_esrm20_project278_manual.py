@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from scripts import profile_esrm20_project278_manual as subject
@@ -37,6 +38,15 @@ class _EncryptedReader(_Reader):
 
 class Project278ManualContentProfileTests(unittest.TestCase):
     SHA = "a" * 40
+
+    def test_parser_version_matches_reviewed_dependency_lock(self) -> None:
+        lock = Path(__file__).resolve().parents[1] / "requirements-project278-pdf-profile.txt"
+        pins = [
+            line.split()[0].partition("==")[2]
+            for line in lock.read_text(encoding="utf-8").splitlines()
+            if line.startswith("pypdf==")
+        ]
+        self.assertEqual(pins, [subject.EXPECTED_PARSER_VERSION])
 
     def _request(self) -> str:
         return subject.REQUEST_MARKER + "\n" + json.dumps(
