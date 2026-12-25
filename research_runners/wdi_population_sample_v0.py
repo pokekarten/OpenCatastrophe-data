@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Pinned World Bank WDI population API sample validator (source only)."""
 from hashlib import sha256
 import json

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+
 import hashlib
 import json
 from pathlib import Path
@@ -6,7 +9,7 @@ from unittest.mock import patch
 
 from research_runners import wdi_population_sample_v0 as wdi
 
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/worldbank_wdi_population/usa-sp-poptotl-2022-2024.json"
+FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/worldbank_wdi_population/usa-sp-poptotl-2022-2024.json.raw"
 
 
 class WdiPopulationSampleTests(unittest.TestCase):

@@ -1,9 +1,14 @@
+<!--
+SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # World Bank WDI population sample (source intake only)
 
 Exact API: `https://api.worldbank.org/v2/country/USA/indicator/SP.POP.TOTL?date=2022%3A2024&format=json&per_page=10`
 
 One actual 699-byte response is retained at
-`fixtures/worldbank_wdi_population/usa-sp-poptotl-2022-2024.json` with
+`fixtures/worldbank_wdi_population/usa-sp-poptotl-2022-2024.json.raw` with
 SHA-256 `6e9ec9c290adc19e46ce4226d8d78a757368227b2eb0e697075818f65999af5b`.
 It is World Development Indicators `SP.POP.TOTL`, USA national annual
 population, years 2022–2024, API `lastupdated` 2026-12-16. The indicator is
@@ -31,3 +36,5 @@ Run: `python -m unittest tests/test_wdi_population_sample_v0.py -v`.
 Independent readback on 2026-12-25: 699 bytes from the exact official API URL,
 byte-for-byte identical to the fixture. Three local tests in both normal and
 optimized Python. This is an intake receipt, not a model calibration.
+
+The .json.raw suffix distinguishes verbatim upstream input from generated canonical JSON/Markdown projections; the validator requires its exact SHA-256.
