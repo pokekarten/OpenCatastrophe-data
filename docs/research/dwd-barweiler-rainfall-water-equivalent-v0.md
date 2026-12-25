@@ -11,17 +11,22 @@ It converts a published precipitation depth in millimeters to equivalent
 liters per square meter: 1 mm × 1 m² = 1 liter. The result keeps the station's
 point support; it is not a catchment volume, runoff estimate, or flood depth.
 
-The actual official DWD historical station archives were fetched and passed
-through the consumer in this run. Their byte counts and SHA-256 values matched
-the existing pins:
+The actual official DWD historical station archives were fetched from the
+versioned URLs below and passed through the existing consumer on 2026-12-25.
+Their byte counts and SHA-256 values matched the existing pins:
 
-- Ten-minute archive: 925,176 bytes,
+- [Ten-minute archive](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/precipitation/historical/10minutenwerte_nieder_03660_20200101_20251231_hist.zip): 925,176 bytes,
   `49bcb792bc36768f31add80ec9bcbd402faddac072198b847bef80abe47b8331`.
-- Hourly archive: 836,942 bytes,
+- [Hourly archive](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/historical/stundenwerte_RR_03660_19950901_20251231_hist.zip): 836,942 bytes,
   `da510cf476f5a047a5ff6251448ad59283aa0412a28010924448cdef5a7a0a62`.
 
-DWD CDC publishes the observations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The source links, product documentation, station-period scope and upstream
+The DWD CDC [Terms of use for data on the CDC-OpenData area](https://opendata.dwd.de/climate_environment/CDC/Terms_of_use.pdf)
+(May 2024) states that CDC-OpenData data use CC BY 4.0. DWD's hourly dataset
+description also states CC BY 4.0 for the precipitation series. Attribute the
+source to Deutscher Wetterdienst (DWD), Climate Data Center (CDC), and link the
+product documentation below. The license applies to these source archives;
+this project's parser and equivalent-depth fields are separately licensed
+under Apache-2.0. The source links, station-period scope and upstream
 attribution are recorded in
 [`dwd-barweiler-bernd-precipitation-v0.md`](dwd-barweiler-bernd-precipitation-v0.md).
 No external source bytes are redistributed in this change.
