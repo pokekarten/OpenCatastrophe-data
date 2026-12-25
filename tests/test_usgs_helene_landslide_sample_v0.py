@@ -65,3 +65,33 @@ class HeleneLandslideSampleTests(unittest.TestCase):
         self.assertEqual(urls["data"]["outFields"], ["FID,Source,Impact"])
         with self.assertRaisesRegex(ValueError, "pinned USGS"):
             sample.replay(b"x" * sample.SIZE, b'{"count":50}')
+
+    def test_explicit_null_and_empty_labels_remain_unknown(self):
+        d = fixture()
+        d["features"][0]["attributes"].update(Source=None, Impact="NONE")
+        d["features"][1]["attributes"]["Impact"] = ""
+        out = sample.summarize(d, {"count": 2})
+        self.assertEqual(out["missing_attribute_counts"], {
+            "Source": {"null": 1, "empty_string": 0},
+            "Impact": {"null": 0, "empty_string": 1},
+        })
+        self.assertEqual(out["impact_labels_as_published"]["NONE"], 1)
+        self.assertNotIn("", out["impact_labels_as_published"])
+
+    def test_time_scope_and_coordinate_units_are_explicit(self):
+        out = sample.summarize(fixture(), {"count": 2})
+        self.assertEqual(out["coordinate_unit"], "decimal degrees")
+        self.assertEqual(out["coordinate_axis_order"], "longitude, latitude")
+        self.assertEqual(out["feature_event_time"], "unknown_not_returned_by_selected_fields")
+        self.assertEqual(out["event_context_period_as_published"], ["2024-09-25", "2024-09-27"])
+        self.assertEqual(out["mapping_period_as_published"], ["2024-09-28", "2024-10-23"])
+
+    def test_omitted_nullable_field_is_not_silently_reinterpreted_as_null(self):
+        d = fixture()
+        d["features"][0]["attributes"].pop("Impact")
+        with self.assertRaisesRegex(ValueError, "field set"):
+            sample.summarize(d, {"count": 2})
+        d = fixture()
+        d["features"][0]["attributes"]["Impact"] = " "
+        with self.assertRaisesRegex(ValueError, "malformed evidence label"):
+            sample.summarize(d, {"count": 2})

@@ -51,8 +51,13 @@ def summarize(data, count):
         raise ValueError("feature and independent count mismatch")
     w, s, e, n = BBOX
     ids, points, impacts, sources = [], set(), Counter(), Counter()
+    missing = {field: {"null": 0, "empty_string": 0} for field in ("Source", "Impact")}
     for row in rows:
+        if type(row) is not dict or set(row) != {"attributes", "geometry"}:
+            raise ValueError("unexpected feature shape")
         a, geometry = row["attributes"], row["geometry"]
+        if type(a) is not dict or set(a) != {"FID", "Source", "Impact"}:
+            raise ValueError("unexpected source field set")
         oid = a.get("FID")
         if type(oid) is not int or oid < 0 or (ids and oid <= ids[-1]):
             raise ValueError("non-integer, repeated or unsorted FID")
@@ -62,21 +67,35 @@ def summarize(data, count):
         if (type(x) not in (int, float) or type(y) not in (int, float)
                 or not math.isfinite(x) or not math.isfinite(y) or not (w <= x <= e and s <= y <= n)):
             raise ValueError("invalid or out-of-scope point")
-        source, impact = a.get("Source"), a.get("Impact")
-        if (type(source) is not str or not source or type(impact) is not str or not impact
-                or any(not part or part != part.strip() for part in source.split(","))):
-            raise ValueError("missing or malformed evidence label")
+        source, impact = a["Source"], a["Impact"]
+        for field, value in (("Source", source), ("Impact", impact)):
+            if value is None:
+                missing[field]["null"] += 1
+            elif value == "":
+                missing[field]["empty_string"] += 1
+            elif type(value) is not str or value != value.strip():
+                raise ValueError("malformed evidence label")
+        if source not in (None, "") and any(
+                not part or part != part.strip() for part in source.split(",")):
+            raise ValueError("malformed source label")
         if (x, y) in points:
             raise ValueError("repeated point position")
         ids.append(oid)
         points.add((x, y))
-        impacts[impact] += 1
-        sources.update(set(source.split(",")))
+        if impact not in (None, ""):
+            impacts[impact] += 1
+        if source not in (None, ""):
+            sources.update(set(source.split(",")))
     return {
         "bbox_lonlat": list(BBOX), "source_epsg": 4326,
+        "coordinate_unit": "decimal degrees", "coordinate_axis_order": "longitude, latitude",
         "rows_matched_to_count": len(ids), "unique_positions": len(points),
         "impact_labels_as_published": dict(impacts),
         "source_tokens_as_published_nonexclusive": dict(sources),
+        "missing_attribute_counts": missing,
+        "event_context_period_as_published": ["2024-09-25", "2024-09-27"],
+        "feature_event_time": "unknown_not_returned_by_selected_fields",
+        "mapping_period_as_published": ["2024-09-28", "2024-10-23"],
         "unmapped_is_non_occurrence": False, "economic_damage_measured": False,
         "independent_holdout_verified": False, "model_input_approved": False,
     }
