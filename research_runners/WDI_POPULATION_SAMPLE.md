@@ -15,13 +15,19 @@ The response is licensed under World Bank dataset terms, CC BY 4.0 with
 additional mandatory attribution terms. Attribution: “Source: World Bank,
 World Development Indicators, Population, total (SP.POP.TOTL), accessed
 2026-12-25.” See https://data.worldbank.org/summary-terms-of-use and
-https://datacatalog.worldbank.org/public-licenses. No third-party microdata
+https://datacatalog.worldbank.org/public-licenses. The indicator page explicitly lists CC BY 4.0 and the provider sources (UN
+Population Division, national statistical offices, Eurostat and UN Statistics
+Division): https://data.worldbank.org/indicator/SP.POP.TOTL. No third-party microdata
 is involved. The fixture is small and retained solely as permitted source
 data with attribution.
 
 The reader checks response hash, exact country/indicator and annual window,
-unique years, and native empty-unit metadata. A JSON `null` remains unknown;
+unique years, and native empty-unit metadata. The complete page and explicit value field are mandatory. A JSON `null` remains unknown;
 it is not converted to zero. Current three observations are nonmissing.
 Source bytes do not establish national exposure or any claim/risk rate.
 
 Run: `python -m unittest tests/test_wdi_population_sample_v0.py -v`.
+
+Independent readback on 2026-12-25: 699 bytes from the exact official API URL,
+byte-for-byte identical to the fixture. Three local tests in both normal and
+optimized Python. This is an intake receipt, not a model calibration.

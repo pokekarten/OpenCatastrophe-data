@@ -24,7 +24,8 @@ def parse(raw: bytes) -> dict:
         raise WdiError("invalid WDI JSON envelope") from exc
     if type(meta) is not dict or type(rows) is not list:
         raise WdiError("metadata and observation array required")
-    if meta.get("total") != 3 or len(rows) != 3 or meta.get("lastupdated") != "2026-12-16":
+    if (meta.get("total") != 3 or len(rows) != 3 or meta.get("lastupdated") != "2026-12-16"
+            or meta.get("page") != 1 or meta.get("pages") != 1 or meta.get("sourceid") != "2"):
         raise WdiError("pinned response coverage or vintage changed")
     seen = set()
     observations = []
@@ -36,10 +37,12 @@ def parse(raw: bytes) -> dict:
         if type(year) is not str or not re.fullmatch(r"20\d{2}", year) or year in seen:
             raise WdiError("invalid or duplicate observation year")
         seen.add(year)
-        value = row.get("value")
+        if "value" not in row:
+            raise WdiError("missing value field; explicit null required")
+        value = row["value"]
         if value is not None and (type(value) is not int or value < 0):
             raise WdiError("population value must be nonnegative integer or explicit null")
-        if row.get("unit") != "" or type(row.get("decimal")) is not int:
+        if row.get("unit") != "" or type(row.get("decimal")) is not int or row["decimal"] != 0:
             raise WdiError("unexpected native unit metadata")
         observations.append({"year": year, "value": value, "missing": value is None})
     if seen != {"2022", "2023", "2024"}:

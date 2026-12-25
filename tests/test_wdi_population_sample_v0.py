@@ -40,6 +40,20 @@ class WdiPopulationSampleTests(unittest.TestCase):
         with patch.object(wdi, "SOURCE_SHA256", hashlib.sha256(missing).hexdigest()):
             self.assertTrue(wdi.parse(missing)["observations"][0]["missing"])
 
+    def test_absent_value_not_explicit_null_and_wrong_page(self):
+        raw = FIXTURE.read_bytes()
+        for edit, message in (
+            (lambda e: e[1][0].pop("value"), "explicit null"),
+            (lambda e: e[0].update(pages=2), "coverage"),
+            (lambda e: e[1][0].update(decimal=1), "unit"),
+        ):
+            envelope = json.loads(raw)
+            edit(envelope)
+            changed = json.dumps(envelope, separators=(",", ":")).encode()
+            with patch.object(wdi, "SOURCE_SHA256", hashlib.sha256(changed).hexdigest()):
+                with self.assertRaisesRegex(wdi.WdiError, message):
+                    wdi.parse(changed)
+
 
 if __name__ == "__main__":
     unittest.main()
