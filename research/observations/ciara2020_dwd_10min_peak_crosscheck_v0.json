@@ -1,0 +1,98 @@
+{
+  "annual_EP": null,
+  "attribution": "Deutscher Wetterdienst (DWD), CDC, 10-minute station observations of extreme wind, historical; CC BY 4.0",
+  "calibrated_damage": null,
+  "event_id": "CIARA-2020-02-08-11-NRW",
+  "exact_hourly_interval_alignment_verified": false,
+  "exposure": null,
+  "grid_footprint": null,
+  "insured_loss": null,
+  "interval_convention": "previous ten minutes ending at source UTC timestamp; start exclusive, end inclusive",
+  "prior_hourly_receipt_sha256": "09d279ce9e8c697e0d3d6dae81fbffea2526c53b7e150c38c57bad8b3a99f356",
+  "schema": "CIARA2020_DWD_10MIN_STATION_PEAK_CROSSCHECK_V0",
+  "scope": "station-level source corroboration only; no spatial extrapolation or loss calibration",
+  "site_instrument_equivalence_verified": false,
+  "source_description": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/extreme_wind/DESCRIPTION_obsgermany_climate_10min_extreme_wind_en.pdf",
+  "stations": [
+    {
+      "archive_bytes": 2286755,
+      "archive_sha256": "a73b8b24e500bac4f094ff6533c55d59b8e9a11e4f775aa5a2699cc0e978752c",
+      "complete_window": true,
+      "complete_window_peak_mps": "25.5",
+      "expected_intervals": 576,
+      "independent_product_peak_equal": true,
+      "missing_intervals": 0,
+      "missing_sentinel_count": 0,
+      "observed_intervals": 576,
+      "observed_peak_mps": "25.5",
+      "parameter": "FX_10",
+      "peak_difference_mps": "0.0",
+      "peak_interval_end_utc": [
+        "2020-02-10T08:00:00+00:00"
+      ],
+      "prior_hourly_FX_911_peak_mps": "25.5",
+      "prior_hourly_label": "2020021009",
+      "quality_counts": {
+        "3": 576
+      },
+      "source_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/extreme_wind/historical/10minutenwerte_extrema_wind_00603_20200101_20251231_hist.zip",
+      "station_id": "00603",
+      "units": "m/s",
+      "valid_intervals": 576
+    },
+    {
+      "archive_bytes": 2026377,
+      "archive_sha256": "da9e6dff128a89b05e839269719d30c95ea0c4967db7a42bcbf5827db2579375",
+      "complete_window": true,
+      "complete_window_peak_mps": "26.4",
+      "expected_intervals": 576,
+      "independent_product_peak_equal": true,
+      "missing_intervals": 0,
+      "missing_sentinel_count": 0,
+      "observed_intervals": 576,
+      "observed_peak_mps": "26.4",
+      "parameter": "FX_10",
+      "peak_difference_mps": "0.0",
+      "peak_interval_end_utc": [
+        "2020-02-10T07:50:00+00:00"
+      ],
+      "prior_hourly_FX_911_peak_mps": "26.4",
+      "prior_hourly_label": "2020021008",
+      "quality_counts": {
+        "3": 576
+      },
+      "source_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/extreme_wind/historical/10minutenwerte_extrema_wind_02667_20200101_20251231_hist.zip",
+      "station_id": "02667",
+      "units": "m/s",
+      "valid_intervals": 576
+    },
+    {
+      "archive_bytes": 2376176,
+      "archive_sha256": "d028715eb8b0136cdcba2e844c4d90ecd398422cad6da29c0674b8acb490b7c3",
+      "complete_window": true,
+      "complete_window_peak_mps": "31.1",
+      "expected_intervals": 576,
+      "independent_product_peak_equal": true,
+      "missing_intervals": 0,
+      "missing_sentinel_count": 0,
+      "observed_intervals": 576,
+      "observed_peak_mps": "31.1",
+      "parameter": "FX_10",
+      "peak_difference_mps": "0.0",
+      "peak_interval_end_utc": [
+        "2020-02-09T21:10:00+00:00"
+      ],
+      "prior_hourly_FX_911_peak_mps": "31.1",
+      "prior_hourly_label": "2020020922",
+      "quality_counts": {
+        "3": 576
+      },
+      "source_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/extreme_wind/historical/10minutenwerte_extrema_wind_15200_20200101_20251231_hist.zip",
+      "station_id": "15200",
+      "units": "m/s",
+      "valid_intervals": 576
+    }
+  ],
+  "window_end_utc": "2020-02-12T00:00:00+00:00",
+  "window_start_utc": "2020-02-08T00:00:00+00:00"
+}

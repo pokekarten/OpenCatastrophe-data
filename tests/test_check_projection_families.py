@@ -45,7 +45,7 @@ class ProjectionFamilyGuardTests(unittest.TestCase):
             self.assertEqual(errors, [])
             self.assertEqual(count, 5)
 
-    def test_six_named_research_snapshots_are_not_fake_projection_pairs(self) -> None:
+    def test_seven_named_research_snapshots_are_not_fake_projection_pairs(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = self._root(temporary)
             for relative, schema in guard.RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS.items():
@@ -59,7 +59,7 @@ class ProjectionFamilyGuardTests(unittest.TestCase):
                 p.write_text(json.dumps(data) + "\n", encoding="utf-8")
             errors, count = guard.check_inventory(root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 6)
+            self.assertEqual(count, 7)
 
     def test_named_download_receipt_rejects_fake_sha_or_disallowed_url(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

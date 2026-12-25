@@ -51,6 +51,8 @@ class ProjectionFamily:
 # Explicitly scoped non-canonical research snapshots already on main.
 # These are NOT generated source projections; unknown research JSON stays rejected.
 RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
+    PurePosixPath("research/observations/ciara2020_dwd_10min_peak_crosscheck_v0.json"):
+        "CIARA2020_DWD_10MIN_STATION_PEAK_CROSSCHECK_V0",
     PurePosixPath("research/observations/knmi_historical_downloads.json"):
         "KNMI_HISTORICAL_ACQUISITION_V1",
     PurePosixPath("research/observations/knmi_wind_metadata_review.json"):
