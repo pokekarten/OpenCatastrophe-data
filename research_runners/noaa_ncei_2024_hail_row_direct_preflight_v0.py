@@ -16,6 +16,7 @@ The 2024 filename is the NCEI published fixed *release*, NOT a mutable
 from __future__ import annotations
 
 import csv
+from datetime import datetime, timedelta, timezone
 import gzip
 import hashlib
 import io
@@ -126,6 +127,7 @@ def audit_original_csv(blob: bytes) -> dict:
         "CZ_TIMEZONE": "CST-6",
         "SOURCE": "Public",
         "MAGNITUDE": "3.25",
+        "MAGNITUDE_TYPE": "",
         "BEGIN_LAT": "32.71",
         "BEGIN_LON": "-97.1",
         "BEGIN_LOCATION": "DALWORTHINGTON",
@@ -133,6 +135,45 @@ def audit_original_csv(blob: bytes) -> dict:
     }
     if any(row[key] != expected for key, expected in original_identity.items()):
         raise NCEIProofBlocked("original NCEI row identity or event fields drift")
+    # The exact row pins a fixed UTC-6 source label, but its MAGNITUDE_TYPE
+    # is blank. Preserve the value and blank qualifier independently; do not
+    # borrow the unit/category from the separate NWS mPING report.
+    try:
+        local_time = datetime.strptime(row["BEGIN_DATE_TIME"], "%d-%b-%y %H:%M:%S")
+        source_offset = timezone(timedelta(hours=-6))
+        event_time_utc = local_time.replace(tzinfo=source_offset).astimezone(timezone.utc)
+    except (KeyError, ValueError) as exc:
+        raise NCEIProofBlocked("original source time cannot be interpreted") from exc
+    if row["CZ_TIMEZONE"] != "CST-6":
+        raise NCEIProofBlocked("original source fixed UTC offset drift")
+    try:
+        latitude, longitude = float(row["BEGIN_LAT"]), float(row["BEGIN_LON"])
+    except (TypeError, ValueError) as exc:
+        raise NCEIProofBlocked("original source location cannot be interpreted") from exc
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+        raise NCEIProofBlocked("original source coordinates out of range")
+    magnitude_semantics = {
+        "value_as_published": row["MAGNITUDE"],
+        "type_as_published": row["MAGNITUDE_TYPE"],
+        "unit": None,
+        "unit_status": "unknown_blank_magnitude_type_in_original_row",
+        "unit_inferred_from_other_reports": False,
+    }
+    source_row_semantics = {
+        "event_type_as_published": row["EVENT_TYPE"],
+        "event_time_local_as_published": row["BEGIN_DATE_TIME"],
+        "timezone_label_as_published": row["CZ_TIMEZONE"],
+        "timezone_interpretation": "fixed UTC-06:00 (CST-6), not daylight-saving CDT",
+        "event_time_utc": event_time_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "begin_latitude_degrees_as_published": row["BEGIN_LAT"],
+        "begin_longitude_degrees_as_published": row["BEGIN_LON"],
+        "coordinate_unit": "degrees",
+        "location_precision": "provider-reported decimal coordinates; approximate event location",
+        "magnitude": magnitude_semantics,
+        "empty_field_semantics": {
+            "MAGNITUDE_TYPE": "empty in original row; qualifier/unit unknown, not a zero",
+        },
+    }
     return {
         "schema_version": "noaa-ncei-2024-hail-event-original-row-v0",
         "provider": "NOAA NCEI Storm Events original annual CSV",
@@ -142,6 +183,7 @@ def audit_original_csv(blob: bytes) -> dict:
         "source_decoded_csv_rows_checked": rowcount,
         "candidate_id_checked_against_original": TARGET_EVENT_ID,
         "provider_original_fields": row,
+        "source_row_semantics": source_row_semantics,
         "nws_preliminary_mping_2024_05_27_report_identical": False,
         "ncei_source_row_verified": True,
         "event_independent_storm_id_resolved": False,

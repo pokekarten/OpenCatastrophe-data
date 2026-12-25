@@ -80,6 +80,14 @@ class NCEIHailOriginalCSVTests(unittest.TestCase):
         self.assertEqual(result["candidate_id_checked_against_original"], "1186553")
         self.assertEqual(result["provider_original_fields"]["EVENT_ID"], "1186553")
         self.assertEqual(result["provider_original_fields"]["MAGNITUDE"], "3.25")
+        semantics = result["source_row_semantics"]
+        self.assertEqual(semantics["event_time_utc"], "2024-05-28T00:43:00Z")
+        self.assertEqual(semantics["coordinate_unit"], "degrees")
+        self.assertEqual(semantics["magnitude"], {
+            "value_as_published": "3.25", "type_as_published": "", "unit": None,
+            "unit_status": "unknown_blank_magnitude_type_in_original_row",
+            "unit_inferred_from_other_reports": False,
+        })
         self.assertEqual(result["source_decoded_csv_rows_checked"], 3)
         self.assertEqual(result["source_compressed_bytes"], len(source))
         self.assertEqual(len(result["source_compressed_sha256"]), 64)
@@ -113,6 +121,7 @@ class NCEIHailOriginalCSVTests(unittest.TestCase):
         for field, bad in (
             ("EPISODE_ID", "900"),
             ("MAGNITUDE", "2.75"),
+            ("MAGNITUDE_TYPE", "E"),
             ("SOURCE", "Radar"),
             ("BEGIN_LAT", "32.73"),
             ("BEGIN_LON", "-97.11"),
