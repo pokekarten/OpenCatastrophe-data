@@ -15,10 +15,16 @@ class WdiError(ValueError):
 
 
 def parse(raw: bytes) -> dict:
+    return _parse_wdi(raw, source_sha256=SOURCE_SHA256, indicator="SP.POP.TOTL",
+                      unit="persons (indicator definition)",
+                      scope="national annual population indicator; not geolocated exposure, insured value, hazard or loss")
+
+
+def _parse_wdi(raw: bytes, *, source_sha256: str, indicator: str, unit: str, scope: str) -> dict:
     if type(raw) is not bytes or not raw:
         raise WdiError("source bytes missing")
     digest = sha256(raw).hexdigest()
-    if digest != SOURCE_SHA256:
+    if digest != source_sha256:
         raise WdiError("source SHA-256 mismatch")
     try:
         envelope = json.loads(raw)
@@ -33,7 +39,7 @@ def parse(raw: bytes) -> dict:
     seen = set()
     observations = []
     for row in rows:
-        if (type(row) is not dict or row.get("indicator", {}).get("id") != "SP.POP.TOTL"
+        if (type(row) is not dict or row.get("indicator", {}).get("id") != indicator
                 or row.get("countryiso3code") != "USA"):
             raise WdiError("country or indicator mismatch")
         year = row.get("date")
@@ -44,13 +50,13 @@ def parse(raw: bytes) -> dict:
             raise WdiError("missing value field; explicit null required")
         value = row["value"]
         if value is not None and (type(value) is not int or value < 0):
-            raise WdiError("population value must be nonnegative integer or explicit null")
+            raise WdiError("observation value must be nonnegative integer or explicit null")
         if row.get("unit") != "" or type(row.get("decimal")) is not int or row["decimal"] != 0:
             raise WdiError("unexpected native unit metadata")
         observations.append({"year": year, "value": value, "missing": value is None})
     if seen != {"2022", "2023", "2024"}:
         raise WdiError("incomplete annual window")
-    return {"country": "USA", "indicator": "SP.POP.TOTL", "unit": "persons (indicator definition)",
+    return {"country": "USA", "indicator": indicator, "unit": unit,
             "period": ["2022", "2024"], "source_last_updated": meta["lastupdated"],
             "source_sha256": digest, "observations": observations,
-            "scope": "national annual population indicator; not geolocated exposure, insured value, hazard or loss"}
+            "scope": scope}
