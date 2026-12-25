@@ -104,6 +104,13 @@ class DWDOriginalStationsToERA5TwoGridCells(unittest.TestCase):
                           for x in three],[29.25,33.0,29.25])
         self.assertEqual([x["descriptive_peak_difference_era5_minus_dwd_mps_not_bias_or_skill"]
                           for x in three],[2.85,1.9,3.75])
+        self.assertEqual([x["historical_2020_station_lat"] for x in three],
+                         [50.8645,51.2531,50.735])
+        self.assertEqual([x["historical_2020_station_lon"] for x in three],
+                         [7.1575,7.2157,7.1931])
+        self.assertTrue(joined["DWD_2020_historical_site_archive_and_instrument_support_attested"])
+        self.assertEqual(joined["DWD_historical_site_attestation_source_sha256"],
+                         m.HISTORICAL_ATTESTATION_SHA256)
         self.assertEqual(three[0]["nearest_era5_grid_lat"],three[2]["nearest_era5_grid_lat"])
         for claim in (
             "DWD_2020_station_historic_instrument_and_geography_verified",
@@ -114,6 +121,36 @@ class DWDOriginalStationsToERA5TwoGridCells(unittest.TestCase):
             "annual_event_frequency_or_capital_model_admitted",
         ):
             self.assertFalse(joined[claim])
+
+    def test_historical_attestation_rejects_wrong_spatial_or_temporal_support(self):
+        with m.HISTORICAL_ATTESTATION.open("rb") as f:
+            original=tomllib.load(f)
+        observed=original_dwd_fixture()["stations"]
+        self.assertEqual(len(m.validate_historical_attestation(original,observed)),3)
+        wrong_site=deepcopy(original)
+        wrong_site["stations"][1]["feb2020_latitude"]=50.8645
+        wrong_site["stations"][1]["feb2020_longitude"]=7.1575
+        wrong_site["stations"][1]["2020_original_era5_comparison_grid_lat"]=50.75
+        wrong_site["stations"][1]["2020_original_era5_comparison_grid_lon"]=7.25
+        with self.assertRaises(m.DWDGridComparisonBlocked):
+            m.validate_historical_attestation(wrong_site,observed)
+        wrong_date=deepcopy(original)
+        wrong_date["stations"][1]["feb2020_device_valid_to"]="20200207"
+        with self.assertRaises(m.DWDGridComparisonBlocked):
+            m.validate_historical_attestation(wrong_date,observed)
+        wrong_hour=deepcopy(original)
+        wrong_hour["stations"][0]["feb2020_hour_reference"]="local time"
+        with self.assertRaises(m.DWDGridComparisonBlocked):
+            m.validate_historical_attestation(wrong_hour,observed)
+        wrong_pin=deepcopy(observed)
+        wrong_pin[1]["provider_original_zip_sha256"]="0"*64
+        with self.assertRaises(m.DWDGridComparisonBlocked):
+            m.validate_historical_attestation(original,wrong_pin)
+
+    def test_historical_attestation_exact_bytes_fail_closed(self):
+        with patch.object(m,"HISTORICAL_ATTESTATION_SHA256","0"*64):
+            with self.assertRaises(m.DWDGridComparisonBlocked):
+                m.load_historical_attestation(original_dwd_fixture()["stations"])
 
     def test_spatial_midpoint_far_station_infinite_and_wrong_type_block(self):
         for lat,lon in (
