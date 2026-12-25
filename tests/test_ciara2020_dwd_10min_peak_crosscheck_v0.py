@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
 import tempfile,unittest
 from pathlib import Path
 from research_runners.ciara2020_dwd_10min_peak_crosscheck_v0 import measure,source,SLOTS,crosscheck
