@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -9,12 +10,12 @@ from unittest.mock import patch
 
 from research_runners import wdi_population_sample_v0 as wdi
 
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/worldbank_wdi_population/usa-sp-poptotl-2022-2024.json.raw"
+FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/worldbank_wdi_population/usa-sp-poptotl-2022-2024.json.b64"
 
 
 class WdiPopulationSampleTests(unittest.TestCase):
     def test_actual_pinned_source_sample(self):
-        raw = FIXTURE.read_bytes()
+        raw = base64.b64decode(FIXTURE.read_bytes().strip(), validate=True)
         result = wdi.parse(raw)
         self.assertEqual(result["source_sha256"], "6e9ec9c290adc19e46ce4226d8d78a757368227b2eb0e697075818f65999af5b")
         self.assertEqual([x["year"] for x in result["observations"]], ["2024", "2023", "2022"])
@@ -22,7 +23,7 @@ class WdiPopulationSampleTests(unittest.TestCase):
         self.assertFalse(any(x["missing"] for x in result["observations"]))
 
     def test_mutated_hash_bad_identity_duplicate_and_null_rejected_or_preserved(self):
-        raw = FIXTURE.read_bytes()
+        raw = base64.b64decode(FIXTURE.read_bytes().strip(), validate=True)
         with self.assertRaisesRegex(wdi.WdiError, "SHA-256"):
             wdi.parse(raw + b" ")
         envelope = json.loads(raw)
@@ -44,7 +45,7 @@ class WdiPopulationSampleTests(unittest.TestCase):
             self.assertTrue(wdi.parse(missing)["observations"][0]["missing"])
 
     def test_absent_value_not_explicit_null_and_wrong_page(self):
-        raw = FIXTURE.read_bytes()
+        raw = base64.b64decode(FIXTURE.read_bytes().strip(), validate=True)
         for edit, message in (
             (lambda e: e[1][0].pop("value"), "explicit null"),
             (lambda e: e[0].update(pages=2), "coverage"),
