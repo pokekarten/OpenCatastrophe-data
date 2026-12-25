@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import csv
 from datetime import datetime, timedelta
+from decimal import Decimal
 import hashlib
 from html.parser import HTMLParser
 import io
@@ -103,6 +104,13 @@ def haversine_km(lat: float, lon: float) -> float:
     c, d = radians(TARGET_LAT), radians(TARGET_LON)
     alpha = sin((c - a) / 2) ** 2 + cos(a) * cos(c) * sin((d - b) / 2) ** 2
     return 2 * 6371.0088 * asin(min(1.0, sqrt(alpha)))
+
+
+def gust_mps_to_kmh(value: float) -> str:
+    """Convert a valid measured gust from m/s to km/h without rounding."""
+    if not isfinite(value) or value < 0 or value > 150:
+        raise OriginalDWDRejected("wind gust conversion requires a finite nonnegative m/s value")
+    return format((Decimal(str(value)) * Decimal("3.6")).normalize(), "f")
 
 
 def station_candidates(station_description: bytes) -> list[dict]:
@@ -237,6 +245,7 @@ def measured_2020_gust_from_original_zip(
         "original_station_fx911_unreported_hour_count": HOURS - len(all_seen),
         "DWD_QN8_quality_level_hour_counts": qn_counts,
         "measured_2020_02_08_through_11_max_hourly_gust_mps": max(valid.values()),
+        "measured_2020_02_08_through_11_max_hourly_gust_kmh": gust_mps_to_kmh(max(valid.values())),
         "measured_2020_Ciara_window_peak_hour_as_publisher_reports": min(
             hour for hour, gust in valid.items() if gust == max(valid.values())
         ),
@@ -302,6 +311,8 @@ def live_dwd_2020_original_three_stations(*, opener=None,
         "source_product": "hourly extreme_wind historical",
         "source_variable": "FX_911",
         "units": "m/s",
+        "converted_peak_gust_units": "km/h",
+        "peak_gust_conversion": "source m/s × 3.6; no rounding",
         "historic_reference_time_interpretation_verified_as_UTC": False,
         "observed_Ciara_date_window": ["2020-02-08", "2020-02-11"],
         "station_coordinates_reported_are_current_not_verified_historic_2020": True,

@@ -79,6 +79,13 @@ class FakeOpener:
 
 
 class DWDOriginalFX911Station2020Tests(unittest.TestCase):
+    def test_mps_to_kmh_is_physical_conversion_and_rejects_missing_or_invalid(self):
+        self.assertEqual(m.gust_mps_to_kmh(26.4), "95.04")
+        for bad in (-999.0, -0.1, float("nan"), float("inf"), 150.1):
+            with self.subTest(value=bad), self.assertRaisesRegex(
+                    m.OriginalDWDRejected, "finite nonnegative"):
+                m.gust_mps_to_kmh(bad)
+
     def test_official_dwd_source_and_cc_by_license_preflight_dryrun(self):
         receipt=m.dry_run()
         self.assertEqual(receipt["requested_stations"],3)
@@ -112,6 +119,7 @@ class DWDOriginalFX911Station2020Tests(unittest.TestCase):
         self.assertEqual(good["DWD_QN8_quality_level_hour_counts"],{"10":96})
         self.assertEqual(good["original_station_fx911_missing_marker_count"],0)
         self.assertAlmostEqual(good["measured_2020_02_08_through_11_max_hourly_gust_mps"],22.95)
+        self.assertEqual(good["measured_2020_02_08_through_11_max_hourly_gust_kmh"], "82.62")
         self.assertEqual(good["measured_2020_Ciara_window_peak_hour_as_publisher_reports"],"2020021123")
         self.assertTrue(good["observed_station_max_gust_hours_full_96h"])
         partial=m.measured_2020_gust_from_original_zip(product_zip("00001", invalid_hour=6),"00001")
