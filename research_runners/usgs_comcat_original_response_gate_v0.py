@@ -19,6 +19,10 @@ EXACT_QUERY = (
     "https://earthquake.usgs.gov/fdsnws/event/1/query"
     "?format=geojson&limit=1&orderby=time&eventtype=earthquake&nodata=204"
 )
+US_CATALOG_QUERY = (
+    "https://earthquake.usgs.gov/fdsnws/event/1/query"
+    "?format=geojson&limit=1&orderby=time&eventtype=earthquake&nodata=204&catalog=us"
+)
 MAX_ORIGINAL_BYTES = 1_048_576
 _ID = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 _UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
@@ -62,7 +66,7 @@ def verify_original_response(
     Receipt time is caller-ASSERTED, not independent proof of historical access.
     A valid receipt is NOT a licence or scientifically admitted source.
     """
-    if exact_query != EXACT_QUERY:
+    if exact_query not in (EXACT_QUERY, US_CATALOG_QUERY):
         raise ComCatOriginalBlocked("original request differs from the exact frozen query")
     if not isinstance(received_at_utc, str) or not _UTC.fullmatch(received_at_utc):
         raise ComCatOriginalBlocked("receipt requires second-precision UTC timestamp")
@@ -86,9 +90,16 @@ def verify_original_response(
         raise ComCatOriginalBlocked("not a ComCat GeoJSON FeatureCollection")
     features = obj.get("features")
     metadata = obj.get("metadata")
-    if (not isinstance(features, list) or len(features) != 1
-            or not isinstance(metadata, dict) or type(metadata.get("count")) is not int
-            or metadata["count"] != 1):
+    if not isinstance(features, list) or len(features) != 1 or not isinstance(metadata, dict):
+        raise ComCatOriginalBlocked("exact one-event response count mismatch")
+    if "url" in metadata and metadata["url"] != exact_query:
+        raise ComCatOriginalBlocked("response query URL does not match the frozen request")
+    if exact_query == US_CATALOG_QUERY:
+        if "count" in metadata and (type(metadata["count"]) is not int or metadata["count"] != 1):
+            raise ComCatOriginalBlocked("exact one-event response count mismatch")
+        if type(metadata.get("limit")) is not int or metadata["limit"] != 1:
+            raise ComCatOriginalBlocked("fixed US-catalog response limit mismatch")
+    elif type(metadata.get("count")) is not int or metadata["count"] != 1:
         raise ComCatOriginalBlocked("exact one-event response count mismatch")
     feature = features[0]
     if not isinstance(feature, dict) or feature.get("type") != "Feature":
