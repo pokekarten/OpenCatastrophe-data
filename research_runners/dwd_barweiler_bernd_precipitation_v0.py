@@ -82,13 +82,29 @@ def parse(lines, minutes):
     return retained
 
 
+def millimeters_to_liters_per_square_meter(amount):
+    """Convert precipitation depth to the equivalent water volume per area.
+
+    One millimeter over one square meter is exactly one liter. This conversion
+    preserves the source gauge's point support; it does not estimate a basin
+    volume or runoff.
+    """
+    amount = Decimal(amount)
+    if not amount.is_finite() or amount < 0:
+        raise ValueError("precipitation depth must be a finite nonnegative number")
+    return amount
+
+
 def _window(series, minutes):
     labels = [START + timedelta(minutes=i) for i in range(minutes, 1441, minutes)]
     cells = []
     for t in labels:
         value = series.get(t)
         status = "numeric" if value is not None else "explicit_missing" if t in series else "absent"
-        cells.append({"utc_label": t.isoformat(), "status": status, "millimeters": str(value) if value is not None else None})
+        cells.append({"utc_label": t.isoformat(), "status": status,
+                      "millimeters": str(value) if value is not None else None,
+                      "liters_per_square_meter": (str(millimeters_to_liters_per_square_meter(value))
+                                                   if value is not None else None)})
     numeric = [(t, series[t]) for t in labels if series.get(t) is not None]
     if not numeric:
         raise ValueError("empty diagnostic coverage")
@@ -96,9 +112,11 @@ def _window(series, minutes):
     future = sorted(t for t, value in series.items() if END < t < SEARCH_END and value is not None)
     if not future:
         raise ValueError("no subsequent numeric observation in diagnostic horizon")
+    equivalent_water = sum(millimeters_to_liters_per_square_meter(v) for _, v in numeric)
     return {"numeric_count": len(numeric), "explicit_missing_count": sum(t in series and series[t] is None for t in labels),
             "absent_count": sum(t not in series for t in labels),
             "partial_observed_sum_mm": str(sum(v for _, v in numeric)),
+            "partial_observed_equivalent_liters_per_square_meter": str(equivalent_water),
             "peak_observed_mm": str(day_peak[1]), "peak_utc_label": day_peak[0].isoformat(),
             "first_next_numeric_utc_label": future[0].isoformat(), "complete_day": len(numeric) == len(labels),
             "cells": cells}
