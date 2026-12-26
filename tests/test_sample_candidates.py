@@ -63,6 +63,7 @@ class SampleCandidateAuditTests(unittest.TestCase):
             "eiopa.catastrophe-data-hub.exposure.2023-12-05",
             "eiopa.catastrophe-data-hub.historical-loss.2023-12-05",
             "worldbank.gfdd.insurance-premium-gdp.v2022",
+            "tw.caa.airport-activity.table3.2024",
         }
         actual_eligible = {
             dataset_id
@@ -96,6 +97,21 @@ class SampleCandidateAuditTests(unittest.TestCase):
         self.assertEqual(gfdd["review"]["status"], "approved_metadata_only")
         self.assertIsNone(gfdd["raw_artifact"])
         self.assertIsNone(gfdd["derived_artifact"])
+
+    def test_caa_2024_metadata_clearance_preserves_raw_block(self) -> None:
+        caa = sample_audit.load_manifest(ROOT / "manifests/tw.caa.airport-activity.table3.2024.json")
+        sample_audit.assert_public_asset_allowed(caa, "metadata")
+        result = sample_audit.audit_manifest(caa)
+        self.assertEqual(result.source_blockers, ("raw_redistribution_not_in_scope",))
+        self.assertFalse(result.source_rights_eligible)
+        self.assertFalse(result.existing_raw_publication_ready)
+        self.assertEqual(caa["review"]["status"], "approved_metadata_only")
+        self.assertIsNone(caa["raw_artifact"])
+        self.assertIsNone(caa["derived_artifact"])
+        self.assertIn("2025-02-04", caa["version_or_release"])
+        for pin in ("70ba8c18777edb1a36dc8d9147357d9263c150a070ed233470fd3060fe8ae1f3",
+                    "3475106f7e1f831c5c047bd65bc57c99d354938d2a31991c173590cfaed1b6c8"):
+            self.assertIn(pin, caa["retrieval_query_or_filters"])
 
     def test_current_metadata_only_registry_never_reports_existing_raw_publication_ready(self) -> None:
         for result in sample_audit.audit_manifest_directory():

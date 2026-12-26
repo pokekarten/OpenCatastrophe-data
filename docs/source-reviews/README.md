@@ -40,4 +40,6 @@ Current accepted reviews:
 
 - `worldbank-gfdd-insurance-premium-gdp-v2022.md` — supports metadata-only GFDD historical national premium/GDP product identity; existing exact response research candidates, broad raw scope blocked.
 
+- `tw-caa-airport-activity-table3-2024.md` — supports metadata-only CAA historical civil-airport activity source identity and paired-format receipts; broad raw scope blocked.
+
 A source review never broadens the machine-readable manifest scope by itself.
