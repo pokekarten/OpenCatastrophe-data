@@ -72,6 +72,8 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
 # Exact immutable research-source aggregate, not a canonical generated view.
 # The original geometry and shape identifiers are not contained in this receipt.
 RESEARCH_ONLY_IMMUTABLE_AGGREGATE_SHA256 = {
+    PurePosixPath("research_runners/kenya_wdi_reference_2020.json"):
+        "e42e9774e08bdd2b273d6284ef5311829fc8217c7a8b148251e21ef5c5f074d3",
     PurePosixPath("fixtures/geoboundaries_deu_nuts2021_partial_cat3/aggregate-receipt.json"):
         "90da8a755f07552b78c284624898493d9508ccd2318841e007c58057241de66f",
 }
