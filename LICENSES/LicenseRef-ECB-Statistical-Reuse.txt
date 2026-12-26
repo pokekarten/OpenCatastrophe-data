@@ -1,0 +1,15 @@
+ECB statutory statistics reuse conditions (reference notice).
+
+Authoritative conditions, not replaced by this notice:
+https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html
+https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html
+
+Source: ECB statistics. Public ECB statistics in their published standard
+format may be reused without charge, preserving data and metadata and
+crediting their source. Third-party data are excluded without permission.
+The terms also address disclaimers, revisions and access restrictions.
+For other reuse conditions, see the authoritative documents above.
+Reference rates are informational rather than transaction benchmarks:
+https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html
+
+This notice does not grant rights beyond the ECB's terms.
