@@ -24,8 +24,9 @@ def parse(raw: bytes) -> dict:
 
 def _parse_wdi(raw: bytes, *, source_sha256: str, indicator: str, unit: str, scope: str,
                countries=(("USA", "US"),), years=("2022", "2023", "2024"),
-               vintage="2026-12-16", value_kind="nonnegative_integer", native_decimal=0) -> dict:
-    """Shared pinned WDI validator. Existing one-country integer response shape is stable."""
+               vintage="2026-12-16", value_kind="nonnegative_integer", native_decimal=0,
+               source_id="2") -> dict:
+    """Shared pinned World Bank indicator API validator; existing WDI shape is stable."""
     if type(raw) is not bytes or not raw:
         raise WdiError("source bytes missing")
     digest = sha256(raw).hexdigest()
@@ -42,9 +43,9 @@ def _parse_wdi(raw: bytes, *, source_sha256: str, indicator: str, unit: str, sco
     if (type(meta.get("total")) is not int or meta["total"] != len(expected)
             or len(rows) != len(expected) or meta.get("lastupdated") != vintage
             or type(meta.get("page")) is not int or meta["page"] != 1
-            or type(meta.get("pages")) is not int or meta["pages"] != 1 or meta.get("sourceid") != "2"):
+            or type(meta.get("pages")) is not int or meta["pages"] != 1 or meta.get("sourceid") != source_id):
         raise WdiError("pinned response coverage or vintage changed")
-    if value_kind not in ("nonnegative_integer", "signed_decimal"):
+    if value_kind not in ("nonnegative_integer", "signed_decimal", "nonnegative_decimal"):
         raise WdiError("unknown value kind")
     seen = set()
     observations = []
@@ -69,14 +70,15 @@ def _parse_wdi(raw: bytes, *, source_sha256: str, indicator: str, unit: str, sco
                 raise WdiError("observation value must be nonnegative integer or explicit null")
         else:
             if value is not None:
-                if type(value) not in (int, Decimal) or not Decimal(value).is_finite():
-                    raise WdiError("observation value must be finite signed decimal or explicit null")
+                if (type(value) not in (int, Decimal) or not Decimal(value).is_finite()
+                        or (value_kind == "nonnegative_decimal" and value < 0)):
+                    raise WdiError("observation value must be finite "+("nonnegative" if value_kind=="nonnegative_decimal" else "signed")+" decimal or explicit null")
                 try:
                     numeric = float(value)
                 except OverflowError as exc:
-                    raise WdiError("observation value must be finite signed decimal or explicit null") from exc
+                    raise WdiError("observation value must be finite "+("nonnegative" if value_kind=="nonnegative_decimal" else "signed")+" decimal or explicit null") from exc
                 if not math.isfinite(numeric):
-                    raise WdiError("observation value must be finite signed decimal or explicit null")
+                    raise WdiError("observation value must be finite "+("nonnegative" if value_kind=="nonnegative_decimal" else "signed")+" decimal or explicit null")
                 observation["value"] = numeric
                 observation["value_decimal"] = str(value)
             else:
