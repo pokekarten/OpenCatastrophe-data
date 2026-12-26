@@ -3,6 +3,8 @@
 
 """Pinned World Bank WDI population API sample validator (source only)."""
 from hashlib import sha256
+from decimal import Decimal
+import math
 import json
 import re
 
@@ -20,43 +22,76 @@ def parse(raw: bytes) -> dict:
                       scope="national annual population indicator; not geolocated exposure, insured value, hazard or loss")
 
 
-def _parse_wdi(raw: bytes, *, source_sha256: str, indicator: str, unit: str, scope: str) -> dict:
+def _parse_wdi(raw: bytes, *, source_sha256: str, indicator: str, unit: str, scope: str,
+               countries=(("USA", "US"),), years=("2022", "2023", "2024"),
+               vintage="2026-12-16", value_kind="nonnegative_integer", native_decimal=0) -> dict:
+    """Shared pinned WDI validator. Existing one-country integer response shape is stable."""
     if type(raw) is not bytes or not raw:
         raise WdiError("source bytes missing")
     digest = sha256(raw).hexdigest()
     if digest != source_sha256:
         raise WdiError("source SHA-256 mismatch")
     try:
-        envelope = json.loads(raw)
-        meta, rows = envelope
+        meta, rows = json.loads(raw, parse_float=Decimal)
     except (json.JSONDecodeError, TypeError, ValueError) as exc:
         raise WdiError("invalid WDI JSON envelope") from exc
     if type(meta) is not dict or type(rows) is not list:
         raise WdiError("metadata and observation array required")
-    if (meta.get("total") != 3 or len(rows) != 3 or meta.get("lastupdated") != "2026-12-16"
-            or meta.get("page") != 1 or meta.get("pages") != 1 or meta.get("sourceid") != "2"):
+    country_ids = dict(countries)
+    expected = {(c, year) for c in country_ids for year in years}
+    if (type(meta.get("total")) is not int or meta["total"] != len(expected)
+            or len(rows) != len(expected) or meta.get("lastupdated") != vintage
+            or type(meta.get("page")) is not int or meta["page"] != 1
+            or type(meta.get("pages")) is not int or meta["pages"] != 1 or meta.get("sourceid") != "2"):
         raise WdiError("pinned response coverage or vintage changed")
+    if value_kind not in ("nonnegative_integer", "signed_decimal"):
+        raise WdiError("unknown value kind")
     seen = set()
     observations = []
     for row in rows:
-        if (type(row) is not dict or row.get("indicator", {}).get("id") != indicator
-                or row.get("countryiso3code") != "USA"):
+        if type(row) is not dict or type(row.get("indicator")) is not dict or type(row.get("country")) is not dict:
+            raise WdiError("country or indicator mismatch")
+        country = row.get("countryiso3code")
+        if (type(country) is not str or country not in country_ids
+                or row["country"].get("id") != country_ids[country]
+                or row["indicator"].get("id") != indicator):
             raise WdiError("country or indicator mismatch")
         year = row.get("date")
-        if type(year) is not str or not re.fullmatch(r"20\d{2}", year) or year in seen:
+        if type(year) is not str or not re.fullmatch(r"20\d{2}", year) or (country, year) in seen:
             raise WdiError("invalid or duplicate observation year")
-        seen.add(year)
+        seen.add((country, year))
         if "value" not in row:
             raise WdiError("missing value field; explicit null required")
         value = row["value"]
-        if value is not None and (type(value) is not int or value < 0):
-            raise WdiError("observation value must be nonnegative integer or explicit null")
-        if row.get("unit") != "" or type(row.get("decimal")) is not int or row["decimal"] != 0:
+        observation = {"year": year, "value": value, "missing": value is None}
+        if value_kind == "nonnegative_integer":
+            if value is not None and (type(value) is not int or value < 0):
+                raise WdiError("observation value must be nonnegative integer or explicit null")
+        else:
+            if value is not None:
+                if type(value) not in (int, Decimal) or not Decimal(value).is_finite():
+                    raise WdiError("observation value must be finite signed decimal or explicit null")
+                try:
+                    numeric = float(value)
+                except OverflowError as exc:
+                    raise WdiError("observation value must be finite signed decimal or explicit null") from exc
+                if not math.isfinite(numeric):
+                    raise WdiError("observation value must be finite signed decimal or explicit null")
+                observation["value"] = numeric
+                observation["value_decimal"] = str(value)
+            else:
+                observation["value_decimal"] = None
+        if (row.get("unit") != "" or type(row.get("decimal")) is not int
+                or row["decimal"] != native_decimal):
             raise WdiError("unexpected native unit metadata")
-        observations.append({"year": year, "value": value, "missing": value is None})
-    if seen != {"2022", "2023", "2024"}:
+        if len(country_ids) != 1:
+            observation["country"] = country
+        observations.append(observation)
+    if seen != expected:
         raise WdiError("incomplete annual window")
-    return {"country": "USA", "indicator": indicator, "unit": unit,
-            "period": ["2022", "2024"], "source_last_updated": meta["lastupdated"],
-            "source_sha256": digest, "observations": observations,
-            "scope": scope}
+    result = {"indicator": indicator, "unit": unit,
+              "period": [min(years), max(years)], "source_last_updated": meta["lastupdated"],
+              "source_sha256": digest, "observations": observations, "scope": scope}
+    if len(country_ids) == 1:
+        return {"country": next(iter(country_ids)), **result}
+    return {"countries": sorted(country_ids), **result}
