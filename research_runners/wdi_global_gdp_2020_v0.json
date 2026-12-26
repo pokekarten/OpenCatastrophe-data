@@ -1,0 +1,1996 @@
+{
+  "schema": "opencatastrophe.worldbank_wdi_gdp_current_usd_roster.v0",
+  "indicator": "NY.GDP.MKTP.CD",
+  "year": 2020,
+  "unit": "current US dollars (indicator definition)",
+  "join_key": [
+    "country_iso3",
+    "year",
+    "indicator",
+    "source_vintage"
+  ],
+  "source_vintage": "2026-12-16",
+  "country_definition": "Reuses the pinned population companion country catalog; region.id == NA aggregates excluded",
+  "source": {
+    "gdp_url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?date=2020&format=json&per_page=500",
+    "gdp_sha256": "ccc8bb28ab9bc05762946ed5dbc9a28593996ffcab12ff701a3b32af80e55ccd",
+    "gdp_bytes": 56405,
+    "country_catalog_sha256": "ba006d57b1fb243ff5a6d13a9fd1283e0a758ab6750cc4159eebbd454a98b462",
+    "world_bank_source_id": "2",
+    "lastupdated": "2026-12-16"
+  },
+  "coverage": {
+    "catalog_countries": 217,
+    "country_observed_values": 210,
+    "country_explicit_null": [
+      "ERI",
+      "GIB",
+      "MAF",
+      "PRK",
+      "SSD",
+      "VGB",
+      "YEM"
+    ],
+    "country_rows_omitted": [],
+    "country_explicit_zero": [],
+    "aggregate_iso3_rows_excluded": 44,
+    "aggregate_blank_iso3_rows_excluded": 5,
+    "aggregate_explicit_null_rows_excluded": 1
+  },
+  "scope": "Nominal GDP at current prices/current US dollars only. It is not inflation-adjusted real GDP and is not geolocated exposure, TIV, insured value, hazard, vulnerability or loss.",
+  "countries": [
+    {
+      "country_iso3": "ABW",
+      "country_iso2": "AW",
+      "country_name": "Aruba",
+      "year": 2020,
+      "gdp_current_usd": "2461055865.92179",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "AFG",
+      "country_iso2": "AF",
+      "country_name": "Afghanistan",
+      "year": 2020,
+      "gdp_current_usd": "19955929052.1496",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "AGO",
+      "country_iso2": "AO",
+      "country_name": "Angola",
+      "year": 2020,
+      "gdp_current_usd": "58512033805.8981",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ALB",
+      "country_iso2": "AL",
+      "country_name": "Albania",
+      "year": 2020,
+      "gdp_current_usd": "15299152416.0147",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "AND",
+      "country_iso2": "AD",
+      "country_name": "Andorra",
+      "year": 2020,
+      "gdp_current_usd": "2891001149.40079",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ARE",
+      "country_iso2": "AE",
+      "country_name": "United Arab Emirates",
+      "year": 2020,
+      "gdp_current_usd": "357161769820.123",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ARG",
+      "country_iso2": "AR",
+      "country_name": "Argentina",
+      "year": 2020,
+      "gdp_current_usd": "385740508436.965",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ARM",
+      "country_iso2": "AM",
+      "country_name": "Armenia",
+      "year": 2020,
+      "gdp_current_usd": "12641698583.2152",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ASM",
+      "country_iso2": "AS",
+      "country_name": "American Samoa",
+      "year": 2020,
+      "gdp_current_usd": "721000000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ATG",
+      "country_iso2": "AG",
+      "country_name": "Antigua and Barbuda",
+      "year": 2020,
+      "gdp_current_usd": "1411637037.03704",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "AUS",
+      "country_iso2": "AU",
+      "country_name": "Australia",
+      "year": 2020,
+      "gdp_current_usd": "1340094962228.95",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "AUT",
+      "country_iso2": "AT",
+      "country_name": "Austria",
+      "year": 2020,
+      "gdp_current_usd": "434397601557.696",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "AZE",
+      "country_iso2": "AZ",
+      "country_name": "Azerbaijan",
+      "year": 2020,
+      "gdp_current_usd": "42693000000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BDI",
+      "country_iso2": "BI",
+      "country_name": "Burundi",
+      "year": 2020,
+      "gdp_current_usd": "3188355943.63513",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BEL",
+      "country_iso2": "BE",
+      "country_name": "Belgium",
+      "year": 2020,
+      "gdp_current_usd": "529694473501.791",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BEN",
+      "country_iso2": "BJ",
+      "country_name": "Benin",
+      "year": 2020,
+      "gdp_current_usd": "18697004629.5247",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BFA",
+      "country_iso2": "BF",
+      "country_name": "Burkina Faso",
+      "year": 2020,
+      "gdp_current_usd": "17725010532.5268",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BGD",
+      "country_iso2": "BD",
+      "country_name": "Bangladesh",
+      "year": 2020,
+      "gdp_current_usd": "373979442362.193",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BGR",
+      "country_iso2": "BG",
+      "country_name": "Bulgaria",
+      "year": 2020,
+      "gdp_current_usd": "70658959705.0365",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BHR",
+      "country_iso2": "BH",
+      "country_name": "Bahrain",
+      "year": 2020,
+      "gdp_current_usd": "35837632978.7234",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BHS",
+      "country_iso2": "BS",
+      "country_name": "Bahamas, The",
+      "year": 2020,
+      "gdp_current_usd": "10350300000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BIH",
+      "country_iso2": "BA",
+      "country_name": "Bosnia and Herzegovina",
+      "year": 2020,
+      "gdp_current_usd": "20226038369.9191",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BLR",
+      "country_iso2": "BY",
+      "country_name": "Belarus",
+      "year": 2020,
+      "gdp_current_usd": "61371673344.7424",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BLZ",
+      "country_iso2": "BZ",
+      "country_name": "Belize",
+      "year": 2020,
+      "gdp_current_usd": "2047114752.97134",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BMU",
+      "country_iso2": "BM",
+      "country_name": "Bermuda",
+      "year": 2020,
+      "gdp_current_usd": "6887364000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BOL",
+      "country_iso2": "BO",
+      "country_name": "Bolivia",
+      "year": 2020,
+      "gdp_current_usd": "42313784081.042",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BRA",
+      "country_iso2": "BR",
+      "country_name": "Brazil",
+      "year": 2020,
+      "gdp_current_usd": "1476107231310.49",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BRB",
+      "country_iso2": "BB",
+      "country_name": "Barbados",
+      "year": 2020,
+      "gdp_current_usd": "5403246950",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BRN",
+      "country_iso2": "BN",
+      "country_name": "Brunei Darussalam",
+      "year": 2020,
+      "gdp_current_usd": "12005799653.9835",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BTN",
+      "country_iso2": "BT",
+      "country_name": "Bhutan",
+      "year": 2020,
+      "gdp_current_usd": "2457604333.90927",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "BWA",
+      "country_iso2": "BW",
+      "country_name": "Botswana",
+      "year": 2020,
+      "gdp_current_usd": "14960251607.8135",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CAF",
+      "country_iso2": "CF",
+      "country_name": "Central African Republic",
+      "year": 2020,
+      "gdp_current_usd": "3572072604.51025",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CAN",
+      "country_iso2": "CA",
+      "country_name": "Canada",
+      "year": 2020,
+      "gdp_current_usd": "1655686966881.99",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CHE",
+      "country_iso2": "CH",
+      "country_name": "Switzerland",
+      "year": 2020,
+      "gdp_current_usd": "756096180222.082",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CHI",
+      "country_iso2": "JG",
+      "country_name": "Channel Islands",
+      "year": 2020,
+      "gdp_current_usd": "9439810769.23077",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CHL",
+      "country_iso2": "CL",
+      "country_name": "Chile",
+      "year": 2020,
+      "gdp_current_usd": "254103710483.324",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CHN",
+      "country_iso2": "CN",
+      "country_name": "China",
+      "year": 2020,
+      "gdp_current_usd": "14996414166715.1",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CIV",
+      "country_iso2": "CI",
+      "country_name": "Cote d'Ivoire",
+      "year": 2020,
+      "gdp_current_usd": "63027852805.4204",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CMR",
+      "country_iso2": "CM",
+      "country_name": "Cameroon",
+      "year": 2020,
+      "gdp_current_usd": "40755507945.333",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "COD",
+      "country_iso2": "CD",
+      "country_name": "Congo, Dem. Rep.",
+      "year": 2020,
+      "gdp_current_usd": "46691989748.9186",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "COG",
+      "country_iso2": "CG",
+      "country_name": "Congo, Rep.",
+      "year": 2020,
+      "gdp_current_usd": "11468687464.0046",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "COL",
+      "country_iso2": "CO",
+      "country_name": "Colombia",
+      "year": 2020,
+      "gdp_current_usd": "270348342517.068",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "COM",
+      "country_iso2": "KM",
+      "country_name": "Comoros",
+      "year": 2020,
+      "gdp_current_usd": "1225039195.93742",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CPV",
+      "country_iso2": "CV",
+      "country_name": "Cabo Verde",
+      "year": 2020,
+      "gdp_current_usd": "1821565613.68613",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CRI",
+      "country_iso2": "CR",
+      "country_name": "Costa Rica",
+      "year": 2020,
+      "gdp_current_usd": "62806591554.7345",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CUB",
+      "country_iso2": "CU",
+      "country_name": "Cuba",
+      "year": 2020,
+      "gdp_current_usd": "107352000000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CUW",
+      "country_iso2": "CW",
+      "country_name": "Curacao",
+      "year": 2020,
+      "gdp_current_usd": "2534327592.49914",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CYM",
+      "country_iso2": "KY",
+      "country_name": "Cayman Islands",
+      "year": 2020,
+      "gdp_current_usd": "5655358021.43209",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CYP",
+      "country_iso2": "CY",
+      "country_name": "Cyprus",
+      "year": 2020,
+      "gdp_current_usd": "25555084551.0351",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "CZE",
+      "country_iso2": "CZ",
+      "country_name": "Czechia",
+      "year": 2020,
+      "gdp_current_usd": "251109660602.536",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "DEU",
+      "country_iso2": "DE",
+      "country_name": "Germany",
+      "year": 2020,
+      "gdp_current_usd": "3972181142210.13",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "DJI",
+      "country_iso2": "DJ",
+      "country_name": "Djibouti",
+      "year": 2020,
+      "gdp_current_usd": "3181070329.33643",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "DMA",
+      "country_iso2": "DM",
+      "country_name": "Dominica",
+      "year": 2020,
+      "gdp_current_usd": "528944444.444444",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "DNK",
+      "country_iso2": "DK",
+      "country_name": "Denmark",
+      "year": 2020,
+      "gdp_current_usd": "355631021931.621",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "DOM",
+      "country_iso2": "DO",
+      "country_name": "Dominican Republic",
+      "year": 2020,
+      "gdp_current_usd": "78546672406.8291",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "DZA",
+      "country_iso2": "DZ",
+      "country_name": "Algeria",
+      "year": 2020,
+      "gdp_current_usd": "164873415325.201",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ECU",
+      "country_iso2": "EC",
+      "country_name": "Ecuador",
+      "year": 2020,
+      "gdp_current_usd": "95865473000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "EGY",
+      "country_iso2": "EG",
+      "country_name": "Egypt, Arab Rep.",
+      "year": 2020,
+      "gdp_current_usd": "383817841547.099",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ERI",
+      "country_iso2": "ER",
+      "country_name": "Eritrea",
+      "year": 2020,
+      "gdp_current_usd": null,
+      "missing": true,
+      "value_status": "explicit_null"
+    },
+    {
+      "country_iso3": "ESP",
+      "country_iso2": "ES",
+      "country_name": "Spain",
+      "year": 2020,
+      "gdp_current_usd": "1289783836971.21",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "EST",
+      "country_iso2": "EE",
+      "country_name": "Estonia",
+      "year": 2020,
+      "gdp_current_usd": "31820771493.8974",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ETH",
+      "country_iso2": "ET",
+      "country_name": "Ethiopia",
+      "year": 2020,
+      "gdp_current_usd": "98676811061.4035",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "FIN",
+      "country_iso2": "FI",
+      "country_name": "Finland",
+      "year": 2020,
+      "gdp_current_usd": "270000311606.226",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "FJI",
+      "country_iso2": "FJ",
+      "country_name": "Fiji",
+      "year": 2020,
+      "gdp_current_usd": "4227724830.66498",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "FRA",
+      "country_iso2": "FR",
+      "country_name": "France",
+      "year": 2020,
+      "gdp_current_usd": "2647926055110.05",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "FRO",
+      "country_iso2": "FO",
+      "country_name": "Faroe Islands",
+      "year": 2020,
+      "gdp_current_usd": "3271813311.5831",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "FSM",
+      "country_iso2": "FM",
+      "country_name": "Micronesia, Fed. Sts.",
+      "year": 2020,
+      "gdp_current_usd": "372902700",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GAB",
+      "country_iso2": "GA",
+      "country_name": "Gabon",
+      "year": 2020,
+      "gdp_current_usd": "15342236163.9943",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GBR",
+      "country_iso2": "GB",
+      "country_name": "United Kingdom",
+      "year": 2020,
+      "gdp_current_usd": "2732987380617.1",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GEO",
+      "country_iso2": "GE",
+      "country_name": "Georgia",
+      "year": 2020,
+      "gdp_current_usd": "16010869215.68",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GHA",
+      "country_iso2": "GH",
+      "country_name": "Ghana",
+      "year": 2020,
+      "gdp_current_usd": "70008243859.8666",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GIB",
+      "country_iso2": "GI",
+      "country_name": "Gibraltar",
+      "year": 2020,
+      "gdp_current_usd": null,
+      "missing": true,
+      "value_status": "explicit_null"
+    },
+    {
+      "country_iso3": "GIN",
+      "country_iso2": "GN",
+      "country_name": "Guinea",
+      "year": 2020,
+      "gdp_current_usd": "23459093472.1716",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GMB",
+      "country_iso2": "GM",
+      "country_name": "Gambia, The",
+      "year": 2020,
+      "gdp_current_usd": "1812170891.19069",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GNB",
+      "country_iso2": "GW",
+      "country_name": "Guinea-Bissau",
+      "year": 2020,
+      "gdp_current_usd": "1553753899.90589",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GNQ",
+      "country_iso2": "GQ",
+      "country_name": "Equatorial Guinea",
+      "year": 2020,
+      "gdp_current_usd": "9893816007.7398",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GRC",
+      "country_iso2": "GR",
+      "country_name": "Greece",
+      "year": 2020,
+      "gdp_current_usd": "191362985554.861",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GRD",
+      "country_iso2": "GD",
+      "country_name": "Grenada",
+      "year": 2020,
+      "gdp_current_usd": "1043411111.11111",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GRL",
+      "country_iso2": "GL",
+      "country_name": "Greenland",
+      "year": 2020,
+      "gdp_current_usd": "3089625554.40473",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GTM",
+      "country_iso2": "GT",
+      "country_name": "Guatemala",
+      "year": 2020,
+      "gdp_current_usd": "77719468248.3666",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GUM",
+      "country_iso2": "GU",
+      "country_name": "Guam",
+      "year": 2020,
+      "gdp_current_usd": "5916000000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "GUY",
+      "country_iso2": "GY",
+      "country_name": "Guyana",
+      "year": 2020,
+      "gdp_current_usd": "5471256594.72422",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "HKG",
+      "country_iso2": "HK",
+      "country_name": "Hong Kong SAR, China",
+      "year": 2020,
+      "gdp_current_usd": "344943149590.058",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "HND",
+      "country_iso2": "HN",
+      "country_name": "Honduras",
+      "year": 2020,
+      "gdp_current_usd": "23352232483.755",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "HRV",
+      "country_iso2": "HR",
+      "country_name": "Croatia",
+      "year": 2020,
+      "gdp_current_usd": "58010626691.1707",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "HTI",
+      "country_iso2": "HT",
+      "country_name": "Haiti",
+      "year": 2020,
+      "gdp_current_usd": "14508222518.3018",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "HUN",
+      "country_iso2": "HU",
+      "country_name": "Hungary",
+      "year": 2020,
+      "gdp_current_usd": "158468487754.196",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "IDN",
+      "country_iso2": "ID",
+      "country_name": "Indonesia",
+      "year": 2020,
+      "gdp_current_usd": "1059054842698.48",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "IMN",
+      "country_iso2": "IM",
+      "country_name": "Isle of Man",
+      "year": 2020,
+      "gdp_current_usd": "6684225641.02564",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "IND",
+      "country_iso2": "IN",
+      "country_name": "India",
+      "year": 2020,
+      "gdp_current_usd": "2674851578587.27",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "IRL",
+      "country_iso2": "IE",
+      "country_name": "Ireland",
+      "year": 2020,
+      "gdp_current_usd": "434835116350.641",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "IRN",
+      "country_iso2": "IR",
+      "country_name": "Iran, Islamic Rep.",
+      "year": 2020,
+      "gdp_current_usd": "280934329279.723",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "IRQ",
+      "country_iso2": "IQ",
+      "country_name": "Iraq",
+      "year": 2020,
+      "gdp_current_usd": "171688633532.311",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ISL",
+      "country_iso2": "IS",
+      "country_name": "Iceland",
+      "year": 2020,
+      "gdp_current_usd": "22034665040.7901",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ISR",
+      "country_iso2": "IL",
+      "country_name": "Israel",
+      "year": 2020,
+      "gdp_current_usd": "410908899711.272",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ITA",
+      "country_iso2": "IT",
+      "country_name": "Italy",
+      "year": 2020,
+      "gdp_current_usd": "1902875188269.89",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "JAM",
+      "country_iso2": "JM",
+      "country_name": "Jamaica",
+      "year": 2020,
+      "gdp_current_usd": "15000214216.2439",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "JOR",
+      "country_iso2": "JO",
+      "country_name": "Jordan",
+      "year": 2020,
+      "gdp_current_usd": "47931770985.9155",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "JPN",
+      "country_iso2": "JP",
+      "country_name": "Japan",
+      "year": 2020,
+      "gdp_current_usd": "5189197543645.38",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "KAZ",
+      "country_iso2": "KZ",
+      "country_name": "Kazakhstan",
+      "year": 2020,
+      "gdp_current_usd": "171082365861.423",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "KEN",
+      "country_iso2": "KE",
+      "country_name": "Kenya",
+      "year": 2020,
+      "gdp_current_usd": "100657505750.545",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "KGZ",
+      "country_iso2": "KG",
+      "country_name": "Kyrgyz Republic",
+      "year": 2020,
+      "gdp_current_usd": "8270468614.24051",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "KHM",
+      "country_iso2": "KH",
+      "country_name": "Cambodia",
+      "year": 2020,
+      "gdp_current_usd": "34818073901.4851",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "KIR",
+      "country_iso2": "KI",
+      "country_name": "Kiribati",
+      "year": 2020,
+      "gdp_current_usd": "220897998.732518",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "KNA",
+      "country_iso2": "KN",
+      "country_name": "St. Kitts and Nevis",
+      "year": 2020,
+      "gdp_current_usd": "883922222.222222",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "KOR",
+      "country_iso2": "KR",
+      "country_name": "Korea, Rep.",
+      "year": 2020,
+      "gdp_current_usd": "1744070276373.34",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "KWT",
+      "country_iso2": "KW",
+      "country_name": "Kuwait",
+      "year": 2020,
+      "gdp_current_usd": "111045470605.715",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LAO",
+      "country_iso2": "LA",
+      "country_name": "Lao PDR",
+      "year": 2020,
+      "gdp_current_usd": "18981805250.2424",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LBN",
+      "country_iso2": "LB",
+      "country_name": "Lebanon",
+      "year": 2020,
+      "gdp_current_usd": "23921066268.7879",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LBR",
+      "country_iso2": "LR",
+      "country_name": "Liberia",
+      "year": 2020,
+      "gdp_current_usd": "3176126300",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LBY",
+      "country_iso2": "LY",
+      "country_name": "Libya",
+      "year": 2020,
+      "gdp_current_usd": "46854285440.642",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LCA",
+      "country_iso2": "LC",
+      "country_name": "St. Lucia",
+      "year": 2020,
+      "gdp_current_usd": "1521733333.33333",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LIE",
+      "country_iso2": "LI",
+      "country_name": "Liechtenstein",
+      "year": 2020,
+      "gdp_current_usd": "6405870210.32293",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LKA",
+      "country_iso2": "LK",
+      "country_name": "Sri Lanka",
+      "year": 2020,
+      "gdp_current_usd": "84335574372.2997",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LSO",
+      "country_iso2": "LS",
+      "country_name": "Lesotho",
+      "year": 2020,
+      "gdp_current_usd": "2053699863.99625",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LTU",
+      "country_iso2": "LT",
+      "country_name": "Lithuania",
+      "year": 2020,
+      "gdp_current_usd": "58607148019.1644",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LUX",
+      "country_iso2": "LU",
+      "country_name": "Luxembourg",
+      "year": 2020,
+      "gdp_current_usd": "73670782100.3909",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "LVA",
+      "country_iso2": "LV",
+      "country_name": "Latvia",
+      "year": 2020,
+      "gdp_current_usd": "33366593437.239",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MAC",
+      "country_iso2": "MO",
+      "country_name": "Macao SAR, China",
+      "year": 2020,
+      "gdp_current_usd": "25280064167.7333",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MAF",
+      "country_iso2": "MF",
+      "country_name": "St. Martin (French part)",
+      "year": 2020,
+      "gdp_current_usd": null,
+      "missing": true,
+      "value_status": "explicit_null"
+    },
+    {
+      "country_iso3": "MAR",
+      "country_iso2": "MA",
+      "country_name": "Morocco",
+      "year": 2020,
+      "gdp_current_usd": "121353645057.144",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MCO",
+      "country_iso2": "MC",
+      "country_name": "Monaco",
+      "year": 2020,
+      "gdp_current_usd": "6739642360.46694",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MDA",
+      "country_iso2": "MD",
+      "country_name": "Moldova",
+      "year": 2020,
+      "gdp_current_usd": "11530746234.4492",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MDG",
+      "country_iso2": "MG",
+      "country_name": "Madagascar",
+      "year": 2020,
+      "gdp_current_usd": "13051441204.053",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MDV",
+      "country_iso2": "MV",
+      "country_name": "Maldives",
+      "year": 2020,
+      "gdp_current_usd": "3712604583.36665",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MEX",
+      "country_iso2": "MX",
+      "country_name": "Mexico",
+      "year": 2020,
+      "gdp_current_usd": "1121064767261.88",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MHL",
+      "country_iso2": "MH",
+      "country_name": "Marshall Islands",
+      "year": 2020,
+      "gdp_current_usd": "241800000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MKD",
+      "country_iso2": "MK",
+      "country_name": "North Macedonia",
+      "year": 2020,
+      "gdp_current_usd": "12745287710.2079",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MLI",
+      "country_iso2": "ML",
+      "country_name": "Mali",
+      "year": 2020,
+      "gdp_current_usd": "20698560938.7775",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MLT",
+      "country_iso2": "MT",
+      "country_name": "Malta",
+      "year": 2020,
+      "gdp_current_usd": "16404655807.6687",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MMR",
+      "country_iso2": "MM",
+      "country_name": "Myanmar",
+      "year": 2020,
+      "gdp_current_usd": "79006113643.1906",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MNE",
+      "country_iso2": "ME",
+      "country_name": "Montenegro",
+      "year": 2020,
+      "gdp_current_usd": "4734192593.29169",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MNG",
+      "country_iso2": "MN",
+      "country_name": "Mongolia",
+      "year": 2020,
+      "gdp_current_usd": "13312981429.0891",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MNP",
+      "country_iso2": "MP",
+      "country_name": "Northern Mariana Islands",
+      "year": 2020,
+      "gdp_current_usd": "866000000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MOZ",
+      "country_iso2": "MZ",
+      "country_name": "Mozambique",
+      "year": 2020,
+      "gdp_current_usd": "14235420174.1884",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MRT",
+      "country_iso2": "MR",
+      "country_name": "Mauritania",
+      "year": 2020,
+      "gdp_current_usd": "8267977857.10974",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MUS",
+      "country_iso2": "MU",
+      "country_name": "Mauritius",
+      "year": 2020,
+      "gdp_current_usd": "12655243040.1627",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MWI",
+      "country_iso2": "MW",
+      "country_name": "Malawi",
+      "year": 2020,
+      "gdp_current_usd": "11769313597.8011",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "MYS",
+      "country_iso2": "MY",
+      "country_name": "Malaysia",
+      "year": 2020,
+      "gdp_current_usd": "337456163961.211",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "NAM",
+      "country_iso2": "NA",
+      "country_name": "Namibia",
+      "year": 2020,
+      "gdp_current_usd": "10583748541.5258",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "NCL",
+      "country_iso2": "NC",
+      "country_name": "New Caledonia",
+      "year": 2020,
+      "gdp_current_usd": "9454629467.91408",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "NER",
+      "country_iso2": "NE",
+      "country_name": "Niger",
+      "year": 2020,
+      "gdp_current_usd": "13648332189.7307",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "NGA",
+      "country_iso2": "NG",
+      "country_name": "Nigeria",
+      "year": 2020,
+      "gdp_current_usd": "598586817817.392",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "NIC",
+      "country_iso2": "NI",
+      "country_name": "Nicaragua",
+      "year": 2020,
+      "gdp_current_usd": "12726412188.5072",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "NLD",
+      "country_iso2": "NL",
+      "country_name": "Netherlands",
+      "year": 2020,
+      "gdp_current_usd": "932560861701.17",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "NOR",
+      "country_iso2": "NO",
+      "country_name": "Norway",
+      "year": 2020,
+      "gdp_current_usd": "382252517921.94",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "NPL",
+      "country_iso2": "NP",
+      "country_name": "Nepal",
+      "year": 2020,
+      "gdp_current_usd": "33433659301.2466",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "NRU",
+      "country_iso2": "NR",
+      "country_name": "Naoero",
+      "year": 2020,
+      "gdp_current_usd": "124685688.161094",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "NZL",
+      "country_iso2": "NZ",
+      "country_name": "New Zealand",
+      "year": 2020,
+      "gdp_current_usd": "213318129988.602",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "OMN",
+      "country_iso2": "OM",
+      "country_name": "Oman",
+      "year": 2020,
+      "gdp_current_usd": "75909492847.8544",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PAK",
+      "country_iso2": "PK",
+      "country_name": "Pakistan",
+      "year": 2020,
+      "gdp_current_usd": "300425609817.981",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PAN",
+      "country_iso2": "PA",
+      "country_name": "Panama",
+      "year": 2020,
+      "gdp_current_usd": "57059846521.5326",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PER",
+      "country_iso2": "PE",
+      "country_name": "Peru",
+      "year": 2020,
+      "gdp_current_usd": "201409694755.934",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PHL",
+      "country_iso2": "PH",
+      "country_name": "Philippines",
+      "year": 2020,
+      "gdp_current_usd": "361751154116.742",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PLW",
+      "country_iso2": "PW",
+      "country_name": "Palau",
+      "year": 2020,
+      "gdp_current_usd": "258985900",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PNG",
+      "country_iso2": "PG",
+      "country_name": "Papua New Guinea",
+      "year": 2020,
+      "gdp_current_usd": "23848447849.6081",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "POL",
+      "country_iso2": "PL",
+      "country_name": "Poland",
+      "year": 2020,
+      "gdp_current_usd": "605914237903.742",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PRI",
+      "country_iso2": "PR",
+      "country_name": "Puerto Rico (US)",
+      "year": 2020,
+      "gdp_current_usd": "103130900000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PRK",
+      "country_iso2": "KP",
+      "country_name": "Korea, Dem. People's Rep.",
+      "year": 2020,
+      "gdp_current_usd": null,
+      "missing": true,
+      "value_status": "explicit_null"
+    },
+    {
+      "country_iso3": "PRT",
+      "country_iso2": "PT",
+      "country_name": "Portugal",
+      "year": 2020,
+      "gdp_current_usd": "229618773422.577",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PRY",
+      "country_iso2": "PY",
+      "country_name": "Paraguay",
+      "year": 2020,
+      "gdp_current_usd": "35432177937.36",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PSE",
+      "country_iso2": "PS",
+      "country_name": "West Bank and Gaza",
+      "year": 2020,
+      "gdp_current_usd": "15531700000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "PYF",
+      "country_iso2": "PF",
+      "country_name": "French Polynesia",
+      "year": 2020,
+      "gdp_current_usd": "5574821989.38239",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "QAT",
+      "country_iso2": "QA",
+      "country_name": "Qatar",
+      "year": 2020,
+      "gdp_current_usd": "145832370034.289",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ROU",
+      "country_iso2": "RO",
+      "country_name": "Romania",
+      "year": 2020,
+      "gdp_current_usd": "248893514162.187",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "RUS",
+      "country_iso2": "RU",
+      "country_name": "Russian Federation",
+      "year": 2020,
+      "gdp_current_usd": "1493075894362.14",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "RWA",
+      "country_iso2": "RW",
+      "country_name": "Rwanda",
+      "year": 2020,
+      "gdp_current_usd": "10487146253.4025",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SAU",
+      "country_iso2": "SA",
+      "country_name": "Saudi Arabia",
+      "year": 2020,
+      "gdp_current_usd": "767951200000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SDN",
+      "country_iso2": "SD",
+      "country_name": "Sudan",
+      "year": 2020,
+      "gdp_current_usd": "27034593750",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SEN",
+      "country_iso2": "SN",
+      "country_name": "Senegal",
+      "year": 2020,
+      "gdp_current_usd": "27649261555.621",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SGP",
+      "country_iso2": "SG",
+      "country_name": "Singapore",
+      "year": 2020,
+      "gdp_current_usd": "351226533656.292",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SLB",
+      "country_iso2": "SB",
+      "country_name": "Solomon Islands",
+      "year": 2020,
+      "gdp_current_usd": "1536143427.82958",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SLE",
+      "country_iso2": "SL",
+      "country_name": "Sierra Leone",
+      "year": 2020,
+      "gdp_current_usd": "6688307705.64217",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SLV",
+      "country_iso2": "SV",
+      "country_name": "El Salvador",
+      "year": 2020,
+      "gdp_current_usd": "24921190000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SMR",
+      "country_iso2": "SM",
+      "country_name": "San Marino",
+      "year": 2020,
+      "gdp_current_usd": "1544713784.67674",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SOM",
+      "country_iso2": "SO",
+      "country_name": "Somalia, Fed. Rep.",
+      "year": 2020,
+      "gdp_current_usd": "8705000000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SRB",
+      "country_iso2": "RS",
+      "country_name": "Serbia",
+      "year": 2020,
+      "gdp_current_usd": "55874017668.998",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SSD",
+      "country_iso2": "SS",
+      "country_name": "South Sudan",
+      "year": 2020,
+      "gdp_current_usd": null,
+      "missing": true,
+      "value_status": "explicit_null"
+    },
+    {
+      "country_iso3": "STP",
+      "country_iso2": "ST",
+      "country_name": "Sao Tome and Principe",
+      "year": 2020,
+      "gdp_current_usd": "471229484.607144",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SUR",
+      "country_iso2": "SR",
+      "country_name": "Suriname",
+      "year": 2020,
+      "gdp_current_usd": "2911807518.76307",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SVK",
+      "country_iso2": "SK",
+      "country_name": "Slovak Republic",
+      "year": 2020,
+      "gdp_current_usd": "107732602896.441",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SVN",
+      "country_iso2": "SI",
+      "country_name": "Slovenia",
+      "year": 2020,
+      "gdp_current_usd": "53384760135.1581",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SWE",
+      "country_iso2": "SE",
+      "country_name": "Sweden",
+      "year": 2020,
+      "gdp_current_usd": "544265668451.678",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SWZ",
+      "country_iso2": "SZ",
+      "country_name": "Eswatini",
+      "year": 2020,
+      "gdp_current_usd": "4134665544.96785",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SXM",
+      "country_iso2": "SX",
+      "country_name": "Sint Maarten (Dutch part)",
+      "year": 2020,
+      "gdp_current_usd": "1236428100.55866",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SYC",
+      "country_iso2": "SC",
+      "country_name": "Seychelles",
+      "year": 2020,
+      "gdp_current_usd": "1382551751.56908",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "SYR",
+      "country_iso2": "SY",
+      "country_name": "Syrian Arab Republic",
+      "year": 2020,
+      "gdp_current_usd": "12501503673.2425",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TCA",
+      "country_iso2": "TC",
+      "country_name": "Turks and Caicos Islands",
+      "year": 2020,
+      "gdp_current_usd": "918387000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TCD",
+      "country_iso2": "TD",
+      "country_name": "Chad",
+      "year": 2020,
+      "gdp_current_usd": "14932897821.2387",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TGO",
+      "country_iso2": "TG",
+      "country_name": "Togo",
+      "year": 2020,
+      "gdp_current_usd": "7486031561.86885",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "THA",
+      "country_iso2": "TH",
+      "country_name": "Thailand",
+      "year": 2020,
+      "gdp_current_usd": "500274927778.532",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TJK",
+      "country_iso2": "TJ",
+      "country_name": "Tajikistan",
+      "year": 2020,
+      "gdp_current_usd": "8133963550.65742",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TKM",
+      "country_iso2": "TM",
+      "country_name": "Turkmenistan",
+      "year": 2020,
+      "gdp_current_usd": "27350527267.6636",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TLS",
+      "country_iso2": "TL",
+      "country_name": "Timor-Leste",
+      "year": 2020,
+      "gdp_current_usd": "2162741300",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TON",
+      "country_iso2": "TO",
+      "country_name": "Tonga",
+      "year": 2020,
+      "gdp_current_usd": "506571486.576395",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TTO",
+      "country_iso2": "TT",
+      "country_name": "Trinidad and Tobago",
+      "year": 2020,
+      "gdp_current_usd": "20866083449.5528",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TUN",
+      "country_iso2": "TN",
+      "country_name": "Tunisia",
+      "year": 2020,
+      "gdp_current_usd": "42491780918.361",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TUR",
+      "country_iso2": "TR",
+      "country_name": "Turkiye",
+      "year": 2020,
+      "gdp_current_usd": "733628247119.077",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TUV",
+      "country_iso2": "TV",
+      "country_name": "Tuvalu",
+      "year": 2020,
+      "gdp_current_usd": "55055278.9410117",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "TZA",
+      "country_iso2": "TZ",
+      "country_name": "Tanzania",
+      "year": 2020,
+      "gdp_current_usd": "67836500817.7284",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "UGA",
+      "country_iso2": "UG",
+      "country_name": "Uganda",
+      "year": 2020,
+      "gdp_current_usd": "37600368241.6657",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "UKR",
+      "country_iso2": "UA",
+      "country_name": "Ukraine",
+      "year": 2020,
+      "gdp_current_usd": "156617722013.342",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "URY",
+      "country_iso2": "UY",
+      "country_name": "Uruguay",
+      "year": 2020,
+      "gdp_current_usd": "53559354501.4278",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "USA",
+      "country_iso2": "US",
+      "country_name": "United States",
+      "year": 2020,
+      "gdp_current_usd": "21375281000000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "UZB",
+      "country_iso2": "UZ",
+      "country_name": "Uzbekistan",
+      "year": 2020,
+      "gdp_current_usd": "80262136938.0053",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "VCT",
+      "country_iso2": "VC",
+      "country_name": "St. Vincent and the Grenadines",
+      "year": 2020,
+      "gdp_current_usd": "863748148.148148",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "VEN",
+      "country_iso2": "VE",
+      "country_name": "Venezuela, RB",
+      "year": 2020,
+      "gdp_current_usd": "42837965906.8675",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "VGB",
+      "country_iso2": "VG",
+      "country_name": "British Virgin Islands",
+      "year": 2020,
+      "gdp_current_usd": null,
+      "missing": true,
+      "value_status": "explicit_null"
+    },
+    {
+      "country_iso3": "VIR",
+      "country_iso2": "VI",
+      "country_name": "Virgin Islands (U.S.)",
+      "year": 2020,
+      "gdp_current_usd": "4229000000",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "VNM",
+      "country_iso2": "VN",
+      "country_name": "Viet Nam",
+      "year": 2020,
+      "gdp_current_usd": "346615738537.796",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "VUT",
+      "country_iso2": "VU",
+      "country_name": "Vanuatu",
+      "year": 2020,
+      "gdp_current_usd": "1017403362.80118",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "WSM",
+      "country_iso2": "WS",
+      "country_name": "Samoa",
+      "year": 2020,
+      "gdp_current_usd": "868884902.953089",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "XKX",
+      "country_iso2": "XK",
+      "country_name": "Kosovo",
+      "year": 2020,
+      "gdp_current_usd": "7734497455.75411",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "YEM",
+      "country_iso2": "YE",
+      "country_name": "Yemen, Rep.",
+      "year": 2020,
+      "gdp_current_usd": null,
+      "missing": true,
+      "value_status": "explicit_null"
+    },
+    {
+      "country_iso3": "ZAF",
+      "country_iso2": "ZA",
+      "country_name": "South Africa",
+      "year": 2020,
+      "gdp_current_usd": "352423922041.934",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ZMB",
+      "country_iso2": "ZM",
+      "country_name": "Zambia",
+      "year": 2020,
+      "gdp_current_usd": "18137764930.651",
+      "missing": false,
+      "value_status": "observed"
+    },
+    {
+      "country_iso3": "ZWE",
+      "country_iso2": "ZW",
+      "country_name": "Zimbabwe",
+      "year": 2020,
+      "gdp_current_usd": "31979753644.6558",
+      "missing": false,
+      "value_status": "observed"
+    }
+  ]
+}
