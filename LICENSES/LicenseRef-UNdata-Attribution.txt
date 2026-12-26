@@ -1,0 +1,9 @@
+UNdata attribution-based reuse notice.
+
+Authoritative terms: https://data.un.org/Host.aspx?Content=UNdataUse
+
+UNdata's published terms permit free copying and further distribution of its
+site data and metadata when UNdata is cited as the reference. This reference
+notice summarizes those terms for this source; it does not grant rights beyond
+the current UNdata conditions. Review any dataset-specific restriction before
+reusing other UNdata material.

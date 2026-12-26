@@ -66,6 +66,8 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
         "__SOURCE_DOWNLOAD_RECEIPT_ROWS__",
     PurePosixPath("research/observations/xws_downloads_20261115.json"):
         "__SOURCE_DOWNLOAD_RECEIPT_ROWS__",
+    PurePosixPath("research_runners/undata_brazil_urban_rural_2020_v0.json"):
+        "opencatastrophe.undata_brazil_urban_rural_population.v0",
 }
 
 

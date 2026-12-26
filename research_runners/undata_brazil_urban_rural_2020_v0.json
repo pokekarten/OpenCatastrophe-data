@@ -1,0 +1,80 @@
+{
+  "schema": "opencatastrophe.undata_brazil_urban_rural_population.v0",
+  "source": {
+    "provider": "UNdata / United Nations Statistics Division",
+    "datamart": "POP",
+    "table_code": "1",
+    "table_name": "Population by sex and urban/rural residence",
+    "country_filter_code": "76",
+    "country_name": "Brazil",
+    "export_stamp": "20261226_081457609",
+    "download_url": "https://data.un.org/legacy/Handlers/DownloadHandler.ashx?DataFilter=tableCode%3a1%3bcountryCode%3a76&DataMartId=POP&Format=csv",
+    "table_url": "https://data.un.org/Data.aspx?d=POP&f=tableCode%3A1%3BcountryCode%3A76",
+    "zip_sha256": "a1dc8437d36aba9f83507b1b4aedd3dcb8b2ab65da757d32059d6c3751752ed2",
+    "csv_sha256": "5a9ebf4141922a7a2a28e371607c31f847de039c12371d1262f609ddde0b2fd8",
+    "zip_bytes": 4362,
+    "csv_bytes": 48071,
+    "terms_url": "https://data.un.org/Host.aspx?Content=UNdataUse"
+  },
+  "year": 2020,
+  "unit": "persons (population count as supplied by UNdata)",
+  "country_scope": "Brazil; UNdata filter countryCode=76; no aggregate rows",
+  "urban_rural_scope": "Area labels Urban and Rural are retained from the national demographic statistics; they are not a harmonized geospatial built-up classification.",
+  "record_scope": "Official UNdata Demographic Statistics Database records. The selected 2020 values are de jure estimates with source year 2024 and the source reliability label preserved; footnotes mark projection/unrevised status.",
+  "not_exposure": "Population counts are national context only; they are not buildings, building stock, TIV, insured exposure, hazard, vulnerability or loss.",
+  "areas": [
+    {
+      "area": "Urban",
+      "year": 2020,
+      "sex": "Both Sexes",
+      "record_type": "Estimate - de jure",
+      "reliability": "Final figure, incomplete/questionable reliability",
+      "source_year": 2024,
+      "value_persons": "184379265.764216",
+      "missing": false,
+      "value_status": "reported",
+      "source_footnote_ids": [
+        "1",
+        "3",
+        "4"
+      ],
+      "source_footnotes": {
+        "1": "Data include persons in remote areas, military personnel outside the country, merchant seamen at sea, civilian seasonal workers outside the country, and other civilians outside the country, and exclude nomads, foreign military, civilian aliens temporarily in the country, transients on ships and Indian jungle population.",
+        "3": "Projection of the population of Brazil and Federation Units by sex and age for the period 2010-2060.",
+        "4": "Unrevised data."
+      }
+    },
+    {
+      "area": "Rural",
+      "year": 2020,
+      "sex": "Both Sexes",
+      "record_type": "Estimate - de jure",
+      "reliability": "Final figure, incomplete/questionable reliability",
+      "source_year": 2024,
+      "value_persons": "27376426.235784",
+      "missing": false,
+      "value_status": "reported",
+      "source_footnote_ids": [
+        "1",
+        "3",
+        "4"
+      ],
+      "source_footnotes": {
+        "1": "Data include persons in remote areas, military personnel outside the country, merchant seamen at sea, civilian seasonal workers outside the country, and other civilians outside the country, and exclude nomads, foreign military, civilian aliens temporarily in the country, transients on ships and Indian jungle population.",
+        "3": "Projection of the population of Brazil and Federation Units by sex and age for the period 2010-2060.",
+        "4": "Unrevised data."
+      }
+    }
+  ],
+  "coverage": {
+    "data_rows_in_pinned_country_export": 347,
+    "target_2020_areas": [
+      "Urban",
+      "Rural"
+    ],
+    "target_rows_present": 2,
+    "target_explicit_blank": [],
+    "target_rows_omitted": [],
+    "aggregate_rows": 0
+  }
+}

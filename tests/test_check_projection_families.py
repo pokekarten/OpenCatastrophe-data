@@ -59,7 +59,7 @@ class ProjectionFamilyGuardTests(unittest.TestCase):
                 p.write_text(json.dumps(data) + "\n", encoding="utf-8")
             errors, count = guard.check_inventory(root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 7)
+            self.assertEqual(count, 8)
 
     def test_exact_aggregate_receipt_is_pinned_and_other_fixtures_unregistered(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
