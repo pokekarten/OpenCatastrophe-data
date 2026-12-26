@@ -49,8 +49,8 @@ class ProjectionFamily:
         raise RuntimeError(f"unknown projection-family implementation: {self.name}")
 
 
-# Explicitly scoped non-canonical research snapshots already on main.
-# These are NOT generated source projections; unknown research JSON stays rejected.
+# Explicitly named standalone research JSON artifacts with exact schema IDs.
+# Unknown research JSON stays rejected.
 RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
     PurePosixPath("research/observations/ciara2020_dwd_10min_peak_crosscheck_v0.json"):
         "CIARA2020_DWD_10MIN_STATION_PEAK_CROSSCHECK_V0",
@@ -72,6 +72,8 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
 # Exact immutable research-source aggregate, not a canonical generated view.
 # The original geometry and shape identifiers are not contained in this receipt.
 RESEARCH_ONLY_IMMUTABLE_AGGREGATE_SHA256 = {
+    PurePosixPath("research_runners/wdi_global_gdp_2020_v0.json"):
+        "1aae874f05346d52bd6343d478725fd1f03346825f17357110d4c1816c40a32d",
     PurePosixPath("research_runners/wdi_global_population_2020_v0.json"):
         "8ed419546099279cb8ebdd5dbc8bf48456e1e27d50900c0aaf0694d3f1817973",
     PurePosixPath("research_runners/kenya_wdi_reference_2020.json"):

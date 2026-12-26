@@ -8,3 +8,15 @@ path = ["schemas/*.json", "manifests/*.json", "landscape/*.json", "access/*.json
 precedence = "override"
 SPDX-FileCopyrightText = "2026 OpenCatastrophe contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["fixtures/worldbank_wdi_gdp_current_usd/global-ny-gdp-mktp-cd-2020.json.b64"]
+precedence = "override"
+SPDX-FileCopyrightText = "World Bank"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["research_runners/wdi_global_population_2020_v0.json", "research_runners/wdi_global_gdp_2020_v0.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "World Bank"
+SPDX-License-Identifier = "CC-BY-4.0"
