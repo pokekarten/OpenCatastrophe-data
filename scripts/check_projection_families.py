@@ -62,8 +62,6 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
         "WINDSTORM_WHOLE_CHAIN_SCREEN_V1",
     PurePosixPath("research/observations/climk_gunter_date_resolution_reference.json"):
         "CLIMK_GUNTER_DATE_RESOLUTION_REFERENCE_V1",
-    PurePosixPath("research/observations/cwon_produced_capital_2020_current_usd_v0.json"):
-        "cwon-produced-capital-country-roster-v0",
     PurePosixPath("research/observations/wind_sources_downloads_20261115.json"):
         "__SOURCE_DOWNLOAD_RECEIPT_ROWS__",
     PurePosixPath("research/observations/xws_downloads_20261115.json"):
@@ -74,6 +72,8 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
 # Exact immutable research-source aggregate, not a canonical generated view.
 # The original geometry and shape identifiers are not contained in this receipt.
 RESEARCH_ONLY_IMMUTABLE_AGGREGATE_SHA256 = {
+    PurePosixPath("research/observations/cwon_produced_capital_2020_current_usd_v0.json"):
+        "38870d475607f7ecf25173af4816cf607e7d56b069b0aa07081a59bcc7a9b741",
     PurePosixPath("research_runners/undata_brazil_urban_rural_2020_v0.json"):
         "85276e961c16108b5e78681b7cef8c9765b062ac064f5ad05977b26c588e24a0",
     PurePosixPath("research_runners/wdi_global_gdp_2020_v0.json"):

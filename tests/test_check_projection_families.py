@@ -59,7 +59,7 @@ class ProjectionFamilyGuardTests(unittest.TestCase):
                 p.write_text(json.dumps(data) + "\n", encoding="utf-8")
             errors, count = guard.check_inventory(root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 8)
+            self.assertEqual(count, 7)
 
     def test_exact_aggregate_receipt_is_pinned_and_other_fixtures_unregistered(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -107,6 +107,23 @@ class ProjectionFamilyGuardTests(unittest.TestCase):
             self.assertEqual(guard.check_inventory(root), ([], 1))
             data = json.loads(receipt)
             data["areas"][0]["value_persons"] = "0"
+            for forged in (data, {"schema": data["schema"]}):
+                p.write_text(json.dumps(forged) + "\n", encoding="utf-8")
+                errors, count = guard.check_inventory(root)
+                self.assertEqual(count, 1)
+                self.assertTrue(any("aggregate digest mismatch" in e for e in errors))
+
+    def test_cwon_roster_is_exact_immutable_research_aggregate(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self._root(temporary)
+            relative = "research/observations/cwon_produced_capital_2020_current_usd_v0.json"
+            receipt = (ROOT / relative).read_bytes()
+            p = root / relative
+            p.parent.mkdir(parents=True)
+            p.write_bytes(receipt)
+            self.assertEqual(guard.check_inventory(root), ([], 1))
+            data = json.loads(receipt)
+            data["observations"][0]["value_usd"] = "0"
             for forged in (data, {"schema": data["schema"]}):
                 p.write_text(json.dumps(forged) + "\n", encoding="utf-8")
                 errors, count = guard.check_inventory(root)
