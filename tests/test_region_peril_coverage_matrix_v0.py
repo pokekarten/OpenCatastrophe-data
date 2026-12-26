@@ -178,5 +178,83 @@ class RegionPerilMatrixTests(unittest.TestCase):
                     _load_json(raw)
 
 
+
+class GermanStatisticalCoverageQuestionTests(unittest.TestCase):
+    def receipt(self):
+        from scripts.region_peril_coverage_matrix_v0 import DEU_CROSSWALK_RECEIPT
+        return DEU_CROSSWALK_RECEIPT.read_bytes()
+
+    def test_exact_logged_aggregate_builds_all_32_questions_without_coverage(self):
+        from scripts.region_peril_coverage_matrix_v0 import build_deu_nuts2021_questions, DEU_CROSSWALK_RECEIPT_SHA256
+        import hashlib
+        raw=self.receipt()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),DEU_CROSSWALK_RECEIPT_SHA256)
+        result=build_deu_nuts2021_questions(raw)
+        self.assertEqual((result["target_region_count"],result["target_peril_count"],result["target_cell_count"]),(16,2,32))
+        self.assertEqual((result["historical_provisional_region_count"],result["historical_withheld_region_count"],
+                          result["candidate_question_count"],result["unresolved_question_count"]),(14,2,28,4))
+        self.assertEqual((result["no_evidence_cell_count"],result["evidence_supplied_cell_count"]),(32,0))
+        self.assertIn("ADM1",result["source_crosswalk_direction"])
+        self.assertIn("NUTS1",result["source_crosswalk_direction"])
+        self.assertFalse(result["original_geometry_revalidated_this_run"])
+        self.assertFalse(result["coverage_or_risk_measured"])
+        self.assertFalse(result["automatic_model_admission_allowed"])
+        self.assertFalse(result["true_global_geography_or_peril_coverage_proven"])
+        for cell in result["cells"]:
+            self.assertIn(":NUTS1:",cell["region_key"])
+            self.assertEqual(cell["geographic_scope_kind"],"statistical_NUTS1_2021_not_administrative_ADM1")
+            self.assertEqual(len(cell["missing_catalogued_roles"]),8)
+            self.assertEqual(len(cell["missing_original_qc_roles"]),8)
+            self.assertFalse(cell["evidence_document_supplied"])
+            self.assertFalse(cell["legal_admin_equivalence_verified"])
+            self.assertIsNone(cell["geoboundaries_source_shape_id"])
+            self.assertIsNone(cell["risk_estimate"])
+            self.assertIsNone(cell["peril_coverage"])
+            self.assertIsNone(cell["insured_exposure"])
+
+    def test_held_out_regions_never_receive_a_candidate_code(self):
+        from scripts.region_peril_coverage_matrix_v0 import build_deu_nuts2021_questions
+        result=build_deu_nuts2021_questions(self.receipt())
+        held=[r for r in result["cells"] if r["crosswalk_status"]=="unresolved_withheld_competing_overlap"]
+        self.assertEqual({(r["target_statistical_region_code"],r["peril"]) for r in held},
+                         {(code,peril) for code in ("DE3","DE5") for peril in ("windstorm","flood_river")})
+        for r in held:
+            self.assertIsNone(r["candidate_nuts1_code"])
+            self.assertEqual(r["withheld_best_nuts1_code"],r["target_statistical_region_code"])
+            exact=.112443 if r["target_statistical_region_code"]=="DE3" else .176251
+            self.assertEqual(r["withheld_diagnostic"]["runner_up_share_rounded"],exact)
+        provisional=[r for r in result["cells"] if r["crosswalk_status"]=="provisional_polygon_supported_candidate_only"]
+        self.assertEqual(len(provisional),28)
+        self.assertTrue(all(r["candidate_nuts1_code"]==r["target_statistical_region_code"] for r in provisional))
+
+    def test_statistical_namespace_cannot_alias_administrative_region(self):
+        from scripts.region_peril_readiness_v0 import DEU_NUTS2021_SYSTEM
+        scope=dict(country_iso3="DEU",admin_system=DEU_NUTS2021_SYSTEM,admin_level="NUTS1",
+                   admin_id="DE1",boundary_year=2021,peril="windstorm")
+        self.assertIn(":NUTS1:",region_key(scope))
+        adm=dict(scope,admin_system="GEOBOUNDARIES_DEU_2021",admin_level="ADM1")
+        self.assertNotEqual(region_key(scope),region_key(adm))
+        for altered in (dict(scope,admin_level="ADM1"),dict(scope,admin_system="GEOBOUNDARIES_DEU_2021"),
+                        dict(scope,admin_id="DEZ"),dict(scope,boundary_year=2016),dict(scope,country_iso3="AUT")):
+            with self.assertRaises(RegionPerilError):region_key(altered)
+
+    def test_changed_crosswalk_receipt_never_self_authorizes(self):
+        from scripts.region_peril_coverage_matrix_v0 import build_deu_nuts2021_questions
+        raw=self.receipt()
+        for key,value in (("withheld_count",0),("insurance_model_input_admitted",True),
+                          ("nuts_vintage","2016"),("original_geoboundaries_sha256","0"*64),
+                          ("polygon_supported_provisional_nuts_codes",["DE3"])):
+            doc=json.loads(raw);doc[key]=value
+            with self.assertRaisesRegex(RegionPerilError,"independent retained CAT3"):
+                build_deu_nuts2021_questions(json.dumps(doc).encode())
+        with self.assertRaises(RegionPerilError):
+            build_deu_nuts2021_questions(raw+b" ")
+
+    def test_frozen_aggregate_replay_is_deterministic(self):
+        from scripts.region_peril_coverage_matrix_v0 import build_deu_nuts2021_questions
+        raw=self.receipt()
+        self.assertEqual(build_deu_nuts2021_questions(raw),build_deu_nuts2021_questions(raw))
+
+
 if __name__ == "__main__":
     unittest.main()

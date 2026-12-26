@@ -1,0 +1,53 @@
+{
+  "all_16_crosswalk_admitted": false,
+  "area_crs": "EPSG3035",
+  "building_or_insurer_records_joined": false,
+  "eurostat_cartographic_scale": "20M_simplified",
+  "insurance_model_input_admitted": false,
+  "isolated_cat3_research_sqlite_created": true,
+  "nuts2016_eubucco_relation_proven": false,
+  "nuts_vintage": "2021",
+  "original_de_admin1_states": 16,
+  "original_eurostat_nuts2021_sha256": "1cacacf29694f518f6446ec286b5f251f3fea109d84874eb317c50b7300419b1",
+  "original_geoboundaries_sha256": "56e069593595c5006e7044d46b023c2afc6b4a109a669b570ee229e758c00682",
+  "polygon_supported_provisional_count": 14,
+  "polygon_supported_provisional_nuts_codes": [
+    "DE1",
+    "DE2",
+    "DE4",
+    "DE6",
+    "DE7",
+    "DE8",
+    "DE9",
+    "DEA",
+    "DEB",
+    "DEC",
+    "DED",
+    "DEE",
+    "DEF",
+    "DEG"
+  ],
+  "schema_version": "deu-adm1-nuts2021-provisional-14-state-withhold-2-v0",
+  "source_bytes_or_original_shape_ids_exported": false,
+  "source_family_independence_implies_legal_boundary_equivalence": false,
+  "source_geometry_or_provider_shape_ids_emitted": false,
+  "warning": "Only 14/16 preliminary area-supported 2021 NUTS1 relationships; DE3 Berlin and DE5 Bremen overlap competitor NUTS polygons too much under the unchanged strict 10-percent criterion. All 16 CAT2 matching remains blocked. NUTS geometries are cartographic 20M generalizations, not official border-survey precision or EUBUCCO NUTS2016 relations. Local CAT3 research staging is not production.",
+  "withheld_berlin_and_bremen_automatically_joinable": false,
+  "withheld_count": 2,
+  "withheld_diagnostic": [
+    {
+      "nuts1_code": "DE3",
+      "nuts_coverage_rounded": 0.908861,
+      "reason": "ambiguous_runner_up_ge_10pct",
+      "runner_up_share_rounded": 0.112443,
+      "source_coverage_rounded": 0.898923
+    },
+    {
+      "nuts1_code": "DE5",
+      "nuts_coverage_rounded": 0.901874,
+      "reason": "ambiguous_runner_up_ge_10pct",
+      "runner_up_share_rounded": 0.176251,
+      "source_coverage_rounded": 0.825459
+    }
+  ]
+}
