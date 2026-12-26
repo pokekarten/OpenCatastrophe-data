@@ -45,7 +45,7 @@ passenger movements are not unique persons. PDF freight is display-rounded
 relative to the spreadsheet; preserve the native spreadsheet precision.
 Do not infer causal interruption or damages from adjacent-month differences.
 
-At this **metadata review** no new original-source bytes were acquired
+As of this review, no new original-source bytes were acquired
 or copied to this repository. Original file hashes remain separate.
 Earlier monthly editions were not verified in the bounded replay;
 their existence or availability before the annual edition is unknown.
