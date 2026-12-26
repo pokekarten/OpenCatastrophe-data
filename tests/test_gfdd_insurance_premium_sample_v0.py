@@ -50,3 +50,51 @@ class GFDDPremium(unittest.TestCase):
         with self.assertRaises(WdiError):reparse(meta,m)
         m=[dict(r) for r in rows];m[0]["indicator"]=dict(m[0]["indicator"],value="market share")
         with self.assertRaises(WdiError):reparse(meta,m)
+
+class GFDDRegistryCandidate(unittest.TestCase):
+    def manifest_bytes(self):
+        from research_runners.gfdd_insurance_premium_sample_v0 import REGISTRY_MANIFEST
+        return REGISTRY_MANIFEST.read_bytes()
+
+    def test_two_exact_independent_sample_candidates(self):
+        from research_runners.gfdd_insurance_premium_sample_v0 import registry_candidates,REGISTRY_SOURCE_ID,VINTAGE,PINS
+        out=registry_candidates(self.manifest_bytes(),RAW.__getitem__)
+        self.assertEqual(out["registry_source_key"],"manifest:"+REGISTRY_SOURCE_ID)
+        self.assertEqual(len(out["sample_rows"]),2)
+        self.assertEqual(out["source_record_status"],"candidate_registration_not_verified_in_db")
+        self.assertEqual(out["missing_database_fields"],["sample_id","sample_sha256","created_at"])
+        self.assertFalse(out["database_write_authorized"])
+        for row,indicator in zip(out["sample_rows"],PINS):
+            self.assertEqual(row["source_id"],REGISTRY_SOURCE_ID)
+            p=row["sample_json"]
+            self.assertEqual(p["source_id"],"32")
+            self.assertEqual(p["indicator"],indicator)
+            self.assertEqual(row["product_version"],VINTAGE)
+            self.assertEqual(row["retrieved_at"],PINS[indicator][3])
+            self.assertEqual(row["provider_response_sha256"],PINS[indicator][2])
+            self.assertEqual(p["source_coverage_counts"],{"observed":4,"source_explicit_null":5,"requested_year_omitted_from_response":3})
+            self.assertEqual(p["source_sha256"],row["provider_response_sha256"])
+            self.assertTrue(row["research_only"])
+            self.assertFalse(row["model_input_approved"])
+            self.assertFalse(row["source_byte_persistence_authorized"])
+            self.assertNotIn("sample_id",row)
+            self.assertNotIn("sample_sha256",row)
+            self.assertNotIn("created_at",row)
+            self.assertIn("Swiss Re",row["rights_scope"])
+        self.assertNotEqual(out["sample_rows"][0]["request_identity"],out["sample_rows"][1]["request_identity"])
+        self.assertNotEqual(out["sample_rows"][0]["provider_response_sha256"],out["sample_rows"][1]["provider_response_sha256"])
+
+    def test_manifest_metadata_only_and_pins(self):
+        from scripts.validate_manifest import assert_public_asset_allowed,ManifestError
+        from research_runners.gfdd_insurance_premium_sample_v0 import registry_candidates
+        raw=self.manifest_bytes()
+        m=json.loads(raw)
+        assert_public_asset_allowed(m,"metadata")
+        for kind in ("raw","derived"):
+            with self.assertRaises(ManifestError):assert_public_asset_allowed(m,kind)
+        with self.assertRaisesRegex(WdiError,"changed canonical"):
+            registry_candidates(raw+b" ",RAW.__getitem__)
+        with self.assertRaisesRegex(WdiError,"altered"):
+            registry_candidates(raw,lambda indicator:RAW["GFDD.DI.10"])
+        with self.assertRaisesRegex(WdiError,"altered"):
+            registry_candidates(raw,lambda indicator:RAW[indicator]+b" ")
