@@ -61,6 +61,25 @@ class ProjectionFamilyGuardTests(unittest.TestCase):
             self.assertEqual(errors, [])
             self.assertEqual(count, 7)
 
+    def test_exact_aggregate_receipt_is_pinned_and_other_fixtures_unregistered(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self._root(temporary)
+            relative = "fixtures/geoboundaries_deu_nuts2021_partial_cat3/aggregate-receipt.json"
+            receipt = (ROOT / relative).read_bytes()
+            p = root / relative
+            p.parent.mkdir(parents=True)
+            p.write_bytes(receipt)
+            self.assertEqual(guard.check_inventory(root), ([], 1))
+            p.write_bytes(receipt + b" ")
+            errors, count = guard.check_inventory(root)
+            self.assertEqual(count, 1)
+            self.assertTrue(any("aggregate digest mismatch" in e for e in errors))
+            p.write_bytes(receipt)
+            p.with_name("unreviewed.json").write_bytes(receipt)
+            errors, count = guard.check_inventory(root)
+            self.assertEqual(count, 2)
+            self.assertTrue(any("unregistered JSON projection family" in e for e in errors))
+
     def test_named_download_receipt_rejects_fake_sha_or_disallowed_url(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = self._root(temporary)

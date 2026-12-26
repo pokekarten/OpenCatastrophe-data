@@ -46,3 +46,29 @@ A future independent source-quality fix may address the two withheld regions, bu
 - **No 16-region CAT2 crosswalk created or legal equivalence claimed.** No original coordinates, provider feature shape IDs, source geometries or derived CAT3 files uploaded; all test files were ephemeral. Source reuse rights and EUBUCCO NUTS2016 mapping remain unapproved.
 
 This verifies safe partial *technical staging*, not authorised region coding of physical building or insurer exposures. Any changed source or third ambiguous region causes hard failure instead of falling back to a name-based guess.
+
+## Offline region × peril questions from the historical aggregate
+
+The code-level aggregate stdout JSON from the exact successful
+[original CAT3 job](https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/41317970802/job/124881953045)
+is retained at
+[aggregate-receipt.json](../../fixtures/geoboundaries_deu_nuts2021_partial_cat3/aggregate-receipt.json).
+This extracts only the original JSON block from the time-prefixed workflow
+log (strip log timestamps, retain original JSON lines and one final newline).
+SHA-256 `90da8a755f07552b78c284624898493d9508ccd2318841e007c58057241de66f`; it is not either provider's source-byte checksum.
+
+```sh
+python -B -m scripts.region_peril_coverage_matrix_v0 --deu-nuts2021-questions
+```
+
+The existing matrix owner creates exactly 16 statistical NUTS1 2021
+targets × windstorm and river flood = 32 research questions. Each target
+uses the distinct `EUROSTAT_NUTS2021_20M_STATISTICAL:NUTS1` namespace,
+not a geoBoundaries ADM1 alias. The historical ADM1-to-NUTS1 crosswalk
+provides 28 tentative question hints (14 codes × two perils) and four
+explicitly unresolved questions for the two withheld NUTS codes.
+No original source shape identifiers or geometry were restored or
+revalidated in this offline consumer. All eight evidence roles remain
+unfilled in every cell; zero submitted evidence is not a zero risk,
+hazard coverage, legal region equivalence or approved model input.
+No original-source download or database write occurs during this replay.

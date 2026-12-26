@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Offline, fail-closed evidence inventory for one administrative region x peril.
+"""Offline, fail-closed evidence inventory for one administrative or explicitly reviewed statistical region x peril.
 
 NOT a source downloader, rights/admission authority, spatial join, risk engine,
 or independent attestation of user-supplied evidence. The full eight-role set
@@ -26,6 +26,9 @@ RECEIPT_KEYS = {"role", "source_id", "source_sha256",
 HEX256 = re.compile(r"[0-9a-f]{64}\Z")
 IDENTITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9:._-]{0,80}\Z")
 PERIL = re.compile(r"[a-z][a-z0-9_]{1,50}\Z")
+# Explicit reviewed statistical namespace; never an alias for an ADM1 boundary.
+DEU_NUTS2021_SYSTEM = "EUROSTAT_NUTS2021_20M_STATISTICAL"
+DEU_NUTS2021_CODES = frozenset(("DE1","DE2","DE3","DE4","DE5","DE6","DE7","DE8","DE9","DEA","DEB","DEC","DED","DEE","DEF","DEG"))
 
 
 class RegionPerilError(ValueError):
@@ -50,7 +53,11 @@ def region_key(scope):
     system = _identifier(scope["admin_system"], "admin_system")
     aid = _identifier(scope["admin_id"], "admin_id")
     level = scope["admin_level"]
-    if level not in ("ADM0", "ADM1", "ADM2", "ADM3", "ADM4", "ADM5"):
+    if system == DEU_NUTS2021_SYSTEM or level == "NUTS1":
+        if not (country == "DEU" and system == DEU_NUTS2021_SYSTEM and level == "NUTS1"
+                and scope["boundary_year"] == 2021 and aid in DEU_NUTS2021_CODES):
+            raise RegionPerilError("reviewed statistical scope requires exact DEU NUTS1 2021 identity")
+    elif level not in ("ADM0", "ADM1", "ADM2", "ADM3", "ADM4", "ADM5"):
         raise RegionPerilError("unsupported administrative level")
     if type(scope["peril"]) is not str or PERIL.fullmatch(scope["peril"]) is None:
         raise RegionPerilError("explicit peril ID required")

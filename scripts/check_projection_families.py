@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -68,6 +69,14 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
 }
 
 
+# Exact immutable research-source aggregate, not a canonical generated view.
+# The original geometry and shape identifiers are not contained in this receipt.
+RESEARCH_ONLY_IMMUTABLE_AGGREGATE_SHA256 = {
+    PurePosixPath("fixtures/geoboundaries_deu_nuts2021_partial_cat3/aggregate-receipt.json"):
+        "90da8a755f07552b78c284624898493d9508ccd2318841e007c58057241de66f",
+}
+
+
 FAMILIES = (
     ProjectionFamily("access", ("scripts/render_public_views.py", "--check")),
     ProjectionFamily("manifests", ("scripts/render_public_views.py", "--check")),
@@ -99,6 +108,16 @@ def check_inventory(root: Path = ROOT) -> tuple[list[str], int]:
 
     for path in json_files:
         relative = PurePosixPath(path.relative_to(root).as_posix())
+        aggregate_sha = RESEARCH_ONLY_IMMUTABLE_AGGREGATE_SHA256.get(relative)
+        if aggregate_sha is not None:
+            try:
+                observed_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+            except OSError:
+                errors.append(f"unreadable standalone research aggregate: {relative}")
+                continue
+            if observed_sha != aggregate_sha:
+                errors.append(f"standalone research aggregate digest mismatch: {relative}")
+            continue
         required_research_schema = RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS.get(relative)
         if required_research_schema is not None:
             try:

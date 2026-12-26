@@ -9,10 +9,12 @@ targets remain visible. Never infer worldwide coverage from a selected grid.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
-from scripts.region_peril_readiness_v0 import ROLES, RegionPerilError, assess, region_key
+from scripts.region_peril_readiness_v0 import (ROLES, RegionPerilError, assess, region_key,
+                                               DEU_NUTS2021_SYSTEM, DEU_NUTS2021_CODES)
 
 VERSION = "OC_REGION_PERIL_MATRIX_V0"
 MAX_REGIONS = 200
@@ -131,11 +133,90 @@ def build_matrix(payload):
     }
 
 
+# Historical original-source job aggregate, not original provider geometry.
+DEU_CROSSWALK_RECEIPT = (Path(__file__).resolve().parents[1] /
+    "fixtures/geoboundaries_deu_nuts2021_partial_cat3/aggregate-receipt.json")
+DEU_CROSSWALK_RECEIPT_SHA256 = "90da8a755f07552b78c284624898493d9508ccd2318841e007c58057241de66f"
+DEU_CROSSWALK_RUN_URL = "https://github.com/pokekarten/OpenCatastrophe-data/actions/runs/41317970802/job/124881953045"
+DEU_CROSSWALK_GEO_SHA256 = "56e069593595c5006e7044d46b023c2afc6b4a109a669b570ee229e758c00682"
+DEU_CROSSWALK_NUTS_SHA256 = "1cacacf29694f518f6446ec286b5f251f3fea109d84874eb317c50b7300419b1"
+
+
+def build_deu_nuts2021_questions(original: bytes):
+    """Consume only the frozen public aggregate; no source row or coverage reuse."""
+    if (type(original) is not bytes or not 0 < len(original) <= 8192 or
+            hashlib.sha256(original).hexdigest() != DEU_CROSSWALK_RECEIPT_SHA256):
+        raise RegionPerilError("independent retained CAT3 aggregate receipt pin required")
+    r = _load_json(original)
+    if (r.get("schema_version"),r.get("nuts_vintage"),r.get("eurostat_cartographic_scale"),
+        r.get("area_crs"),r.get("original_geoboundaries_sha256"),
+        r.get("original_eurostat_nuts2021_sha256")) != (
+        "deu-adm1-nuts2021-provisional-14-state-withhold-2-v0","2021","20M_simplified",
+        "EPSG3035",DEU_CROSSWALK_GEO_SHA256,DEU_CROSSWALK_NUTS_SHA256):
+        raise RegionPerilError("CAT3 source identity or statistical vintage changed")
+    provisional = r.get("polygon_supported_provisional_nuts_codes")
+    blocked = r.get("withheld_diagnostic")
+    if (r.get("original_de_admin1_states")!=16 or r.get("polygon_supported_provisional_count")!=14
+            or r.get("withheld_count")!=2 or type(provisional) is not list or len(provisional)!=14
+            or type(blocked) is not list or len(blocked)!=2
+            or set(provisional)!=DEU_NUTS2021_CODES-{"DE3","DE5"}
+            or {x.get("nuts1_code") for x in blocked}!={"DE3","DE5"}
+            or any(x.get("reason")!="ambiguous_runner_up_ge_10pct" or
+                   x.get("runner_up_share_rounded",0)<.10 for x in blocked)):
+        raise RegionPerilError("CAT3 exact provisional/withheld roster mismatch")
+    if any(r.get(k) is not False for k in (
+        "all_16_crosswalk_admitted","insurance_model_input_admitted",
+        "building_or_insurer_records_joined","source_geometry_or_provider_shape_ids_emitted",
+        "source_bytes_or_original_shape_ids_exported","withheld_berlin_and_bremen_automatically_joinable",
+        "source_family_independence_implies_legal_boundary_equivalence")):
+        raise RegionPerilError("CAT3 source-only research boundaries changed")
+    # The target code is an actual NUTS statistical question, not an ADM1 identity.
+    regions=[dict(country_iso3="DEU",admin_system=DEU_NUTS2021_SYSTEM,admin_level="NUTS1",
+                  admin_id=code,boundary_year=2021) for code in sorted(DEU_NUTS2021_CODES)]
+    matrix=build_matrix(dict(schema_version=VERSION,regions=regions,
+                             perils=["windstorm","flood_river"],evidence=[]))
+    lookup={region_key({**region,"peril":"windstorm"}):region["admin_id"] for region in regions}
+    held={x["nuts1_code"]:x for x in blocked}
+    for cell in matrix["cells"]:
+        code=lookup[cell["region_key"]]
+        is_candidate=code in provisional
+        cell.update(target_statistical_region_code=code,
+                    geographic_scope_kind="statistical_NUTS1_2021_not_administrative_ADM1",
+                    crosswalk_status=("provisional_polygon_supported_candidate_only" if is_candidate
+                                      else "unresolved_withheld_competing_overlap"),
+                    candidate_nuts1_code=code if is_candidate else None,
+                    withheld_best_nuts1_code=code if not is_candidate else None,
+                    withheld_diagnostic=held.get(code),
+                    geoboundaries_source_shape_id=None,
+                    legal_admin_equivalence_verified=False,
+                    risk_estimate=None,peril_coverage=None,insured_exposure=None)
+    matrix.update(source_crosswalk_schema=r["schema_version"],
+                  original_crosswalk_run=DEU_CROSSWALK_RUN_URL,
+                  aggregate_receipt_sha256=DEU_CROSSWALK_RECEIPT_SHA256,
+                  source_original_geo_sha256=DEU_CROSSWALK_GEO_SHA256,
+                  source_original_nuts_sha256=DEU_CROSSWALK_NUTS_SHA256,
+                  source_crosswalk_direction="geoBoundaries DEU ADM1 (2021) → Eurostat NUTS1 (2021,20M simplified)",
+                  historical_provisional_region_count=14,historical_withheld_region_count=2,
+                  candidate_question_count=28,unresolved_question_count=4,
+                  original_geometry_revalidated_this_run=False,
+                  source_rights_for_economic_or_model_use_verified=False,
+                  geographic_equivalence_verified=False,
+                  coverage_or_risk_measured=False)
+    return matrix
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("matrix_json", type=Path)
+    parser.add_argument("matrix_json", type=Path, nargs="?")
+    parser.add_argument("--deu-nuts2021-questions", action="store_true", help="Replay exact historical aggregate only")
     args = parser.parse_args(argv)
-    result = build_matrix(_load_json(args.matrix_json.read_bytes()))
+    if bool(args.matrix_json) == args.deu_nuts2021_questions:
+        parser.error("choose a matrix JSON input or --deu-nuts2021-questions")
+    if args.deu_nuts2021_questions:
+        with DEU_CROSSWALK_RECEIPT.open("rb") as source:
+            result=build_deu_nuts2021_questions(source.read(8193))
+    else:
+        result = build_matrix(_load_json(args.matrix_json.read_bytes()))
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
 
 
