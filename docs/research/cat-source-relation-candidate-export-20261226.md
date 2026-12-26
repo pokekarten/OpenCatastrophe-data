@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Offline source relationship candidate export (2026-12-26)
 
 The existing risk-core registry relation shape is four fields: origin_key, target_key,
