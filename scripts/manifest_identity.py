@@ -11,7 +11,10 @@ import json
 from pathlib import Path
 from typing import Any
 
-from validate_manifest import ManifestError, load_manifest, validate_structure
+if __package__:
+    from .validate_manifest import ManifestError, load_manifest, validate_structure
+else:
+    from validate_manifest import ManifestError, load_manifest, validate_structure
 
 
 def canonical_manifest_bytes(manifest: dict[str, Any]) -> bytes:
