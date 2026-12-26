@@ -5,6 +5,8 @@ import base64
 import json
 from pathlib import Path
 import unittest
+from hashlib import sha256
+from unittest.mock import patch
 
 from research_runners import wdi_global_population_2020_v0 as wdi
 
@@ -46,6 +48,25 @@ class GlobalWdiPopulationTests(unittest.TestCase):
             wdi.parse(source_bytes(POPULATION) + b" ", source_bytes(CATALOG))
         with self.assertRaisesRegex(wdi.GlobalWdiError, "SHA-256 mismatch"):
             wdi.parse(source_bytes(POPULATION), source_bytes(CATALOG) + b" ")
+
+    def test_blank_codes_must_resolve_to_distinct_catalog_aggregates(self):
+        population_raw = source_bytes(POPULATION)
+        catalog_raw = source_bytes(CATALOG)
+        for identity, name, message in (
+            ("KE", "Kenya", "not a unique catalog aggregate"),
+            ("??", "Unknown", "not a unique catalog aggregate"),
+            ("ZH", "Africa Eastern and Southern", "row coverage invalid"),
+            ("XD", "Wrong name", "name mismatch"),
+        ):
+            source = json.loads(population_raw)
+            row = next(x for x in source[1] if x["countryiso3code"] == "" and x["country"]["id"] == "XD")
+            row["country"] = {"id": identity, "value": name}
+            raw = json.dumps(source).encode("utf-8")
+            # Deliberately re-pin ONLY this semantic mutant to exercise
+            # catalogue checks behind the immutable byte guard.
+            with self.subTest(identity=identity, name=name), patch.object(wdi, "POPULATION_SHA256", sha256(raw).hexdigest()):
+                with self.assertRaisesRegex(wdi.GlobalWdiError, message):
+                    wdi.parse(raw, catalog_raw)
 
     def test_base64_fixtures_are_exact_and_lossless(self):
         self.assertEqual(base64.b64encode(source_bytes(POPULATION)) + b"\n", POPULATION.read_bytes())

@@ -26,15 +26,22 @@ Country identity and aggregate classification use the pinned
 113,954 original bytes have SHA-256
 `ba006d57b1fb243ff5a6d13a9fd1283e0a758ab6750cc4159eebbd454a98b462`. The
 catalog response has one page and 296 entries: 217 entries with `region.id`
-other than `NA` (countries) and 79 entries with `region.id == "NA"`
+other than `NA` (World Bank country/economy records) and 79 entries with `region.id == "NA"`
 (aggregates). The indicator response has 217 country rows, 44 ISO3-coded
 aggregate rows, and 5 additional aggregate rows with blank ISO3 codes. The
 aggregate `WLD` row and every other aggregate are excluded from the output.
+Here `country_iso3`/`country_iso2` preserve the World Bank catalogue codes,
+including Kosovo `XKX`/`XK` (user-assigned, not officially assigned ISO 3166
+codes). The 217 entries include economies and territories, not a verified
+roster of 217 sovereign countries or worldwide exposure coverage.
 
 All 217 catalog countries have one 2020 row. No country is omitted, and no
 country row has an explicit null. The five blank-code group rows include one
 explicit null, retained in the source bytes and counted as an excluded
-aggregate null. No null is changed to zero. Original empty `unit` and native
+aggregate null. All five blank ISO3 rows resolve via unique catalogue ISO2
+identities to the aggregate entries HIC, LIC, LMC, INX, UMC, none also
+present as coded rows. A blank code alone does not establish an aggregate.
+No null is changed to zero. Original empty `unit` and native
 `decimal: 0` fields are validated. The generated output is
 `research_runners/wdi_global_population_2020_v0.json`.
 
@@ -44,6 +51,10 @@ identity, country-versus-aggregate classification, duplicate rows, explicit
 value fields, nonnegative integer-or-null values, and native unit metadata. It
 then calls the shared WDI observation validator for every ISO3-coded row. A
 source response or catalog update requires deliberate review and a new pin.
+Independent replay checked every one of the 217 emitted rows against the
+retained original indicator/catalogue bytes and the complete unchanged output;
+no new provider fetch was needed. Four focused tests in normal and optimized
+Python include semantic blank-code and duplicate-aggregate rejection.
 
 ## Rights and attribution
 

@@ -68,6 +68,7 @@ def parse(population_raw: bytes, catalog_raw: bytes) -> dict:
         raise GlobalWdiError("country catalog coverage changed")
 
     catalog_by_code = {}
+    catalog_by_iso2 = {}
     actual = set()
     aggregates = set()
     for item in catalog_rows:
@@ -77,9 +78,10 @@ def parse(population_raw: bytes, catalog_raw: bytes) -> dict:
         region = item["region"].get("id")
         if type(code) is not str or not re.fullmatch(r"[A-Z]{3}", code) or type(iso2) is not str or not iso2:
             raise GlobalWdiError("country catalog code invalid")
-        if code in catalog_by_code or type(region) is not str or not region:
+        if code in catalog_by_code or iso2 in catalog_by_iso2 or type(region) is not str or not region:
             raise GlobalWdiError("duplicate or unclassified country catalog code")
         catalog_by_code[code] = item
+        catalog_by_iso2[iso2] = item
         (aggregates if region == "NA" else actual).add(code)
     if len(catalog_by_code) != cat_meta["total"]:
         raise GlobalWdiError("country catalog total mismatch")
@@ -87,7 +89,7 @@ def parse(population_raw: bytes, catalog_raw: bytes) -> dict:
     coded_rows = []
     blank_code_rows = []
     observed_codes = set()
-    blank_ids = set()
+    blank_catalog_codes = set()
     for row in rows:
         if type(row) is not dict or type(row.get("country")) is not dict or type(row.get("indicator")) is not dict:
             raise GlobalWdiError("population row identity invalid")
@@ -105,9 +107,16 @@ def parse(population_raw: bytes, catalog_raw: bytes) -> dict:
             raise GlobalWdiError("population ISO3 code invalid")
         if code == "":
             ident = row["country"].get("id")
-            if type(ident) is not str or not ident or ident in blank_ids:
+            if type(ident) is not str or not ident:
                 raise GlobalWdiError("blank-code aggregate identity invalid")
-            blank_ids.add(ident)
+            item = catalog_by_iso2.get(ident)
+            # A missing ISO3 in the indicator response is not itself evidence
+            # that this is an aggregate. Resolve the unique catalog ISO2 role.
+            if item is None or item["id"] not in aggregates or item["id"] in blank_catalog_codes:
+                raise GlobalWdiError("blank-code row not a unique catalog aggregate")
+            if type(row["country"].get("value")) is not str or row["country"]["value"].strip() != item["name"].strip():
+                raise GlobalWdiError("blank-code aggregate name mismatch")
+            blank_catalog_codes.add(item["id"])
             blank_code_rows.append(row)
             continue
         if code not in catalog_by_code or code in observed_codes:
@@ -117,7 +126,7 @@ def parse(population_raw: bytes, catalog_raw: bytes) -> dict:
             raise GlobalWdiError("population ISO2/ISO3 identity mismatch")
         observed_codes.add(code)
         coded_rows.append(row)
-    if len(rows) != pop_meta["total"] or observed_codes & set(blank_ids):
+    if len(rows) != pop_meta["total"] or observed_codes & blank_catalog_codes:
         raise GlobalWdiError("population row coverage invalid")
     if observed_codes - (actual | aggregates):
         raise GlobalWdiError("population code is not classified by country catalog")

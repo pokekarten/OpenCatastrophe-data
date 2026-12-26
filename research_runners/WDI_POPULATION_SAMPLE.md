@@ -38,3 +38,36 @@ byte-for-byte identical to the fixture. Three local tests in both normal and
 optimized Python. This is an intake receipt, not a model calibration.
 
 The .json.b64 fixture encodes the complete upstream byte sequence losslessly, including the original absence of a trailing newline. Decode with strict base64 before checking the exact original SHA-256. It is external source input, not a generated canonical JSON/Markdown projection.
+
+## Kenya population and GDP reference
+
+Two additional bounded World Bank API responses share the exact join key
+`countryiso3code=KEN`, `date=2020`, and API `lastupdated=2026-12-16`:
+
+- `SP.POP.TOTL` is 284 original bytes, SHA-256
+  `de5077710f966dd8a9e8507a8183ec9eeadaaee1ddfc921419c82d4a646fe0da`, with
+  52,217,334 persons.
+- `NY.GDP.MKTP.CD` is 295 original bytes, SHA-256
+  `456ef22d516df3ebd33770c0f10fad06ddcdf77c5157b34674258256827e32a8`, with
+  100,657,505,750.545 current US dollars.
+
+The lossless base64 fixtures are in `fixtures/worldbank_wdi_population/`.
+WDI's response `unit` field is empty; units above come from the indicator
+definitions, not a populated response unit. The joined source output keeps the
+ISO3/year/indicator/unit/source hash for each measure. Both values are national
+annual context, not geolocated exposure, insured value, hazard, loss, real GDP,
+or purchasing-power-parity GDP. WDI explicit null remains missing; the parser
+rejects an omitted value field and does not replace either with zero.
+
+The checked joined reference output is
+`research_runners/kenya_wdi_reference_2020.json`; its test rebuilds it from the
+two original response fixtures and compares every field. Existing Globus
+country exposure coverage uses `iso3`, year 2020, and `NY.GDP.MKTP.CD` for its
+GDP availability key, so this source output can be joined on `KEN`/`2020` while
+keeping national population and nominal GDP as separately typed measures.
+
+World Bank dataset terms are CC BY 4.0 with the additional attribution terms
+listed above. Attribution for both indicators is recorded in their adjacent
+`.license` files. The join key `KEN`/`2020` and nominal current USD metric
+`NY.GDP.MKTP.CD` match the existing Globus Atlas coverage reader's country/year
+GDP convention; population remains a separate reference measure.

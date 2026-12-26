@@ -1,0 +1,5 @@
+SPDX-FileCopyrightText: World Bank and named data providers (United Nations, national statistical offices, Eurostat)
+SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors (derived aggregate projection)
+SPDX-License-Identifier: CC-BY-4.0
+
+Derived from World Bank, World Development Indicators, Population, total (SP.POP.TOTL), 2020, and World Bank country catalog, accessed 2026-12-25. Attribution and additional terms: https://data.worldbank.org/summary-terms-of-use and https://datacatalog.worldbank.org/public-licenses.
