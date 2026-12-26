@@ -66,14 +66,14 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
         "__SOURCE_DOWNLOAD_RECEIPT_ROWS__",
     PurePosixPath("research/observations/xws_downloads_20261115.json"):
         "__SOURCE_DOWNLOAD_RECEIPT_ROWS__",
-    PurePosixPath("research_runners/undata_brazil_urban_rural_2020_v0.json"):
-        "opencatastrophe.undata_brazil_urban_rural_population.v0",
 }
 
 
 # Exact immutable research-source aggregate, not a canonical generated view.
 # The original geometry and shape identifiers are not contained in this receipt.
 RESEARCH_ONLY_IMMUTABLE_AGGREGATE_SHA256 = {
+    PurePosixPath("research_runners/undata_brazil_urban_rural_2020_v0.json"):
+        "85276e961c16108b5e78681b7cef8c9765b062ac064f5ad05977b26c588e24a0",
     PurePosixPath("research_runners/wdi_global_gdp_2020_v0.json"):
         "1aae874f05346d52bd6343d478725fd1f03346825f17357110d4c1816c40a32d",
     PurePosixPath("research_runners/wdi_global_population_2020_v0.json"):

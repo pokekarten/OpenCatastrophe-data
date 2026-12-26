@@ -30,8 +30,14 @@ UNdata's table notes identify these 2020 values as projections based on
 Brazil and Federation Units for 2010–2060 and mark them unrevised. The reader
 preserves these notes, the source-year field, the reliability label, and exact
 decimal strings. It does not round counts or reconcile them to a separate
-national total. Urban and Rural are the national statistical categories in
-this source, not a harmonized geospatial built-up classification.
+national total. The same 2020 export has a separate Total/Both Sexes de jure
+estimate of 209164889 persons from source year 2026 (projection 2000–2070);
+the two **2024** urban/rural values sum to 211755692.000000, a difference of
+2590803.000000 persons. These are different source vintages and must not be
+combined, reconciled by forced scaling, or substituted for a WDI total.
+Footnote IDs refer to the exact export; the live HTML can assign different
+numbers to the same notes. Urban and Rural are national statistical
+categories here, not a harmonized geospatial built-up classification.
 
 These population figures are national context only. They do not describe
 buildings, building stock, TIV, insured exposure, hazard, vulnerability, or
