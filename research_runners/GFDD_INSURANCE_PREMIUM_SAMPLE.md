@@ -95,3 +95,26 @@ python -O -m unittest discover -s tests -p 'test_gfdd*' -v
 python -m unittest discover -s tests -p 'test_wdi*' -v
 python -O -m unittest discover -s tests -p 'test_wdi*' -v
 ```
+
+## Canonical product and review-only research sample candidates
+
+The local canonical product ID is `worldbank.gfdd.insurance-premium-gdp.v2022`
+(`manifest:worldbank.gfdd.insurance-premium-gdp.v2022` in source_record).
+It is separate from WDI and distinct from the provider source ID 32. The
+[metadata-only source manifest](../manifests/worldbank.gfdd.insurance-premium-gdp.v2022.json)
+does not claim one combined original artifact hash or promote the already
+recorded two fixture-specific rights beyond their own reviewed scope.
+
+```sh
+python -B -m research_runners.gfdd_insurance_premium_sample_v0 --registry-candidates
+```
+
+The optional command reuses the exact original parser and outputs two
+separate source_sample_v0 **review candidate** rows (one per response/digest).
+It binds the local source ID to the exact manifest SHA, retains provider ID 32,
+indicator, original URL/date/digest and all three availability states.
+It does not execute SQL, register the source, approve a model input or
+authorize a new raw-data copy. A later independently authorized ingestion
+owner must verify the source_record key and manifest, allocate sample IDs,
+calculate sample_sha256 from canonical PostgreSQL JSONB, and verify readback.
+No offline hash is presented as that database canonical hash.
