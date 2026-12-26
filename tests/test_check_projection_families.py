@@ -59,7 +59,7 @@ class ProjectionFamilyGuardTests(unittest.TestCase):
                 p.write_text(json.dumps(data) + "\n", encoding="utf-8")
             errors, count = guard.check_inventory(root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 8)
+            self.assertEqual(count, 7)
 
     def test_exact_aggregate_receipt_is_pinned_and_other_fixtures_unregistered(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -79,6 +79,22 @@ class ProjectionFamilyGuardTests(unittest.TestCase):
             errors, count = guard.check_inventory(root)
             self.assertEqual(count, 2)
             self.assertTrue(any("unregistered JSON projection family" in e for e in errors))
+
+    def test_global_gdp_roster_is_exact_immutable_research_aggregate(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self._root(temporary)
+            relative = "research_runners/wdi_global_gdp_2020_v0.json"
+            receipt = (ROOT / relative).read_bytes()
+            p = root / relative
+            p.parent.mkdir(parents=True)
+            p.write_bytes(receipt)
+            self.assertEqual(guard.check_inventory(root), ([], 1))
+            data = json.loads(receipt)
+            data["countries"][0]["gdp_current_usd"] = "0"
+            p.write_text(json.dumps(data) + "\n", encoding="utf-8")
+            errors, count = guard.check_inventory(root)
+            self.assertEqual(count, 1)
+            self.assertTrue(any("aggregate digest mismatch" in e for e in errors))
 
     def test_named_download_receipt_rejects_fake_sha_or_disallowed_url(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

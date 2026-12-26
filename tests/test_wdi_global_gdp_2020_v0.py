@@ -98,6 +98,33 @@ class GlobalWdiGdpTests(unittest.TestCase):
         with self.assertRaisesRegex(gdp.GlobalGdpError, "foreign to catalog"):
             parse_changed(make_changed_response(foreign))
 
+    def test_blank_codes_must_resolve_to_unique_catalog_aggregates(self):
+        def blank_country(envelope):
+            next(row for row in envelope[1] if row["countryiso3code"] == "USA")["countryiso3code"] = ""
+        with self.assertRaisesRegex(gdp.GlobalGdpError, "not a unique catalog aggregate"):
+            parse_changed(make_changed_response(blank_country))
+
+        def foreign_blank(envelope):
+            next(row for row in envelope[1] if row["countryiso3code"] == "")["country"]["id"] = "ZZZ"
+        with self.assertRaisesRegex(gdp.GlobalGdpError, "not a unique catalog aggregate"):
+            parse_changed(make_changed_response(foreign_blank))
+
+        def wrong_name(envelope):
+            next(row for row in envelope[1] if row["countryiso3code"] == "")["country"]["value"] = "wrong"
+        with self.assertRaisesRegex(gdp.GlobalGdpError, "aggregate name mismatch"):
+            parse_changed(make_changed_response(wrong_name))
+
+        def double_aggregate(envelope):
+            from copy import deepcopy
+            catalog = json.loads(source_bytes(CATALOG_FIXTURE))[1]
+            blank = deepcopy(next(row for row in envelope[1] if row["countryiso3code"] == ""))
+            blank["countryiso3code"] = next(item["id"] for item in catalog
+                                               if item["iso2Code"] == blank["country"]["id"])
+            envelope[1].append(blank)
+            envelope[0]["total"] = len(envelope[1])
+        with self.assertRaisesRegex(gdp.GlobalGdpError, "response total mismatch"):
+            parse_changed(make_changed_response(double_aggregate))
+
     def test_source_fixture_is_lossless(self):
         raw = pinned_gdp_source()
         self.assertEqual(base64.b64encode(raw) + b"\n", GDP_FIXTURE.read_bytes())

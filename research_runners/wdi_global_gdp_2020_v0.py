@@ -84,12 +84,13 @@ def parse(raw: bytes, population_raw: bytes, catalog_raw: bytes) -> dict:
     # its aggregate classification and ISO2 identity; don't copy its bytes.
     catalog = json.loads(catalog_raw)
     catalog_by_code = {item["id"]: item for item in catalog[1]}
+    catalog_by_iso2 = {item["iso2Code"]: item for item in catalog_by_code.values()}
     aggregate_codes = {code for code, item in catalog_by_code.items()
                        if item["region"]["id"] == "NA"}
     coded_rows = []
     blank_code_rows = []
     seen = set()
-    blank_ids = set()
+    blank_catalog_codes = set()
     for row in rows:
         if type(row) is not dict or type(row.get("country")) is not dict or type(row.get("indicator")) is not dict:
             raise GlobalGdpError("GDP country or indicator identity invalid")
@@ -107,9 +108,14 @@ def parse(raw: bytes, population_raw: bytes, catalog_raw: bytes) -> dict:
             raise GlobalGdpError("GDP ISO3 code invalid")
         if code == "":
             ident = row["country"].get("id")
-            if type(ident) is not str or not ident or ident in blank_ids:
+            if type(ident) is not str or not ident:
                 raise GlobalGdpError("GDP blank-code aggregate identity invalid")
-            blank_ids.add(ident)
+            item = catalog_by_iso2.get(ident)
+            if item is None or item["id"] not in aggregate_codes or item["id"] in blank_catalog_codes:
+                raise GlobalGdpError("GDP blank-code row not a unique catalog aggregate")
+            if type(row["country"].get("value")) is not str or row["country"]["value"].strip() != item["name"].strip():
+                raise GlobalGdpError("GDP blank-code aggregate name mismatch")
+            blank_catalog_codes.add(item["id"])
             blank_code_rows.append(row)
             continue
         if code not in catalog_by_code or code in seen:
@@ -123,7 +129,7 @@ def parse(raw: bytes, population_raw: bytes, catalog_raw: bytes) -> dict:
         coded_rows.append(row)
     if seen & countries != seen - aggregate_codes:
         raise GlobalGdpError("GDP country/aggregate identity mismatch")
-    if len(rows) != meta["total"]:
+    if len(rows) != meta["total"] or seen & blank_catalog_codes:
         raise GlobalGdpError("GDP response total mismatch")
 
     # Reuse the shared WDI row validator for all rows with an ISO3 code,
