@@ -1,0 +1,97 @@
+{
+  "schema": "opencatastrophe.undata_india_urban_rural_population.v0",
+  "source": {
+    "provider": "UNdata / United Nations Statistics Division",
+    "datamart": "POP",
+    "table_code": "1",
+    "table_name": "Population by sex and urban/rural residence",
+    "country_filter_code": "356",
+    "country_name": "India",
+    "export_stamp": "20261226_083919198",
+    "download_url": "https://data.un.org/legacy/Handlers/DownloadHandler.ashx?DataFilter=tableCode%3a1%3bcountryCode%3a356&DataMartId=POP&Format=csv",
+    "table_url": "https://data.un.org/Data.aspx?d=POP&f=tableCode%3A1%3BcountryCode%3A356",
+    "zip_sha256": "231ff9f38afd49580716151635ea17a4ba1fed1677ff2691f64e778a1ac52f03",
+    "csv_sha256": "9404dec045076df5f5c02cb79eda0e1a23997f5fd02516d6673ec5f6e336a0a4",
+    "zip_bytes": 6132,
+    "csv_bytes": 64598,
+    "terms_url": "https://data.un.org/Host.aspx?Content=UNdataUse"
+  },
+  "year": 2020,
+  "unit": "persons (population count as supplied by UNdata)",
+  "country_scope": "India; UNdata filter countryCode=356; cross-country aggregates excluded; Total retained as a separate national source row",
+  "urban_rural_scope": "Area labels Urban and Rural are retained from the national demographic statistics; they are not a harmonized geospatial built-up classification.",
+  "record_scope": "Official UNdata Demographic Statistics Database records. The selected 2020 Total, Urban, and Rural rows are de facto estimates with source year 2021; the source reliability label and exact footnotes are preserved. They are estimates, not observed measurements.",
+  "not_exposure": "Population counts are national context only; they are not buildings, building stock, TIV, insured exposure, hazard, vulnerability or loss.",
+  "areas": [
+    {
+      "area": "Urban",
+      "year": 2020,
+      "sex": "Both Sexes",
+      "record_type": "Estimate - de facto",
+      "reliability": "Final figure, incomplete/questionable reliability",
+      "source_year": 2021,
+      "value_persons": "463049000",
+      "missing": false,
+      "value_status": "reported",
+      "source_footnote_ids": [
+        "1",
+        "2"
+      ],
+      "source_footnotes": {
+        "1": "Includes data for the Indian-held part of Jammu and Kashmir, the final status of which has not yet been determined.",
+        "2": "Data are projections based on the 2011 Population Census."
+      }
+    },
+    {
+      "area": "Rural",
+      "year": 2020,
+      "sex": "Both Sexes",
+      "record_type": "Estimate - de facto",
+      "reliability": "Final figure, incomplete/questionable reliability",
+      "source_year": 2021,
+      "value_persons": "890329000",
+      "missing": false,
+      "value_status": "reported",
+      "source_footnote_ids": [
+        "1",
+        "2"
+      ],
+      "source_footnotes": {
+        "1": "Includes data for the Indian-held part of Jammu and Kashmir, the final status of which has not yet been determined.",
+        "2": "Data are projections based on the 2011 Population Census."
+      }
+    }
+  ],
+  "coverage": {
+    "data_rows_in_pinned_country_export": 456,
+    "target_2020_areas": [
+      "Urban",
+      "Rural"
+    ],
+    "target_rows_present": 2,
+    "target_explicit_blank": [],
+    "target_rows_omitted": [],
+    "aggregate_rows": 1,
+    "cross_country_aggregate_rows": 0,
+    "separate_total_record_status": "reported"
+  },
+  "separate_total_record": {
+    "area": "Total",
+    "year": 2020,
+    "sex": "Both Sexes",
+    "record_type": "Estimate - de facto",
+    "reliability": "Final figure, incomplete/questionable reliability",
+    "source_year": 2021,
+    "value_persons": "1353378000",
+    "missing": false,
+    "value_status": "reported",
+    "source_footnote_ids": [
+      "1",
+      "2"
+    ],
+    "source_footnotes": {
+      "1": "Includes data for the Indian-held part of Jammu and Kashmir, the final status of which has not yet been determined.",
+      "2": "Data are projections based on the 2011 Population Census."
+    }
+  }
+}
