@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "tw.caa.airport-activity.table3.2024",
+  "provider": "Taiwan Civil Aviation Administration (CAA), Ministry of Transportation and Communications",
+  "product_name": "Civil air transport airport activity by airport, Table 3, ROC113 annual edition",
+  "version_or_release": "ROC113 (2024) annual edition, archive dated 2025-02-04",
+  "canonical_source": "https://data.gov.tw/dataset/31915",
+  "retrieved_at": "2026-12-26T04:11:33Z",
+  "retrieval_query_or_filters": "Metadata review at 2026-12-26T04:11:33Z. Official archive https://www.caa.gov.tw/article.aspx?a=1736 lists ROC113 Jan-Dec, last update 2025-02-04. Earlier independently retained official spreadsheet https://www.caa.gov.tw/FileAtt.ashx?id=36772&lang=1, 76288 bytes, SHA-256 70ba8c18777edb1a36dc8d9147357d9263c150a070ed233470fd3060fe8ae1f3; separate PDF https://www.caa.gov.tw/FileAtt.ashx?id=36771&lang=1, 331704 bytes, SHA-256 3475106f7e1f831c5c047bd65bc57c99d354938d2a31991c173590cfaed1b6c8. Prior bounded airport-level research replay verified 39 cross-format values and three annual-monthly reconciliations for Hualien, RCYU. No source bytes newly acquired during this metadata registration; no combined artifact checksum. The exact archive edition is not asserted published at any earlier monthly date.",
+  "access_class": "open",
+  "modelling_layer": "other",
+  "intended_use": "Historical observed civil airport-wide flow metadata for a dated, source-only activity consumer. Preserve annual versus monthly period grain and source availability; do not treat annual plus monthly as additive. Not an event-time physical asset inventory, hazard, actual interruption attribution, insured exposure, TIV, premiums, policy coverage, claim, loss frequency or loss severity.",
+  "raw_artifact": null,
+  "derived_artifact": null,
+  "licensing": {
+    "status": "verified",
+    "spdx_expression": null,
+    "licence_name": "Taiwan Open Government Data License, version 1.0",
+    "terms_reference": "https://data.gov.tw/en/license",
+    "terms_reviewed_at": "2026-12-26T04:11:33Z",
+    "terms_version_or_date": "Open Government Data License version 1.0, CAA catalog and archive reviewed 2026-12-26",
+    "terms_content_sha256": null,
+    "commercial_use_status": "allowed",
+    "attribution_requirements": "Attribute Taiwan Civil Aviation Administration, Ministry of Transportation and Communications, civil air transport airport activity by airport, ROC113 annual edition; preserve the provider reference and license notice, identify any local transformations, and do not imply government endorsement. See https://data.gov.tw/dataset/31915 and https://data.gov.tw/license/ .",
+    "share_alike_or_derivative_requirements": "The version 1.0 license permits use including commercial adaptation with required attribution and is compatible with CC BY 4.0; do not treat this compatibility as a blanket third-party licence or a repository raw approval.",
+    "notes": "The official catalog lists the dataset under government open data license version 1.0. This metadata-only review is limited to historical civil activity publication and prior bounded source receipts; no rights transfer to other products, raw copies, model inputs or independent physical assets."
+  },
+  "redistribution": {
+    "status": "allowed",
+    "scope": "metadata_only",
+    "conditions": "This new canonical source registration authorizes metadata only. The exact earlier separately retained XLS/PDF are identified for reproduction, not newly redistributed or approved for raw/derived publication by this manifest. No broad raw-sample or model approval."
+  },
+  "privacy": {
+    "personal_data_status": "none",
+    "confidential_or_proprietary_status": "none",
+    "notes": "The reviewed source scope is published civil airport-wide aggregate counts/tonnes, not identities, passenger-level records, flight-level schedules, private infrastructure details or insured portfolios."
+  },
+  "spatial": {
+    "crs": null,
+    "extent": "Taiwan civil airports; prior bounded research observation for Hualien airport RCYU only, no location coordinates or physical geometry admission."
+  },
+  "temporal": {
+    "extent": "ROC113 calendar 2024, twelve monthly flows and published annual total; archive date 2025-02-04, precise publication time not established. Earlier monthly editions not verified; annual-edition values remain unknown as of earlier cutoffs."
+  },
+  "variables_and_units": [
+    {
+      "name": "aircraft movements",
+      "unit": "count",
+      "description": "Operational aircraft movements in period, not ground taxi movements, individual craft identity or losses."
+    },
+    {
+      "name": "passenger movements",
+      "unit": "count",
+      "description": "Airport aggregate passenger movements, not unique persons, exposure stock or policy counts."
+    },
+    {
+      "name": "freight",
+      "unit": "metric tonnes",
+      "description": "Operational period freight flow. Preserve exact spreadsheet precision and PDF display rounding; no inferred economic value or loss."
+    }
+  ],
+  "transformation": null,
+  "review": {
+    "status": "approved_metadata_only",
+    "reviewed_at": "2026-12-26T04:11:33Z",
+    "reviewer": "OpenCatastrophe source audit",
+    "notes": "Canonical metadata only. Internal dataset_id is the registry source identity, not an externally allocated provider record ID. Two original source receipts remain independently bound; no single raw_artifact/derived_artifact identity claimed. Existing historical annual/monthly observations are not overwritten or newly acquired during this review; no new database insert, raw persistence, physical identity or model admission."
+  }
+}
