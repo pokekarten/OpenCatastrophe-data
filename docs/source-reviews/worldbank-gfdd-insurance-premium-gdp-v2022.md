@@ -18,7 +18,7 @@ research input, not an insured asset or direct risk-model parameter.
 The exact two previously collected response fixtures are routed through
 the existing GFDD parser into separate source-sample review candidates.
 This establishes an explicit product identity distinct from GDP/WDI.
-No source registration or sample has yet been written to the database
+As of this review, no source registration or sample has been written to the database
 under this manifest.
 
 ## Source scope and exact receipts
@@ -40,7 +40,7 @@ and [nonlife](https://databank.worldbank.org/metadataglossary/global-financial-d
 glossaries credit Swiss Re Sigma reports and GDP from WDI. Attribute the
 World Bank GFDD and those original contributors, indicate transformations
 and observe the World Bank [terms](https://data.worldbank.org/summary-terms-of-use).
-No right to separately acquired Sigma reports or WDI data is inferred.
+As of this review, no right to separately acquired Sigma reports or WDI data is inferred.
 
 This canonical manifest clears **metadata only**. It deliberately has no
 single raw/derived artifact identity for the two separate responses.
