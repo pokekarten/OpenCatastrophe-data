@@ -62,6 +62,7 @@ class SampleCandidateAuditTests(unittest.TestCase):
         expected_blocked = {
             "eiopa.catastrophe-data-hub.exposure.2023-12-05",
             "eiopa.catastrophe-data-hub.historical-loss.2023-12-05",
+            "worldbank.gfdd.insurance-premium-gdp.v2022",
         }
         actual_eligible = {
             dataset_id
@@ -84,6 +85,17 @@ class SampleCandidateAuditTests(unittest.TestCase):
                 self.assertFalse(result.source_rights_eligible)
                 self.assertEqual(result.status, "blocked_by_source_contract")
                 self.assertIn("raw_redistribution_not_in_scope", result.source_blockers)
+
+    def test_gfdd_metadata_clearance_does_not_grant_broad_raw_scope(self) -> None:
+        gfdd = sample_audit.load_manifest(ROOT / "manifests/worldbank.gfdd.insurance-premium-gdp.v2022.json")
+        sample_audit.assert_public_asset_allowed(gfdd, "metadata")
+        result = sample_audit.audit_manifest(gfdd)
+        self.assertEqual(result.source_blockers, ("raw_redistribution_not_in_scope",))
+        self.assertFalse(result.source_rights_eligible)
+        self.assertFalse(result.existing_raw_publication_ready)
+        self.assertEqual(gfdd["review"]["status"], "approved_metadata_only")
+        self.assertIsNone(gfdd["raw_artifact"])
+        self.assertIsNone(gfdd["derived_artifact"])
 
     def test_current_metadata_only_registry_never_reports_existing_raw_publication_ready(self) -> None:
         for result in sample_audit.audit_manifest_directory():

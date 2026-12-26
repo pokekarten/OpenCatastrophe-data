@@ -38,4 +38,6 @@ Current accepted reviews:
 - `eiopa-catastrophe-data-hub-2023.md` — supports separate metadata-only EIOPA insured-exposure and historical incurred-loss admissions; raw/derived workbook redistribution remains blocked pending exact-file rights review.
 - `google-open-buildings-v3.md` — supports the metadata-only Google Open Buildings v3 exposure-geometry admission under the selected CC BY 4.0 reuse path.
 
+- `worldbank-gfdd-insurance-premium-gdp-v2022.md` — supports metadata-only GFDD historical national premium/GDP product identity; existing exact response research candidates, broad raw scope blocked.
+
 A source review never broadens the machine-readable manifest scope by itself.
