@@ -1,0 +1,25 @@
+{
+  "schema": "globus-wdi-country-reference-v0",
+  "country": "Kenya",
+  "country_iso3": "KEN",
+  "join_key": {
+    "country_iso3": "KEN",
+    "year": "2020"
+  },
+  "population": {
+    "indicator": "SP.POP.TOTL",
+    "unit": "persons (indicator definition)",
+    "value": 52217334,
+    "missing": false,
+    "source_sha256": "de5077710f966dd8a9e8507a8183ec9eeadaaee1ddfc921419c82d4a646fe0da"
+  },
+  "gdp": {
+    "indicator": "NY.GDP.MKTP.CD",
+    "unit": "current US$ (indicator definition)",
+    "value": "100657505750.545",
+    "missing": false,
+    "source_sha256": "456ef22d516df3ebd33770c0f10fad06ddcdf77c5157b34674258256827e32a8"
+  },
+  "source_vintage": "2026-12-16",
+  "scope": "national annual reference only; not geolocated exposure, insured value, hazard or loss"
+}
