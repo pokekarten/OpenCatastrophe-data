@@ -96,6 +96,23 @@ class ProjectionFamilyGuardTests(unittest.TestCase):
             self.assertEqual(count, 1)
             self.assertTrue(any("aggregate digest mismatch" in e for e in errors))
 
+    def test_undata_brazil_roster_is_exact_immutable_research_aggregate(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self._root(temporary)
+            relative = "research_runners/undata_brazil_urban_rural_2020_v0.json"
+            receipt = (ROOT / relative).read_bytes()
+            p = root / relative
+            p.parent.mkdir(parents=True)
+            p.write_bytes(receipt)
+            self.assertEqual(guard.check_inventory(root), ([], 1))
+            data = json.loads(receipt)
+            data["areas"][0]["value_persons"] = "0"
+            for forged in (data, {"schema": data["schema"]}):
+                p.write_text(json.dumps(forged) + "\n", encoding="utf-8")
+                errors, count = guard.check_inventory(root)
+                self.assertEqual(count, 1)
+                self.assertTrue(any("aggregate digest mismatch" in e for e in errors))
+
     def test_named_download_receipt_rejects_fake_sha_or_disallowed_url(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = self._root(temporary)
