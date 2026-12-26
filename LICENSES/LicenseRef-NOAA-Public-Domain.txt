@@ -1,0 +1,14 @@
+NOAA U.S. federal agency data public-domain reference notice.
+
+The two preserved CO-OPS response bodies are federal NOAA/National Ocean
+Service data; NOAA-produced information is public domain except where noted.
+The response contains no third-party attribution or copyright restriction.
+Authoritative source-use information:
+https://oceanservice.noaa.gov/about/faq.html
+https://www.noaa.gov/office-education/outreach-communication/faq
+
+Credit NOAA National Ocean Service, Center for Operational Oceanographic
+Products and Services. No NOAA endorsement is implied. The exact response
+bodies are not modified; derived residuals and summaries are not official
+NOAA products. This reference notice does not grant rights beyond the
+source's actual public-domain status.
