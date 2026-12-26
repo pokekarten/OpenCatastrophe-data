@@ -1,0 +1,351 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+# SPDX-License-Identifier: Apache-2.0
+# Non-commercial research only. Never publish source bytes or map values.
+name: Globus Risk Map Source Intake
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/globus-riskmap-source-intake.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: globus-riskmap-intake-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - id: gem-hazard
+            url: "https://zenodo.org/records/20735384/files/gshm_v2026_1_vector.zip?download=1"
+            kind: zip
+            md5: "7470e54534f4a4307a7310aa766ab11b"
+            cap: 1200000000
+          - id: storm-geotiff
+            url: "https://zenodo.org/api/records/10931452"
+            kind: storm
+            md5: "92450d478ff80ec0a723a3a24bd3aaf0"
+            cap: 1500000000
+          - id: gar-exposure
+            url: "https://risk.preventionweb.net/download/GAR15_exposure_summary_g1513.zip"
+            kind: zip
+            md5: ""
+            cap: 150000000
+          - id: gar-aal
+            url: "https://risk.preventionweb.net/download/GAR15_risk_results_g156.zip"
+            kind: zip
+            md5: ""
+            cap: 300000000
+          - id: gar-flood-100
+            url: "https://risk.preventionweb.net/download/flood_100_g157.zip"
+            kind: zip
+            md5: ""
+            cap: 100000000
+          - id: gem-risk
+            url: "https://zenodo.org/api/records/20208597"
+            kind: catalogue
+            md5: ""
+            cap: 4000000
+          - id: gem-liquefaction
+            url: "https://zenodo.org/api/records/21650026"
+            kind: catalogue
+            md5: ""
+            cap: 4000000
+          - id: aqueduct
+            url: "https://datasets.wri.org/datasets/aqueduct-floods-hazard-maps"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: oxford-gri
+            url: "https://global.infrastructureresilience.org/downloads"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: gwis
+            url: "https://gwis.jrc.ec.europa.eu/apps/country.profile/downloads"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: gdo
+            url: "https://drought.emergency.copernicus.eu/"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: inform
+            url: "https://drmkc.jrc.ec.europa.eu/inform-index/INFORM-Risk/Results-and-data/moduleId/1782/id/469/controller/Admin/action/Results"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: thinkhazard
+            url: "https://gfdrr.github.io/thinkhazard/data-references/"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: rdl
+            url: "https://catalog.riskdatalibrary.org/"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: glofas
+            url: "https://global-flood.emergency.copernicus.eu/"
+            kind: catalogue
+            md5: ""
+            cap: 8000000
+          - id: gar-capital
+            url: "https://risk.preventionweb.net/download/Demographic_and_macroeconomic_g15196.zip"
+            kind: zip
+            md5: ""
+            cap: 30000000
+          - id: gar-earthquake-catalogue
+            url: "https://risk.preventionweb.net/download/Earthquake_catalogue_g1544.zip"
+            kind: zip
+            md5: ""
+            cap: 5000000
+          - id: gar-cyclone-tracks
+            url: "https://risk.preventionweb.net/download/Tropical_Cyclones_tracks_g1543.zip"
+            kind: zip
+            md5: ""
+            cap: 5000000
+          - id: gar-volcano
+            url: "https://risk.preventionweb.net/download/Volcano_g1546.zip"
+            kind: zip
+            md5: ""
+            cap: 2000000
+          - id: gar-storm-surge
+            url: "https://risk.preventionweb.net/download/Storm_Surge_hazard_results_g15179.zip"
+            kind: zip
+            md5: ""
+            cap: 20000000
+          - id: gar-tsunami
+            url: "https://risk.preventionweb.net/download/Tsunami_hazard_results_g1545.zip"
+            kind: zip
+            md5: ""
+            cap: 15000000
+          - id: gar-flood-25
+            url: "https://risk.preventionweb.net/download/flood_25_g1510.zip"
+            kind: zip
+            md5: ""
+            cap: 100000000
+          - id: gar-flood-50
+            url: "https://risk.preventionweb.net/download/flood_50_g1511.zip"
+            kind: zip
+            md5: ""
+            cap: 100000000
+          - id: gar-flood-200
+            url: "https://risk.preventionweb.net/download/flood_200_g159.zip"
+            kind: zip
+            md5: ""
+            cap: 100000000
+          - id: gar-flood-500
+            url: "https://risk.preventionweb.net/download/flood_500_g1512.zip"
+            kind: zip
+            md5: ""
+            cap: 100000000
+          - id: gar-flood-1000
+            url: "https://risk.preventionweb.net/download/flood_1000_g158.zip"
+            kind: zip
+            md5: ""
+            cap: 120000000
+          - id: gar-cyclone-50
+            url: "https://risk.preventionweb.net/download/Cyclonic%20wind_RT50years_g155.zip"
+            kind: zip
+            md5: ""
+            cap: 10000000
+          - id: gar-cyclone-100
+            url: "https://risk.preventionweb.net/download/Cyclonic%20wind_RT100years_g152.zip"
+            kind: zip
+            md5: ""
+            cap: 10000000
+          - id: gar-cyclone-250
+            url: "https://risk.preventionweb.net/download/Cyclonic%20wind_RT250years_g153.zip"
+            kind: zip
+            md5: ""
+            cap: 10000000
+          - id: gar-cyclone-500
+            url: "https://risk.preventionweb.net/download/Cyclonic%20wind_RT500years_g154.zip"
+            kind: zip
+            md5: ""
+            cap: 10000000
+          - id: gar-cyclone-1000
+            url: "https://risk.preventionweb.net/download/Cyclonic%20wind_RT1000years_g151.zip"
+            kind: zip
+            md5: ""
+            cap: 10000000
+          - id: gar-pga-250
+            url: "https://risk.preventionweb.net/download/Seismic%20hazard_PGA_RT250years_g1534.zip"
+            kind: zip
+            md5: ""
+            cap: 130000000
+          - id: gar-pga-475
+            url: "https://risk.preventionweb.net/download/Seismic%20hazard_PGA_RT475years_g1537.zip"
+            kind: zip
+            md5: ""
+            cap: 130000000
+          - id: gar-pga-975
+            url: "https://risk.preventionweb.net/download/Seismic%20hazard_PGA_RT975years_g1530.zip"
+            kind: zip
+            md5: ""
+            cap: 130000000
+          - id: gar-pga-1500
+            url: "https://risk.preventionweb.net/download/Seismic%20hazard_PGA_RT1500years_g1538.zip"
+            kind: zip
+            md5: ""
+            cap: 130000000
+          - id: gar-pga-2475
+            url: "https://risk.preventionweb.net/download/Seismic%20hazard_PGA_RT2475years_g1535.zip"
+            kind: zip
+            md5: ""
+            cap: 130000000
+    steps:
+      - name: Bounded provider retrieval (no persisted originals)
+        env:
+          SOURCE_ID: ${{ matrix.id }}
+          SOURCE_URL: ${{ matrix.url }}
+          SOURCE_KIND: ${{ matrix.kind }}
+          EXPECTED_MD5: ${{ matrix.md5 }}
+          BYTE_CAP: ${{ matrix.cap }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import http.client
+          import time
+          import urllib.error
+          import json
+          import os
+          import pathlib
+          import tempfile
+          import urllib.request
+          import zipfile
+          from urllib.parse import urlsplit
+
+          source = os.environ["SOURCE_ID"]
+          kind = os.environ["SOURCE_KIND"]
+          url = os.environ["SOURCE_URL"]
+          cap = int(os.environ["BYTE_CAP"])
+          expected = os.environ["EXPECTED_MD5"]
+          # Fixed publisher origins only; no credentials, no arbitrary inputs.
+          class SameHostHTTPS(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  old, new = urlsplit(req.full_url), urlsplit(newurl)
+                  if new.scheme != "https" or old.hostname != new.hostname:
+                      raise ValueError("cross-host or non-HTTPS redirect: review required")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          opener = urllib.request.build_opener(SameHostHTTPS())
+          def fetch_once(url, target, cap):
+              if urlsplit(url).scheme != "https":
+                  raise ValueError("HTTPS required")
+              sha, md5, size = hashlib.sha256(), hashlib.md5(), 0
+              req = urllib.request.Request(url, headers={"User-Agent": "Globus-research-source-intake/0.1"})
+              with opener.open(req, timeout=45) as response, target.open("wb") as out:
+                  if response.status != 200:
+                      raise ValueError("not a complete HTTP 200 response")
+                  length = response.headers.get("Content-Length")
+                  if length is not None and int(length) > cap:
+                      raise ValueError("provider file exceeds byte cap")
+                  while chunk := response.read(1024 * 1024):
+                      size += len(chunk)
+                      if size > cap:
+                          raise ValueError("stream exceeds byte cap")
+                      sha.update(chunk)
+                      md5.update(chunk)
+                      out.write(chunk)
+                  if length is not None and size != int(length):
+                      raise ValueError("incomplete response")
+              if size == 0:
+                  raise ValueError("empty source response")
+              return {"bytes": size, "sha256": sha.hexdigest(), "md5": md5.hexdigest()}
+
+          def fetch(url, target, cap):
+              # Retry transport failures only. A changed checksum, unsafe
+              # redirect, permission error or size violation never retries.
+              for attempt in range(3):
+                  try:
+                      return fetch_once(url, target, cap)
+                  except urllib.error.HTTPError as exc:
+                      if exc.code not in {408, 429, 500, 502, 503, 504} or attempt == 2:
+                          raise
+                  except (urllib.error.URLError, TimeoutError,
+                          http.client.RemoteDisconnected, http.client.IncompleteRead,
+                          ConnectionResetError):
+                      if attempt == 2:
+                          raise
+                  time.sleep(2 ** (attempt + 1))
+
+          # Previously received archive hashes pin replay identity, not
+          # publisher attestations or scientific admission.
+          previous_sha = {
+              "gar-aal": "b3b626f82fc455dae8aa1f6d2318d31f3d5d1b7bfa26fdcfd18494c9a3049a08",
+              "gar-exposure": "b298ad3d86694db8cea635effeccce7e30eb1f4d0f288179c6e68aa2cc878e72",
+              "gar-flood-100": "32de5126b07ffbf8cdd8a9b7b60aa4ddbd59dc0d2743a1aa1708eb75719a442a",
+              "gem-hazard": "a98dacde3301a982005bfded0e07d7c918192f73161b3d65b44ecb94d3781583",
+          }
+
+          with tempfile.TemporaryDirectory(prefix="globus-riskmap-") as tmp:
+              target = pathlib.Path(tmp) / "source"
+              if kind == "storm":
+                  # Upstream is CC0; check the exact derived Zenodo record's
+                  # licence before downloading the 1.1 GB archive.
+                  fetch(url, target, 4_000_000)
+                  record = json.loads(target.read_bytes())
+                  metadata = record.get("metadata", {})
+                  allowed = {"cc0-1.0", "cc-by-4.0", "cc-by-sa-4.0", "cc-by-nc-4.0", "cc-by-nc-sa-4.0"}
+                  legacy = metadata.get("license")
+                  rights = metadata.get("rights", [])
+                  ids = []
+                  if isinstance(legacy, dict) and isinstance(legacy.get("id"), str):
+                      ids.append(legacy["id"].lower())
+                  if isinstance(rights, list):
+                      ids.extend(r["id"].lower() for r in rights
+                                 if isinstance(r, dict) and isinstance(r.get("id"), str))
+                  # Conflicting or unknown IDs must remain blocked.
+                  license_id = ids[0] if ids and len(set(ids)) == 1 else None
+                  if license_id not in allowed:
+                      print(json.dumps({"source": source, "status": "LICENCE_REVIEW_REQUIRED",
+                                        "recognized_license_id_count": sum(i in allowed for i in ids),
+                                        "license_id_count": len(ids),
+                                        "model_input_approved": False}))
+                      raise SystemExit(0)
+                  candidates = [f for f in record.get("files", [])
+                                if f.get("key") == "STORM_FIXED_RETURN_PERIODS.zip"]
+                  if len(candidates) != 1 or candidates[0].get("checksum") != "md5:" + expected:
+                      raise ValueError("unexpected STORM file identity")
+                  url = "https://zenodo.org/records/10931452/files/STORM_FIXED_RETURN_PERIODS.zip?download=1"
+                  kind = "zip"
+              receipt = fetch(url, target, cap)
+              if kind == "zip":
+                  if source in previous_sha and receipt["sha256"] != previous_sha[source]:
+                      raise ValueError("previous research receipt SHA-256 mismatch")
+                  if expected and receipt["md5"] != expected:
+                      raise ValueError("publisher MD5 mismatch")
+                  if not zipfile.is_zipfile(target):
+                      raise ValueError("not a ZIP archive")
+                  with zipfile.ZipFile(target) as z:
+                      from collections import Counter
+                      members = z.infolist()
+                      receipt["zip_members"] = len(members)
+                      # Only format counts, no source filenames or data values.
+                      known = {".shp", ".shx", ".dbf", ".prj", ".tif", ".tiff",
+                               ".adf", ".asc", ".csv", ".nc", ".gpkg", ".zip", ".txt"}
+                      receipt["member_format_counts"] = dict(Counter(
+                          pathlib.PurePosixPath(m.filename).suffix.lower()
+                          if pathlib.PurePosixPath(m.filename).suffix.lower() in known
+                          else "other" for m in members if not m.is_dir()))
+                      receipt["uncompressed_bytes_declared"] = sum(m.file_size for m in members)
+                      receipt["archive_content_validated"] = False
+                      if not receipt["zip_members"]:
+                          raise ValueError("empty ZIP directory")
+                  status = "ARCHIVE_RECEIVED_RESEARCH_ONLY"
+              else:
+                  status = "CATALOGUE_RESPONSE_ONLY"
+              print(json.dumps({"source": source, "status": status, **receipt,
+                                "publisher_checksum_checked": bool(expected and kind == "zip"),
+                                "previous_receipt_sha256_checked": source in previous_sha and kind == "zip",
+                                "model_input_approved": False,
+                                "source_bytes_persisted": False}, sort_keys=True))
+          PY
