@@ -62,6 +62,8 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
         "WINDSTORM_WHOLE_CHAIN_SCREEN_V1",
     PurePosixPath("research/observations/climk_gunter_date_resolution_reference.json"):
         "CLIMK_GUNTER_DATE_RESOLUTION_REFERENCE_V1",
+    PurePosixPath("research/observations/cwon_produced_capital_2020_current_usd_v0.json"):
+        "cwon-produced-capital-country-roster-v0",
     PurePosixPath("research/observations/wind_sources_downloads_20261115.json"):
         "__SOURCE_DOWNLOAD_RECEIPT_ROWS__",
     PurePosixPath("research/observations/xws_downloads_20261115.json"):
