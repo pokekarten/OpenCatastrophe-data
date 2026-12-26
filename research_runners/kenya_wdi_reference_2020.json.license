@@ -1,0 +1,5 @@
+SPDX-FileCopyrightText: World Bank and named data providers (United Nations, national statistical offices, Eurostat, national statistical organizations or central banks, OECD)
+SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors (derived aggregate projection)
+SPDX-License-Identifier: CC-BY-4.0
+
+Derived from World Bank, World Development Indicators, population (SP.POP.TOTL) and GDP (current US$) (NY.GDP.MKTP.CD), Kenya, 2020, accessed 2026-12-25. Attribution and additional terms: https://data.worldbank.org/summary-terms-of-use and https://datacatalog.worldbank.org/public-licenses.
