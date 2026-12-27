@@ -1,0 +1,1092 @@
+{
+  "schema": "cwon-produced-capital-country-roster-v0",
+  "source": {
+    "dataset_id": "0042066",
+    "release": "Changing Wealth of Nations 2024",
+    "workbook_release_date": "2024-10-08",
+    "catalog_artifact_updated": "2025-01-22",
+    "catalog_metadata_updated": "2025-01-23",
+    "file_name": "CWON 2024 Country Tool 012225.xlsx",
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published-v2/0042066/9/DR0084043/CWON%202024%20Country%20Tool%20012225.xlsx",
+    "catalog_url": "https://datacatalog.worldbank.org/search/dataset/0042066/wealth-accounting",
+    "bytes": 4550824,
+    "sha256": "b0e03e865c18783ec1ace8313ad201b5f4b54c5574b6a93260ab7daff32a2278",
+    "license": "CC-BY-4.0",
+    "attribution": "World Bank, Changing Wealth of Nations 2024",
+    "worksheet": "country",
+    "workbook_field": "pk_cd",
+    "workbook_codebook_series": "NW.PCA.TO.IN.CD",
+    "workbook_codebook_name": "Produced capital, including urban land (current US$)",
+    "unit": "current US$"
+  },
+  "period": 2020,
+  "scope": "The 151 national World Bank economy rows in the workbook country sheet. Regional/income aggregates are not included.",
+  "interpretation": "National produced-capital stock including urban land. This is a wealth-accounting valuation, not insured value, total insured value, policy coverage, or a model-derived exposure.",
+  "source_value_semantics": "The workbook country-sheet unit column labels torn_real_pk as real chained 2019 US$; this export instead selects the separate pk_cd field, which the workbook codebook maps to NW.PCA.TO.IN.CD in current US$.",
+  "coverage": {
+    "workbook_country_rows_2020": 151,
+    "observed": 151,
+    "source_explicit_null": 0,
+    "numeric_zero": 0,
+    "omitted_within_workbook_roster": 0
+  },
+  "observations": [
+    {
+      "country_code": "AGO",
+      "country_name": "Angola",
+      "year": 2020,
+      "value_usd": "140009047037.496",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ALB",
+      "country_name": "Albania",
+      "year": 2020,
+      "value_usd": "24841992952.3571",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ARE",
+      "country_name": "United Arab Emirates",
+      "year": 2020,
+      "value_usd": "436677964390.43",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ARG",
+      "country_name": "Argentina",
+      "year": 2020,
+      "value_usd": "847346992331.97",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ARM",
+      "country_name": "Armenia",
+      "year": 2020,
+      "value_usd": "24747432990.8908",
+      "availability": "observed"
+    },
+    {
+      "country_code": "AUS",
+      "country_name": "Australia",
+      "year": 2020,
+      "value_usd": "8787192936321.34",
+      "availability": "observed"
+    },
+    {
+      "country_code": "AUT",
+      "country_name": "Austria",
+      "year": 2020,
+      "value_usd": "1695976760819.6",
+      "availability": "observed"
+    },
+    {
+      "country_code": "AZE",
+      "country_name": "Azerbaijan",
+      "year": 2020,
+      "value_usd": "48732748555.8638",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BDI",
+      "country_name": "Burundi",
+      "year": 2020,
+      "value_usd": "3293691137.55934",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BEL",
+      "country_name": "Belgium",
+      "year": 2020,
+      "value_usd": "1692043079580.33",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BEN",
+      "country_name": "Benin",
+      "year": 2020,
+      "value_usd": "14120059393.3466",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BFA",
+      "country_name": "Burkina Faso",
+      "year": 2020,
+      "value_usd": "10279385448.8966",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BGD",
+      "country_name": "Bangladesh",
+      "year": 2020,
+      "value_usd": "291127899152.011",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BGR",
+      "country_name": "Bulgaria",
+      "year": 2020,
+      "value_usd": "66911547549.6288",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BHR",
+      "country_name": "Bahrain",
+      "year": 2020,
+      "value_usd": "55441676424.8989",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BIH",
+      "country_name": "Bosnia and Herzegovina",
+      "year": 2020,
+      "value_usd": "16383026955.327",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BLR",
+      "country_name": "Belarus",
+      "year": 2020,
+      "value_usd": "133888124018.369",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BLZ",
+      "country_name": "Belize",
+      "year": 2020,
+      "value_usd": "2930530728.94842",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BOL",
+      "country_name": "Bolivia",
+      "year": 2020,
+      "value_usd": "31028317785.8724",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BRA",
+      "country_name": "Brazil",
+      "year": 2020,
+      "value_usd": "2493390852686.1",
+      "availability": "observed"
+    },
+    {
+      "country_code": "BWA",
+      "country_name": "Botswana",
+      "year": 2020,
+      "value_usd": "25786132382.7805",
+      "availability": "observed"
+    },
+    {
+      "country_code": "CAF",
+      "country_name": "Central African Republic",
+      "year": 2020,
+      "value_usd": "5668712265.65638",
+      "availability": "observed"
+    },
+    {
+      "country_code": "CAN",
+      "country_name": "Canada",
+      "year": 2020,
+      "value_usd": "7362567379969.54",
+      "availability": "observed"
+    },
+    {
+      "country_code": "CHE",
+      "country_name": "Switzerland",
+      "year": 2020,
+      "value_usd": "3591485222101.4",
+      "availability": "observed"
+    },
+    {
+      "country_code": "CHL",
+      "country_name": "Chile",
+      "year": 2020,
+      "value_usd": "445305025751.342",
+      "availability": "observed"
+    },
+    {
+      "country_code": "CHN",
+      "country_name": "China",
+      "year": 2020,
+      "value_usd": "27857649455985.5",
+      "availability": "observed"
+    },
+    {
+      "country_code": "CIV",
+      "country_name": "Cote d'Ivoire",
+      "year": 2020,
+      "value_usd": "42420223703.3911",
+      "availability": "observed"
+    },
+    {
+      "country_code": "CMR",
+      "country_name": "Cameroon",
+      "year": 2020,
+      "value_usd": "44877904883.8936",
+      "availability": "observed"
+    },
+    {
+      "country_code": "COD",
+      "country_name": "Congo, Dem Rep",
+      "year": 2020,
+      "value_usd": "85408869293.6272",
+      "availability": "observed"
+    },
+    {
+      "country_code": "COG",
+      "country_name": "Congo, Rep",
+      "year": 2020,
+      "value_usd": "50337883071.4838",
+      "availability": "observed"
+    },
+    {
+      "country_code": "COL",
+      "country_name": "Colombia",
+      "year": 2020,
+      "value_usd": "591941561723.928",
+      "availability": "observed"
+    },
+    {
+      "country_code": "COM",
+      "country_name": "Comoros",
+      "year": 2020,
+      "value_usd": "2026490031.3669",
+      "availability": "observed"
+    },
+    {
+      "country_code": "CRI",
+      "country_name": "Costa Rica",
+      "year": 2020,
+      "value_usd": "95071600874.9584",
+      "availability": "observed"
+    },
+    {
+      "country_code": "CZE",
+      "country_name": "Czech Republic",
+      "year": 2020,
+      "value_usd": "665135066664.668",
+      "availability": "observed"
+    },
+    {
+      "country_code": "DEU",
+      "country_name": "Germany",
+      "year": 2020,
+      "value_usd": "17342583486987.4",
+      "availability": "observed"
+    },
+    {
+      "country_code": "DJI",
+      "country_name": "Djibouti",
+      "year": 2020,
+      "value_usd": "3795060977.8787",
+      "availability": "observed"
+    },
+    {
+      "country_code": "DNK",
+      "country_name": "Denmark",
+      "year": 2020,
+      "value_usd": "1402694318348.33",
+      "availability": "observed"
+    },
+    {
+      "country_code": "DOM",
+      "country_name": "Dominican Republic",
+      "year": 2020,
+      "value_usd": "107164143970.399",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ECU",
+      "country_name": "Ecuador",
+      "year": 2020,
+      "value_usd": "180401831190.456",
+      "availability": "observed"
+    },
+    {
+      "country_code": "EGY",
+      "country_name": "Egypt, Arab Rep",
+      "year": 2020,
+      "value_usd": "154152407563.565",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ESP",
+      "country_name": "Spain",
+      "year": 2020,
+      "value_usd": "3297080844783.4",
+      "availability": "observed"
+    },
+    {
+      "country_code": "EST",
+      "country_name": "Estonia",
+      "year": 2020,
+      "value_usd": "73353135534.0871",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ETH",
+      "country_name": "Ethiopia",
+      "year": 2020,
+      "value_usd": "83368656372.7218",
+      "availability": "observed"
+    },
+    {
+      "country_code": "FIN",
+      "country_name": "Finland",
+      "year": 2020,
+      "value_usd": "1316278041815.07",
+      "availability": "observed"
+    },
+    {
+      "country_code": "FRA",
+      "country_name": "France",
+      "year": 2020,
+      "value_usd": "11773984157434.9",
+      "availability": "observed"
+    },
+    {
+      "country_code": "GAB",
+      "country_name": "Gabon",
+      "year": 2020,
+      "value_usd": "26298004486.5404",
+      "availability": "observed"
+    },
+    {
+      "country_code": "GBR",
+      "country_name": "United Kingdom",
+      "year": 2020,
+      "value_usd": "7433161458367.44",
+      "availability": "observed"
+    },
+    {
+      "country_code": "GEO",
+      "country_name": "Georgia",
+      "year": 2020,
+      "value_usd": "18660784010.6402",
+      "availability": "observed"
+    },
+    {
+      "country_code": "GHA",
+      "country_name": "Ghana",
+      "year": 2020,
+      "value_usd": "94202881691.1828",
+      "availability": "observed"
+    },
+    {
+      "country_code": "GIN",
+      "country_name": "Guinea",
+      "year": 2020,
+      "value_usd": "14089753392.6067",
+      "availability": "observed"
+    },
+    {
+      "country_code": "GMB",
+      "country_name": "Gambia, The",
+      "year": 2020,
+      "value_usd": "2046531847.26318",
+      "availability": "observed"
+    },
+    {
+      "country_code": "GNB",
+      "country_name": "Guinea-Bissau",
+      "year": 2020,
+      "value_usd": "1012303563.41868",
+      "availability": "observed"
+    },
+    {
+      "country_code": "GRC",
+      "country_name": "Greece",
+      "year": 2020,
+      "value_usd": "480741179308.1",
+      "availability": "observed"
+    },
+    {
+      "country_code": "GTM",
+      "country_name": "Guatemala",
+      "year": 2020,
+      "value_usd": "89776295089.6033",
+      "availability": "observed"
+    },
+    {
+      "country_code": "GUY",
+      "country_name": "Guyana",
+      "year": 2020,
+      "value_usd": "14342581305.7542",
+      "availability": "observed"
+    },
+    {
+      "country_code": "HND",
+      "country_name": "Honduras",
+      "year": 2020,
+      "value_usd": "27860349346.5302",
+      "availability": "observed"
+    },
+    {
+      "country_code": "HRV",
+      "country_name": "Croatia",
+      "year": 2020,
+      "value_usd": "96831902776.0389",
+      "availability": "observed"
+    },
+    {
+      "country_code": "HTI",
+      "country_name": "Haiti",
+      "year": 2020,
+      "value_usd": "22678733790.1731",
+      "availability": "observed"
+    },
+    {
+      "country_code": "HUN",
+      "country_name": "Hungary",
+      "year": 2020,
+      "value_usd": "285528137590.024",
+      "availability": "observed"
+    },
+    {
+      "country_code": "IDN",
+      "country_name": "Indonesia",
+      "year": 2020,
+      "value_usd": "1069309972376.28",
+      "availability": "observed"
+    },
+    {
+      "country_code": "IND",
+      "country_name": "India",
+      "year": 2020,
+      "value_usd": "2118621741783.62",
+      "availability": "observed"
+    },
+    {
+      "country_code": "IRL",
+      "country_name": "Ireland",
+      "year": 2020,
+      "value_usd": "816031896932.738",
+      "availability": "observed"
+    },
+    {
+      "country_code": "IRN",
+      "country_name": "Iran, Islamic Rep",
+      "year": 2020,
+      "value_usd": "749767251933.071",
+      "availability": "observed"
+    },
+    {
+      "country_code": "IRQ",
+      "country_name": "Iraq",
+      "year": 2020,
+      "value_usd": "163170464957.956",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ISL",
+      "country_name": "Iceland",
+      "year": 2020,
+      "value_usd": "147411703129.32",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ISR",
+      "country_name": "Israel",
+      "year": 2020,
+      "value_usd": "1168907143378.7",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ITA",
+      "country_name": "Italy",
+      "year": 2020,
+      "value_usd": "5365930260029.35",
+      "availability": "observed"
+    },
+    {
+      "country_code": "JAM",
+      "country_name": "Jamaica",
+      "year": 2020,
+      "value_usd": "64207825374.2654",
+      "availability": "observed"
+    },
+    {
+      "country_code": "JOR",
+      "country_name": "Jordan",
+      "year": 2020,
+      "value_usd": "49885209431.1978",
+      "availability": "observed"
+    },
+    {
+      "country_code": "JPN",
+      "country_name": "Japan",
+      "year": 2020,
+      "value_usd": "33373817613083",
+      "availability": "observed"
+    },
+    {
+      "country_code": "KAZ",
+      "country_name": "Kazakhstan",
+      "year": 2020,
+      "value_usd": "269880793215.909",
+      "availability": "observed"
+    },
+    {
+      "country_code": "KEN",
+      "country_name": "Kenya",
+      "year": 2020,
+      "value_usd": "64192641698.2329",
+      "availability": "observed"
+    },
+    {
+      "country_code": "KGZ",
+      "country_name": "Kyrgyz Republic",
+      "year": 2020,
+      "value_usd": "15055658417.3721",
+      "availability": "observed"
+    },
+    {
+      "country_code": "KHM",
+      "country_name": "Cambodia",
+      "year": 2020,
+      "value_usd": "17429295941.4915",
+      "availability": "observed"
+    },
+    {
+      "country_code": "KOR",
+      "country_name": "Korea, Rep",
+      "year": 2020,
+      "value_usd": "4503767671500.67",
+      "availability": "observed"
+    },
+    {
+      "country_code": "KWT",
+      "country_name": "Kuwait",
+      "year": 2020,
+      "value_usd": "109699121262.003",
+      "availability": "observed"
+    },
+    {
+      "country_code": "LAO",
+      "country_name": "Lao PDR",
+      "year": 2020,
+      "value_usd": "13786496769.8003",
+      "availability": "observed"
+    },
+    {
+      "country_code": "LBN",
+      "country_name": "Lebanon",
+      "year": 2020,
+      "value_usd": "60032180781.8727",
+      "availability": "observed"
+    },
+    {
+      "country_code": "LBR",
+      "country_name": "Liberia",
+      "year": 2020,
+      "value_usd": "5759325502.577",
+      "availability": "observed"
+    },
+    {
+      "country_code": "LCA",
+      "country_name": "St Lucia",
+      "year": 2020,
+      "value_usd": "5781907541.3191",
+      "availability": "observed"
+    },
+    {
+      "country_code": "LKA",
+      "country_name": "Sri Lanka",
+      "year": 2020,
+      "value_usd": "69427229902.8061",
+      "availability": "observed"
+    },
+    {
+      "country_code": "LSO",
+      "country_name": "Lesotho",
+      "year": 2020,
+      "value_usd": "3635860692.71231",
+      "availability": "observed"
+    },
+    {
+      "country_code": "LTU",
+      "country_name": "Lithuania",
+      "year": 2020,
+      "value_usd": "97389987015.7048",
+      "availability": "observed"
+    },
+    {
+      "country_code": "LUX",
+      "country_name": "Luxembourg",
+      "year": 2020,
+      "value_usd": "165238152216.251",
+      "availability": "observed"
+    },
+    {
+      "country_code": "LVA",
+      "country_name": "Latvia",
+      "year": 2020,
+      "value_usd": "112147065944.948",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MAR",
+      "country_name": "Morocco",
+      "year": 2020,
+      "value_usd": "127269508791.097",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MDA",
+      "country_name": "Moldova",
+      "year": 2020,
+      "value_usd": "30303700933.9559",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MDG",
+      "country_name": "Madagascar",
+      "year": 2020,
+      "value_usd": "16465559537.3867",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MDV",
+      "country_name": "Maldives",
+      "year": 2020,
+      "value_usd": "6773125339.28001",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MEX",
+      "country_name": "Mexico",
+      "year": 2020,
+      "value_usd": "2726094968906.91",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MKD",
+      "country_name": "North Macedonia",
+      "year": 2020,
+      "value_usd": "20292077527.4778",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MLI",
+      "country_name": "Mali",
+      "year": 2020,
+      "value_usd": "12473476737.3831",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MLT",
+      "country_name": "Malta",
+      "year": 2020,
+      "value_usd": "19704260141.2868",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MNE",
+      "country_name": "Montenegro",
+      "year": 2020,
+      "value_usd": "6982920600.90397",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MNG",
+      "country_name": "Mongolia",
+      "year": 2020,
+      "value_usd": "13752047979.7631",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MOZ",
+      "country_name": "Mozambique",
+      "year": 2020,
+      "value_usd": "19195093412.3372",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MRT",
+      "country_name": "Mauritania",
+      "year": 2020,
+      "value_usd": "16246122869.0311",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MUS",
+      "country_name": "Mauritius",
+      "year": 2020,
+      "value_usd": "17949735325.9583",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MWI",
+      "country_name": "Malawi",
+      "year": 2020,
+      "value_usd": "6126339274.88151",
+      "availability": "observed"
+    },
+    {
+      "country_code": "MYS",
+      "country_name": "Malaysia",
+      "year": 2020,
+      "value_usd": "294947661165.982",
+      "availability": "observed"
+    },
+    {
+      "country_code": "NAM",
+      "country_name": "Namibia",
+      "year": 2020,
+      "value_usd": "12470658044.7115",
+      "availability": "observed"
+    },
+    {
+      "country_code": "NER",
+      "country_name": "Niger",
+      "year": 2020,
+      "value_usd": "20149152378.8227",
+      "availability": "observed"
+    },
+    {
+      "country_code": "NGA",
+      "country_name": "Nigeria",
+      "year": 2020,
+      "value_usd": "1282312323533.17",
+      "availability": "observed"
+    },
+    {
+      "country_code": "NIC",
+      "country_name": "Nicaragua",
+      "year": 2020,
+      "value_usd": "23522975120.8103",
+      "availability": "observed"
+    },
+    {
+      "country_code": "NLD",
+      "country_name": "Netherlands",
+      "year": 2020,
+      "value_usd": "2894968512343.91",
+      "availability": "observed"
+    },
+    {
+      "country_code": "NOR",
+      "country_name": "Norway",
+      "year": 2020,
+      "value_usd": "2184367202741.66",
+      "availability": "observed"
+    },
+    {
+      "country_code": "NPL",
+      "country_name": "Nepal",
+      "year": 2020,
+      "value_usd": "31374747084.9085",
+      "availability": "observed"
+    },
+    {
+      "country_code": "NZL",
+      "country_name": "New Zealand",
+      "year": 2020,
+      "value_usd": "1240918833561.05",
+      "availability": "observed"
+    },
+    {
+      "country_code": "OMN",
+      "country_name": "Oman",
+      "year": 2020,
+      "value_usd": "68357779309.1913",
+      "availability": "observed"
+    },
+    {
+      "country_code": "PAK",
+      "country_name": "Pakistan",
+      "year": 2020,
+      "value_usd": "115893034085.08",
+      "availability": "observed"
+    },
+    {
+      "country_code": "PAN",
+      "country_name": "Panama",
+      "year": 2020,
+      "value_usd": "123884232491.753",
+      "availability": "observed"
+    },
+    {
+      "country_code": "PER",
+      "country_name": "Peru",
+      "year": 2020,
+      "value_usd": "294646865256.765",
+      "availability": "observed"
+    },
+    {
+      "country_code": "PHL",
+      "country_name": "Philippines",
+      "year": 2020,
+      "value_usd": "301646747536.028",
+      "availability": "observed"
+    },
+    {
+      "country_code": "PNG",
+      "country_name": "Papua New Guinea",
+      "year": 2020,
+      "value_usd": "54175990301.3745",
+      "availability": "observed"
+    },
+    {
+      "country_code": "POL",
+      "country_name": "Poland",
+      "year": 2020,
+      "value_usd": "704550155623.007",
+      "availability": "observed"
+    },
+    {
+      "country_code": "PRT",
+      "country_name": "Portugal",
+      "year": 2020,
+      "value_usd": "526313206405.34",
+      "availability": "observed"
+    },
+    {
+      "country_code": "PRY",
+      "country_name": "Paraguay",
+      "year": 2020,
+      "value_usd": "67517905020.0249",
+      "availability": "observed"
+    },
+    {
+      "country_code": "QAT",
+      "country_name": "Qatar",
+      "year": 2020,
+      "value_usd": "231705413793.009",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ROU",
+      "country_name": "Romania",
+      "year": 2020,
+      "value_usd": "241743928718.837",
+      "availability": "observed"
+    },
+    {
+      "country_code": "RUS",
+      "country_name": "Russian Federation",
+      "year": 2020,
+      "value_usd": "5352846151003.54",
+      "availability": "observed"
+    },
+    {
+      "country_code": "RWA",
+      "country_name": "Rwanda",
+      "year": 2020,
+      "value_usd": "11174311894.2529",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SAU",
+      "country_name": "Saudi Arabia",
+      "year": 2020,
+      "value_usd": "670829063209.631",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SDN",
+      "country_name": "Sudan",
+      "year": 2020,
+      "value_usd": "19446006789.4844",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SEN",
+      "country_name": "Senegal",
+      "year": 2020,
+      "value_usd": "29967186083.2082",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SGP",
+      "country_name": "Singapore",
+      "year": 2020,
+      "value_usd": "592580879941.757",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SLB",
+      "country_name": "Solomon Islands",
+      "year": 2020,
+      "value_usd": "3190303901.06588",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SLE",
+      "country_name": "Sierra Leone",
+      "year": 2020,
+      "value_usd": "4304444627.05009",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SLV",
+      "country_name": "El Salvador",
+      "year": 2020,
+      "value_usd": "22131319678.6776",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SRB",
+      "country_name": "Serbia",
+      "year": 2020,
+      "value_usd": "84652572394.8962",
+      "availability": "observed"
+    },
+    {
+      "country_code": "STP",
+      "country_name": "Sao Tome and Principe",
+      "year": 2020,
+      "value_usd": "813935168.909683",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SUR",
+      "country_name": "Suriname",
+      "year": 2020,
+      "value_usd": "6381956618.90122",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SVK",
+      "country_name": "Slovak Republic",
+      "year": 2020,
+      "value_usd": "194446445754.357",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SVN",
+      "country_name": "Slovenia",
+      "year": 2020,
+      "value_usd": "112710844399.204",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SWE",
+      "country_name": "Sweden",
+      "year": 2020,
+      "value_usd": "2891976857924.64",
+      "availability": "observed"
+    },
+    {
+      "country_code": "SWZ",
+      "country_name": "Eswatini",
+      "year": 2020,
+      "value_usd": "4484614858.16588",
+      "availability": "observed"
+    },
+    {
+      "country_code": "TCD",
+      "country_name": "Chad",
+      "year": 2020,
+      "value_usd": "9638845708.72711",
+      "availability": "observed"
+    },
+    {
+      "country_code": "TGO",
+      "country_name": "Togo",
+      "year": 2020,
+      "value_usd": "7704064562.62232",
+      "availability": "observed"
+    },
+    {
+      "country_code": "THA",
+      "country_name": "Thailand",
+      "year": 2020,
+      "value_usd": "498128018745.091",
+      "availability": "observed"
+    },
+    {
+      "country_code": "TJK",
+      "country_name": "Tajikistan",
+      "year": 2020,
+      "value_usd": "53693597465.9003",
+      "availability": "observed"
+    },
+    {
+      "country_code": "TTO",
+      "country_name": "Trinidad and Tobago",
+      "year": 2020,
+      "value_usd": "20836104720.8161",
+      "availability": "observed"
+    },
+    {
+      "country_code": "TUN",
+      "country_name": "Tunisia",
+      "year": 2020,
+      "value_usd": "56317353184.8023",
+      "availability": "observed"
+    },
+    {
+      "country_code": "TUR",
+      "country_name": "Turkey",
+      "year": 2020,
+      "value_usd": "701137519575.72",
+      "availability": "observed"
+    },
+    {
+      "country_code": "TZA",
+      "country_name": "Tanzania",
+      "year": 2020,
+      "value_usd": "114784339412.445",
+      "availability": "observed"
+    },
+    {
+      "country_code": "UGA",
+      "country_name": "Uganda",
+      "year": 2020,
+      "value_usd": "40651922057.7846",
+      "availability": "observed"
+    },
+    {
+      "country_code": "UKR",
+      "country_name": "Ukraine",
+      "year": 2020,
+      "value_usd": "331154023059.96",
+      "availability": "observed"
+    },
+    {
+      "country_code": "URY",
+      "country_name": "Uruguay",
+      "year": 2020,
+      "value_usd": "156847059949.239",
+      "availability": "observed"
+    },
+    {
+      "country_code": "USA",
+      "country_name": "United States",
+      "year": 2020,
+      "value_usd": "95776681675539.4",
+      "availability": "observed"
+    },
+    {
+      "country_code": "VNM",
+      "country_name": "Vietnam",
+      "year": 2020,
+      "value_usd": "179934278984.717",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ZAF",
+      "country_name": "South Africa",
+      "year": 2020,
+      "value_usd": "364128477918.768",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ZMB",
+      "country_name": "Zambia",
+      "year": 2020,
+      "value_usd": "40855331783.3848",
+      "availability": "observed"
+    },
+    {
+      "country_code": "ZWE",
+      "country_name": "Zimbabwe",
+      "year": 2020,
+      "value_usd": "16235494457.2154",
+      "availability": "observed"
+    }
+  ]
+}
