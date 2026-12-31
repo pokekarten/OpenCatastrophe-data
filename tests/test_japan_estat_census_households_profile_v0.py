@@ -28,3 +28,15 @@ class TestHouseholds(unittest.TestCase):
         self.assertEqual((p['source_rows'],p['geographic_roles'],p['numeric_cells'],p['dash_cells']),(19650,1965,183188,170512))
         self.assertEqual(p['kumamoto_prefecture_household_type_counts'][:3],(716740,706446,448341))
         self.assertFalse(p['model_input_approved'])
+    def test_unsupported_edition(self):
+        with self.assertRaisesRegex(ValueError,'unsupported'):
+            profile(Path('not-opened.xlsx'),year=2024)
+    @unittest.skipUnless(os.environ.get('OPENCAT_JAPAN_ESTAT_CENSUS_2025_ORIGINAL'),'public 2025 original not supplied')
+    def test_2025_original(self):
+        path=Path(os.environ['OPENCAT_JAPAN_ESTAT_CENSUS_2025_ORIGINAL'])
+        p=profile(path,year=2025)
+        self.assertEqual((p['source_rows'],p['geographic_roles'],p['numeric_cells'],p['dash_cells']),(19610,1961,184864,168116))
+        self.assertEqual(p['national_household_type_counts'][:3],(57181619,56373720,29713673))
+        self.assertEqual(p['kumamoto_prefecture_household_type_counts'][:5],(734612,721859,451715,11195,258042))
+        self.assertFalse(p['model_input_approved'])
+        with self.assertRaisesRegex(ValueError,'checksum'):profile(path,year=2020)
