@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 """Reconstruct JMA long-period classes from user-supplied original CSVs.
 
