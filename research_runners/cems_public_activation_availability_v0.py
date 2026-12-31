@@ -57,7 +57,7 @@ def review(path: Path, activation: str, expected_sha256: str):
     for aoi in aois:
         require(type(aoi) is dict and aoi.get("activationCode") == activation, "AOI owner")
         number = aoi.get("number")
-        require(type(number) is int and number > 0 and number not in aoi_ids, "unique AOI number")
+        require(type(number) is int and number >= 0 and number not in aoi_ids, "unique AOI number")
         aoi_ids.add(number)
         products = aoi.get("products")
         require(type(products) is list and len(products) <= 1000, "bounded products")
@@ -74,6 +74,7 @@ def review(path: Path, activation: str, expected_sha256: str):
             url = p.get("downloadPath")
             stats = p.get("stats")
             require(type(url) is str and (stats is None or type(stats) is dict), "metadata shape")
+            require(number != 0 or (code != "F" and not url), "AOI zero is held only")
             if url:
                 u = urlsplit(url)
                 # Validate a public locator but do not return it or fetch it.
