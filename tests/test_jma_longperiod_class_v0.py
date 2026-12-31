@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
 # SPDX-License-Identifier: Apache-2.0
 import unittest
 from decimal import Decimal as D
