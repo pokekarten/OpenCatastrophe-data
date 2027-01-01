@@ -292,6 +292,110 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "indexed source fields only; no confirmed original access. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    },
+    {
+      "candidate_id": "br.susep.autoseg",
+      "name": "SUSEP AutoSeg vehicle insurance exposure and loss statistics",
+      "provider": "SUSEP Brazil",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "economic"
+      ],
+      "spatial_scope": "Brazil, insurer and state reporting scope where available",
+      "temporal_scope": "Publisher indicates 2006H2 onward; actual years to verify",
+      "resolution_or_granularity": "aggregated vehicle model/category, region, premium, insured sum, exposure, counts and indemnities",
+      "potential_roles": [
+        "historical_portfolio_exposure_constraint",
+        "premium_claims_by_line_constraint",
+        "reinsurance_context"
+      ],
+      "authoritative_url": "https://www2.susep.gov.br/menuestatistica/autoseg/principal.aspx",
+      "access_class_hint": "prior_provider_indexed_metadata_original_access_blocked",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "503 official page; no actual file; only nonpersonal aggregate roles. Discovery only; no actual data admission, no original or commercial rights inferred. Preserve stock/flow, reporting cohorts, geography and direct/inward separately; no actual portfolio, contract or payment assignment."
+    },
+    {
+      "candidate_id": "br.susep.compreensivo",
+      "name": "SUSEP comprehensive property insurance reporting metadata",
+      "provider": "SUSEP Brazil",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "economic"
+      ],
+      "spatial_scope": "Brazil, insurer and state reporting scope where available",
+      "temporal_scope": "Annual reporting definition (2023 manual), actual vintages and public aggregate products pending",
+      "resolution_or_granularity": "coverage/class/state and policy/item schema; no confidential/personal or individual data acquisition",
+      "potential_roles": [
+        "historical_portfolio_exposure_constraint",
+        "premium_claims_by_line_constraint",
+        "reinsurance_context"
+      ],
+      "authoritative_url": "https://dadosabertos.susep.gov.br/dadosabertos/compreensivo/Dados_Compreensivo.pdf",
+      "access_class_hint": "prior_provider_indexed_metadata_original_access_blocked",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "503 official PDF; indexed source documentation only; public aggregate access must be verified. Discovery only; no actual data admission, no original or commercial rights inferred. Preserve stock/flow, reporting cohorts, geography and direct/inward separately; no actual portfolio, contract or payment assignment."
+    },
+    {
+      "candidate_id": "hk.ia.general-insurance-individual-statistics.pre-rbc",
+      "name": "Hong Kong IA individual general business statistics (pre RBC)",
+      "provider": "Hong Kong Insurance Authority",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong reporting market, direct and inward/offshore scopes separate",
+      "temporal_scope": "2017, 2022, 2023 official indexed pages; other historical years pending",
+      "resolution_or_granularity": "G19 underwriting, G20 gross/net premiums, G21 gross/net claims paid, G22 reserves; insurer and class of business",
+      "potential_roles": [
+        "historical_portfolio_exposure_constraint",
+        "premium_claims_by_line_constraint",
+        "reinsurance_context"
+      ],
+      "authoritative_url": "https://www.ia.org.hk/en/infocenter/statistics/market_4_2023.html",
+      "access_class_hint": "prior_provider_indexed_metadata_original_access_blocked",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "403 original pages and 2023 claims PDF; indexed publisher pages only; no source bytes. Discovery only; no actual data admission, no original or commercial rights inferred. Preserve stock/flow, reporting cohorts, geography and direct/inward separately; no actual portfolio, contract or payment assignment."
+    },
+    {
+      "candidate_id": "hk.ia.general-insurance-individual-statistics.rbc2024",
+      "name": "Hong Kong IA 2024 RBC individual general business statistics",
+      "provider": "Hong Kong Insurance Authority",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong reporting market, direct and inward/offshore scopes separate",
+      "temporal_scope": "2024 financial year-end Jul–Dec only for new reporting cohort, prior layout separately; next annual editions pending",
+      "resolution_or_granularity": "Individual insurer direct/inward/offshore and line gross/net premiums, claims paid and liability",
+      "potential_roles": [
+        "historical_portfolio_exposure_constraint",
+        "premium_claims_by_line_constraint",
+        "reinsurance_context"
+      ],
+      "authoritative_url": "https://www.ia.org.hk/en/infocenter/statistics/market_4_2024.html",
+      "access_class_hint": "prior_provider_indexed_metadata_original_access_blocked",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "403 official page and claims PDF; no original bytes; reporting regime cut not a market loss/change. Discovery only; no actual data admission, no original or commercial rights inferred. Preserve stock/flow, reporting cohorts, geography and direct/inward separately; no actual portfolio, contract or payment assignment."
     }
   ]
 }

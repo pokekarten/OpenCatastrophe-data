@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission source family discovery and prior Globus evidence reconciliation for insurance balance, premium, reserves, capital and reinsurance reporting across regions, years and risks.
 
-**Entries:** 10
+**Entries:** 14
 
 ## OSFI PC1 P&amp;C Core Financial Statement Return
 
@@ -167,3 +167,63 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** indexed source fields only; no confirmed original access. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference.
+
+## SUSEP AutoSeg vehicle insurance exposure and loss statistics
+
+**Candidate ID:** `br.susep.autoseg`  
+**Provider:** SUSEP Brazil  
+**Categories:** `insurance`, `reinsurance`, `financial`, `economic`  
+**Spatial scope:** Brazil, insurer and state reporting scope where available  
+**Temporal scope:** Publisher indicates 2006H2 onward; actual years to verify  
+**Resolution / granularity:** aggregated vehicle model/category, region, premium, insured sum, exposure, counts and indemnities  
+**Potential roles:** `historical_portfolio_exposure_constraint`, `premium_claims_by_line_constraint`, `reinsurance_context`  
+**Access hint:** `prior_provider_indexed_metadata_original_access_blocked`  
+**Authoritative source:** <https://www2.susep.gov.br/menuestatistica/autoseg/principal.aspx>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** 503 official page; no actual file; only nonpersonal aggregate roles. Discovery only; no actual data admission, no original or commercial rights inferred. Preserve stock/flow, reporting cohorts, geography and direct/inward separately; no actual portfolio, contract or payment assignment.
+
+## SUSEP comprehensive property insurance reporting metadata
+
+**Candidate ID:** `br.susep.compreensivo`  
+**Provider:** SUSEP Brazil  
+**Categories:** `insurance`, `reinsurance`, `financial`, `economic`  
+**Spatial scope:** Brazil, insurer and state reporting scope where available  
+**Temporal scope:** Annual reporting definition (2023 manual), actual vintages and public aggregate products pending  
+**Resolution / granularity:** coverage/class/state and policy/item schema; no confidential/personal or individual data acquisition  
+**Potential roles:** `historical_portfolio_exposure_constraint`, `premium_claims_by_line_constraint`, `reinsurance_context`  
+**Access hint:** `prior_provider_indexed_metadata_original_access_blocked`  
+**Authoritative source:** <https://dadosabertos.susep.gov.br/dadosabertos/compreensivo/Dados_Compreensivo.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** 503 official PDF; indexed source documentation only; public aggregate access must be verified. Discovery only; no actual data admission, no original or commercial rights inferred. Preserve stock/flow, reporting cohorts, geography and direct/inward separately; no actual portfolio, contract or payment assignment.
+
+## Hong Kong IA individual general business statistics (pre RBC)
+
+**Candidate ID:** `hk.ia.general-insurance-individual-statistics.pre-rbc`  
+**Provider:** Hong Kong Insurance Authority  
+**Categories:** `insurance`, `reinsurance`, `financial`, `economic`  
+**Spatial scope:** Hong Kong reporting market, direct and inward/offshore scopes separate  
+**Temporal scope:** 2017, 2022, 2023 official indexed pages; other historical years pending  
+**Resolution / granularity:** G19 underwriting, G20 gross/net premiums, G21 gross/net claims paid, G22 reserves; insurer and class of business  
+**Potential roles:** `historical_portfolio_exposure_constraint`, `premium_claims_by_line_constraint`, `reinsurance_context`  
+**Access hint:** `prior_provider_indexed_metadata_original_access_blocked`  
+**Authoritative source:** <https://www.ia.org.hk/en/infocenter/statistics/market_4_2023.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** 403 original pages and 2023 claims PDF; indexed publisher pages only; no source bytes. Discovery only; no actual data admission, no original or commercial rights inferred. Preserve stock/flow, reporting cohorts, geography and direct/inward separately; no actual portfolio, contract or payment assignment.
+
+## Hong Kong IA 2024 RBC individual general business statistics
+
+**Candidate ID:** `hk.ia.general-insurance-individual-statistics.rbc2024`  
+**Provider:** Hong Kong Insurance Authority  
+**Categories:** `insurance`, `reinsurance`, `financial`, `economic`  
+**Spatial scope:** Hong Kong reporting market, direct and inward/offshore scopes separate  
+**Temporal scope:** 2024 financial year-end Jul–Dec only for new reporting cohort, prior layout separately; next annual editions pending  
+**Resolution / granularity:** Individual insurer direct/inward/offshore and line gross/net premiums, claims paid and liability  
+**Potential roles:** `historical_portfolio_exposure_constraint`, `premium_claims_by_line_constraint`, `reinsurance_context`  
+**Access hint:** `prior_provider_indexed_metadata_original_access_blocked`  
+**Authoritative source:** <https://www.ia.org.hk/en/infocenter/statistics/market_4_2024.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** 403 official page and claims PDF; no original bytes; reporting regime cut not a market loss/change. Discovery only; no actual data admission, no original or commercial rights inferred. Preserve stock/flow, reporting cohorts, geography and direct/inward separately; no actual portfolio, contract or payment assignment.
