@@ -586,6 +586,34 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "in.irdai.handbook.underwriting-experience.table84",
+      "name": "IRDAI Handbook Table 84 underwriting experience of reinsurers",
+      "provider": "Insurance Regulatory and Development Authority of India",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "regulation",
+        "india",
+        "underwriting",
+        "incurred_claims"
+      ],
+      "spatial_scope": "India reporting market and published reporting-population roles, not risk territory",
+      "temporal_scope": "Official 2023–24 and 2024–25 Handbook editions; historical fiscal-year rows as published",
+      "resolution_or_granularity": "Reporting population, fiscal year, net earned premium, net incurred claims, commission and management expenses, premium deficiency and underwriting result; missing markers retained",
+      "potential_roles": [
+        "reinsurance_market_underwriting_constraint",
+        "portfolio_constraint",
+        "reporting_population_comparison"
+      ],
+      "authoritative_url": "https://irdai.gov.in/handbook-of-indian-insurance",
+      "note": "Compare Table 83 total-segment figures only within the same edition, fiscal year and literal reporting role. Differences and missing cells remain explicit; fiscal reporting scopes do not establish legal identity, actual treaty cash or event-level loss. No original workbook rows redistributed.",
+      "access_class_hint": "official_public_report_reuse_scope_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }

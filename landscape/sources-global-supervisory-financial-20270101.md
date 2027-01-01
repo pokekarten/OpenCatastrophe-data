@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission source family discovery and prior Globus evidence reconciliation for insurance balance, premium, reserves, capital and reinsurance reporting across regions, years and risks.
 
-**Entries:** 21
+**Entries:** 22
 
 ## OSFI PC1 P&amp;C Core Financial Statement Return
 
@@ -332,3 +332,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Do not interpret incurred claims as paid event cash or named counterparty recovery; preserve published figures and independently recomputed ratios as separate roles. No original workbook rows reproduced or scientific/rights admission.
+
+## IRDAI Handbook Table 84 underwriting experience of reinsurers
+
+**Candidate ID:** `in.irdai.handbook.underwriting-experience.table84`  
+**Provider:** Insurance Regulatory and Development Authority of India  
+**Categories:** `insurance`, `reinsurance`, `regulation`, `india`, `underwriting`, `incurred_claims`  
+**Spatial scope:** India reporting market and published reporting-population roles, not risk territory  
+**Temporal scope:** Official 2023–24 and 2024–25 Handbook editions; historical fiscal-year rows as published  
+**Resolution / granularity:** Reporting population, fiscal year, net earned premium, net incurred claims, commission and management expenses, premium deficiency and underwriting result; missing markers retained  
+**Potential roles:** `reinsurance_market_underwriting_constraint`, `portfolio_constraint`, `reporting_population_comparison`  
+**Access hint:** `official_public_report_reuse_scope_pending`  
+**Authoritative source:** <https://irdai.gov.in/handbook-of-indian-insurance>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Compare Table 83 total-segment figures only within the same edition, fiscal year and literal reporting role. Differences and missing cells remain explicit; fiscal reporting scopes do not establish legal identity, actual treaty cash or event-level loss. No original workbook rows redistributed.
