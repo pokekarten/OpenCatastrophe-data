@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission source family discovery and prior Globus evidence reconciliation for insurance balance, premium, reserves, capital and reinsurance reporting across regions, years and risks.
 
-**Entries:** 19
+**Entries:** 20
 
 ## OSFI PC1 P&amp;C Core Financial Statement Return
 
@@ -302,3 +302,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Public corporate register role/label, not individual insurance coverage, effective licensing date, group identity, portfolio or actual reinsurance relationship. Source description only; no original file, personal data or commercial reuse admission.
+
+## IRDAI Handbook Table 82 and 82(A) market premium retention
+
+**Candidate ID:** `in.irdai.handbook.net-premium-retention.table82`  
+**Provider:** Insurance Regulatory and Development Authority of India  
+**Categories:** `insurance`, `reinsurance`, `regulation`, `india`, `premium_retention`  
+**Spatial scope:** India reporting market, not actual insured-risk territory  
+**Temporal scope:** FY2015–16 to FY2024–25; official 2023–24 and 2024–25 Handbook editions  
+**Resolution / granularity:** Table 82 segment-year combined market as published (% gross premium); 82(A) 2024–25 distinct reinsurer/non-life insurer reporting populations (% gross written premium)  
+**Potential roles:** `market_premium_retention_prior`, `portfolio_constraint`, `reporting_population_comparison`  
+**Access hint:** `official_public_report_reuse_scope_pending`  
+**Authoritative source:** <https://irdai.gov.in/handbook-of-indian-insurance>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Do not equate gross premium and gross written premium denominators, different population or segment scope; percentage is market premium retention, not a treaty attachment or actual loss cession. XLSX fraction formatting must be accounted for. No original data redistribution or scientific admission asserted.
