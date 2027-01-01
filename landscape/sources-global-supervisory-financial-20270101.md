@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission source family discovery and prior Globus evidence reconciliation for insurance balance, premium, reserves, capital and reinsurance reporting across regions, years and risks.
 
-**Entries:** 20
+**Entries:** 21
 
 ## OSFI PC1 P&amp;C Core Financial Statement Return
 
@@ -317,3 +317,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Do not equate gross premium and gross written premium denominators, different population or segment scope; percentage is market premium retention, not a treaty attachment or actual loss cession. XLSX fraction formatting must be accounted for. No original data redistribution or scientific admission asserted.
+
+## IRDAI Handbook Table 83 net earned premium and net incurred claims
+
+**Candidate ID:** `in.irdai.handbook.net-earned-incurred-claims.table83`  
+**Provider:** Insurance Regulatory and Development Authority of India  
+**Categories:** `insurance`, `reinsurance`, `regulation`, `india`, `premium`, `incurred_claims`  
+**Spatial scope:** India reporting market and published reporting-population roles, not risk territory  
+**Temporal scope:** Official 2023–24 and 2024–25 Handbook editions; historical fiscal-year rows as published  
+**Resolution / granularity:** Reporting population, fiscal year and segment; net earned premium, net incurred claims and reported ratios with missing/zero denominators preserved  
+**Potential roles:** `market_loss_ratio_constraint`, `portfolio_constraint`, `reporting_population_comparison`  
+**Access hint:** `official_public_report_reuse_scope_pending`  
+**Authoritative source:** <https://irdai.gov.in/handbook-of-indian-insurance>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Do not interpret incurred claims as paid event cash or named counterparty recovery; preserve published figures and independently recomputed ratios as separate roles. No original workbook rows reproduced or scientific/rights admission.
