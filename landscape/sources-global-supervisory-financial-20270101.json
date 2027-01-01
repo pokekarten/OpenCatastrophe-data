@@ -558,6 +558,34 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Do not equate gross premium and gross written premium denominators, different population or segment scope; percentage is market premium retention, not a treaty attachment or actual loss cession. XLSX fraction formatting must be accounted for. No original data redistribution or scientific admission asserted."
+    },
+    {
+      "candidate_id": "in.irdai.handbook.net-earned-incurred-claims.table83",
+      "name": "IRDAI Handbook Table 83 net earned premium and net incurred claims",
+      "provider": "Insurance Regulatory and Development Authority of India",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "regulation",
+        "india",
+        "premium",
+        "incurred_claims"
+      ],
+      "spatial_scope": "India reporting market and published reporting-population roles, not risk territory",
+      "temporal_scope": "Official 2023–24 and 2024–25 Handbook editions; historical fiscal-year rows as published",
+      "resolution_or_granularity": "Reporting population, fiscal year and segment; net earned premium, net incurred claims and reported ratios with missing/zero denominators preserved",
+      "potential_roles": [
+        "market_loss_ratio_constraint",
+        "portfolio_constraint",
+        "reporting_population_comparison"
+      ],
+      "authoritative_url": "https://irdai.gov.in/handbook-of-indian-insurance",
+      "note": "Do not interpret incurred claims as paid event cash or named counterparty recovery; preserve published figures and independently recomputed ratios as separate roles. No original workbook rows reproduced or scientific/rights admission.",
+      "access_class_hint": "official_public_report_reuse_scope_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
