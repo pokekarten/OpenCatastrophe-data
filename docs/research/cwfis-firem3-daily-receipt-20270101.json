@@ -1,0 +1,58 @@
+{
+  "source_id": "ca.nrcan.cwfis-operational",
+  "capture_day": "2027-01-01",
+  "strict_capture_gate": "2027-01-02",
+  "licence": "OGL Canada",
+  "attribution": "Canadian Forest Service / CWFIS, Natural Resources Canada",
+  "receipts": [
+    {
+      "provider_source": "CWFIS FireM3",
+      "source_day": "2026-01-13",
+      "source_sha256": "6535b2164ebedf2cd63cb065638d2e4177f3835a00bdd9390e57ad47b8a2de3b",
+      "source_bytes": 16329,
+      "satellite_detection_rows": 166,
+      "exact_sensor_time_coordinate_keys": 166,
+      "detections_by_sensor": {
+        "MODIS": 21,
+        "VIIRS-I": 145
+      },
+      "distinct_detection_times": 19,
+      "utc_first": "2026-01-13T02:19:00+00:00",
+      "utc_last": "2026-01-13T10:51:00+00:00",
+      "unique_wildfire_events": null,
+      "country_specific_detections": null,
+      "observed_no_fire_coverage": null,
+      "burned_area": null,
+      "insured_loss": null,
+      "model_input_approved": false
+    },
+    {
+      "provider_source": "CWFIS FireM3",
+      "source_day": "2026-01-14",
+      "source_sha256": "453f73c328c413afbda1825d5aaaee37e12b9ab981c814bf7a50ec9ac7185688",
+      "source_bytes": 92273,
+      "satellite_detection_rows": 948,
+      "exact_sensor_time_coordinate_keys": 948,
+      "detections_by_sensor": {
+        "MODIS": 188,
+        "VIIRS-I": 760
+      },
+      "distinct_detection_times": 62,
+      "utc_first": "2026-01-14T03:00:00+00:00",
+      "utc_last": "2026-01-14T22:54:00+00:00",
+      "unique_wildfire_events": null,
+      "country_specific_detections": null,
+      "observed_no_fire_coverage": null,
+      "burned_area": null,
+      "insured_loss": null,
+      "model_input_approved": false
+    }
+  ],
+  "missing_dated_urls": [
+    "2026-01-12",
+    "2025-01-13",
+    "2024-01-13"
+  ],
+  "missing_status": "HTTP 404, unknown",
+  "model_input_approved": false
+}
