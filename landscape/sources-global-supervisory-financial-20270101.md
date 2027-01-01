@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission source family discovery and prior Globus evidence reconciliation for insurance balance, premium, reserves, capital and reinsurance reporting across regions, years and risks.
 
-**Entries:** 14
+**Entries:** 19
 
 ## OSFI PC1 P&amp;C Core Financial Statement Return
 
@@ -227,3 +227,78 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** 403 official page and claims PDF; no original bytes; reporting regime cut not a market loss/change. Discovery only; no actual data admission, no original or commercial rights inferred. Preserve stock/flow, reporting cohorts, geography and direct/inward separately; no actual portfolio, contract or payment assignment.
+
+## IRDAI General insurer register
+
+**Candidate ID:** `in.irdai.general-insurer-register`  
+**Provider:** Insurance Regulatory and Development Authority of India (IRDAI)  
+**Categories:** `insurance`, `reinsurance`, `regulation`, `india`, `entity`  
+**Spatial scope:** India regulatory reporting jurisdiction, not proof of group domicile or current contracts  
+**Temporal scope:** Public register snapshot observed 2027-01-01; source effective date not specified  
+**Resolution / granularity:** Published corporate role/name and registration identifiers where supplied; role type specific to the named list  
+**Potential roles:** `regulatory_presence_observation`, `source_registration_identifier`, `portfolio_candidate`  
+**Access hint:** `public_official_register_snapshot_scope_review_pending`  
+**Authoritative source:** <https://irdai.gov.in/web/guest/list-of-general-insurers>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public corporate register role/label, not individual insurance coverage, effective licensing date, group identity, portfolio or actual reinsurance relationship. Source description only; no original file, personal data or commercial reuse admission.
+
+## IRDAI Handbook Table 81 accepted reinsurance/retrocession premiums
+
+**Candidate ID:** `in.irdai.handbook.reinsurance-accepted-premiums.table81`  
+**Provider:** Insurance Regulatory and Development Authority of India (IRDAI)  
+**Categories:** `insurance`, `reinsurance`, `financial`, `india`, `premium`  
+**Spatial scope:** India reporting market; accepted premium reporting roles, not group domicile  
+**Temporal scope:** Financial years 2017–18 through 2024–25 in two Handbook editions, captured 2027-01-01  
+**Resolution / granularity:** Table 81 accepted reinsurance and retrocession premiums by reported reinsurer/branch, segment and fiscal year, INR crore  
+**Potential roles:** `accepted_reinsurance_retrocession_premium_context`, `annual_market_reporting_constraints`, `historical_portfolio_constraints`  
+**Access hint:** `public_official_handbook_download_archive_scope_review_pending`  
+**Authoritative source:** <https://irdai.gov.in/handbook-of-indian-insurance>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official source editions were located and aggregate fields checked. Preserve the fiscal year, reporting role, segment, blank cells and rounding/reconciliation differences; not actual legal entity, premium cash, event loss, treaty, or insured portfolio. Source description only; no original file or commercial reuse admission.
+
+## IRDAI Life insurer register
+
+**Candidate ID:** `in.irdai.life-insurer-register`  
+**Provider:** Insurance Regulatory and Development Authority of India (IRDAI)  
+**Categories:** `insurance`, `reinsurance`, `regulation`, `india`, `entity`  
+**Spatial scope:** India regulatory reporting jurisdiction, not proof of group domicile or current contracts  
+**Temporal scope:** Public register snapshot observed 2027-01-01; source effective date not specified  
+**Resolution / granularity:** Published corporate role/name and registration identifiers where supplied; role type specific to the named list  
+**Potential roles:** `regulatory_presence_observation`, `source_registration_identifier`, `portfolio_candidate`  
+**Access hint:** `public_official_register_snapshot_scope_review_pending`  
+**Authoritative source:** <https://irdai.gov.in/web/guest/list-of-life-insurers1>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public corporate register role/label, not individual insurance coverage, effective licensing date, group identity, portfolio or actual reinsurance relationship. Source description only; no original file, personal data or commercial reuse admission.
+
+## IRDAI Reinsurer branches and Lloyd’s roles register
+
+**Candidate ID:** `in.irdai.reinsurer-branch-register`  
+**Provider:** Insurance Regulatory and Development Authority of India (IRDAI)  
+**Categories:** `insurance`, `reinsurance`, `regulation`, `india`, `entity`  
+**Spatial scope:** India regulatory reporting jurisdiction, not proof of group domicile or current contracts  
+**Temporal scope:** Public register snapshot observed 2027-01-01; source effective date not specified  
+**Resolution / granularity:** Published corporate role/name and registration identifiers where supplied; role type specific to the named list  
+**Potential roles:** `regulatory_presence_observation`, `source_registration_identifier`, `portfolio_candidate`  
+**Access hint:** `public_official_register_snapshot_scope_review_pending`  
+**Authoritative source:** <https://irdai.gov.in/web/guest/list-of-reinsurer-branches>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public corporate register role/label, not individual insurance coverage, effective licensing date, group identity, portfolio or actual reinsurance relationship. Source description only; no original file, personal data or commercial reuse admission.
+
+## IRDAI Reinsurer register
+
+**Candidate ID:** `in.irdai.reinsurer-register`  
+**Provider:** Insurance Regulatory and Development Authority of India (IRDAI)  
+**Categories:** `insurance`, `reinsurance`, `regulation`, `india`, `entity`  
+**Spatial scope:** India regulatory reporting jurisdiction, not proof of group domicile or current contracts  
+**Temporal scope:** Public register snapshot observed 2027-01-01; source effective date not specified  
+**Resolution / granularity:** Published corporate role/name and registration identifiers where supplied; role type specific to the named list  
+**Potential roles:** `regulatory_presence_observation`, `source_registration_identifier`, `portfolio_candidate`  
+**Access hint:** `public_official_register_snapshot_scope_review_pending`  
+**Authoritative source:** <https://irdai.gov.in/web/guest/list-of-reinsurers>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public corporate register role/label, not individual insurance coverage, effective licensing date, group identity, portfolio or actual reinsurance relationship. Source description only; no original file, personal data or commercial reuse admission.
