@@ -20,3 +20,10 @@ path = ["research_runners/wdi_global_population_2020_v0.json", "research_runners
 precedence = "override"
 SPDX-FileCopyrightText = "World Bank"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Compilation/metadata receipt only; no underlying publisher data licence grant.
+[[annotations]]
+path = ["research/receipts/globus-riskmap-transport-20261215.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2027 OpenCatastrophe contributors"
+SPDX-License-Identifier = "Apache-2.0"
