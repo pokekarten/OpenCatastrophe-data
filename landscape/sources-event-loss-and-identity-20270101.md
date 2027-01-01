@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 6
+**Entries:** 8
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -107,3 +107,33 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Exact Japanese corporate number and observed name; 4 prior GLEIF candidate links by registration, no legal owner inference. No raw data, commercial use or model admission is inferred.
+
+## State Farm Missouri May 2025 claims update
+
+**Candidate ID:** `us.statefarm.mo.stl-may2025-claims.20260417`  
+**Provider:** State Farm  
+**Categories:** `insurance`, `convective_storm`, `united_states`, `reported_claims`  
+**Spatial scope:** St Louis metro area weather and Missouri reported payments  
+**Temporal scope:** May 2025 broader weather; issuer update 2026-04-17  
+**Resolution / granularity:** Company public aggregate claims handled (approximate) and payments (lower bound); no individual policy or precise tornado day  
+**Potential roles:** `carrier_event_context`, `reported_claims_scope`, `historical_portfolio_constraint`  
+**Access hint:** `official_public_report_reuse_scope_pending`  
+**Authoritative source:** <https://www.statefarm.com/newsroom/for-the-record/there-for-our-missouri-customers>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Broad May wind/hail/tornado statement, not exclusively May 16 tornado or bank-confirmed cash. Absence of precise event, entity, contract or RI counterpart means unknown; no source rows or amount reproduced.
+
+## American Family May 2025 St Louis claims response
+
+**Candidate ID:** `us.amfam.mo.stl-may16-2025-response.20250517`  
+**Provider:** American Family Insurance  
+**Categories:** `insurance`, `convective_storm`, `united_states`, `carrier_response`  
+**Spatial scope:** Multi-state response; explicit May 16 Missouri / St Louis area role  
+**Temporal scope:** Report 2025-05-17, Missouri event 2025-05-16  
+**Resolution / granularity:** Public insurer operational response context, no claim count or amount in the statement  
+**Potential roles:** `carrier_event_context`, `claims_response_observation`  
+**Access hint:** `official_public_report_reuse_scope_pending`  
+**Authoritative source:** <https://newsroom.amfam.com/american-family-insurance-claims-teams-support-customers-impacted-by-severe-weather-across-several-states/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** A claims response site confirms response participation, not actual paid loss or policy coverage. Do not infer exact event alias, actual risk transfer or aggregate insurer share.

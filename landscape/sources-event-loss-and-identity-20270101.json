@@ -142,6 +142,57 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Exact Japanese corporate number and observed name; 4 prior GLEIF candidate links by registration, no legal owner inference. No raw data, commercial use or model admission is inferred."
+    },
+    {
+      "candidate_id": "us.statefarm.mo.stl-may2025-claims.20260417",
+      "name": "State Farm Missouri May 2025 claims update",
+      "provider": "State Farm",
+      "categories": [
+        "insurance",
+        "convective_storm",
+        "united_states",
+        "reported_claims"
+      ],
+      "spatial_scope": "St Louis metro area weather and Missouri reported payments",
+      "temporal_scope": "May 2025 broader weather; issuer update 2026-04-17",
+      "resolution_or_granularity": "Company public aggregate claims handled (approximate) and payments (lower bound); no individual policy or precise tornado day",
+      "potential_roles": [
+        "carrier_event_context",
+        "reported_claims_scope",
+        "historical_portfolio_constraint"
+      ],
+      "authoritative_url": "https://www.statefarm.com/newsroom/for-the-record/there-for-our-missouri-customers",
+      "access_class_hint": "official_public_report_reuse_scope_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Broad May wind/hail/tornado statement, not exclusively May 16 tornado or bank-confirmed cash. Absence of precise event, entity, contract or RI counterpart means unknown; no source rows or amount reproduced."
+    },
+    {
+      "candidate_id": "us.amfam.mo.stl-may16-2025-response.20250517",
+      "name": "American Family May 2025 St Louis claims response",
+      "provider": "American Family Insurance",
+      "categories": [
+        "insurance",
+        "convective_storm",
+        "united_states",
+        "carrier_response"
+      ],
+      "spatial_scope": "Multi-state response; explicit May 16 Missouri / St Louis area role",
+      "temporal_scope": "Report 2025-05-17, Missouri event 2025-05-16",
+      "resolution_or_granularity": "Public insurer operational response context, no claim count or amount in the statement",
+      "potential_roles": [
+        "carrier_event_context",
+        "claims_response_observation"
+      ],
+      "authoritative_url": "https://newsroom.amfam.com/american-family-insurance-claims-teams-support-customers-impacted-by-severe-weather-across-several-states/",
+      "access_class_hint": "official_public_report_reuse_scope_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "A claims response site confirms response participation, not actual paid loss or policy coverage. Do not infer exact event alias, actual risk transfer or aggregate insurer share."
     }
   ]
 }

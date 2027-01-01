@@ -531,6 +531,33 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Public corporate register role/label, not individual insurance coverage, effective licensing date, group identity, portfolio or actual reinsurance relationship. Source description only; no original file, personal data or commercial reuse admission."
+    },
+    {
+      "candidate_id": "in.irdai.handbook.net-premium-retention.table82",
+      "name": "IRDAI Handbook Table 82 and 82(A) market premium retention",
+      "provider": "Insurance Regulatory and Development Authority of India",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "regulation",
+        "india",
+        "premium_retention"
+      ],
+      "spatial_scope": "India reporting market, not actual insured-risk territory",
+      "temporal_scope": "FY2015–16 to FY2024–25; official 2023–24 and 2024–25 Handbook editions",
+      "resolution_or_granularity": "Table 82 segment-year combined market as published (% gross premium); 82(A) 2024–25 distinct reinsurer/non-life insurer reporting populations (% gross written premium)",
+      "potential_roles": [
+        "market_premium_retention_prior",
+        "portfolio_constraint",
+        "reporting_population_comparison"
+      ],
+      "authoritative_url": "https://irdai.gov.in/handbook-of-indian-insurance",
+      "access_class_hint": "official_public_report_reuse_scope_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Do not equate gross premium and gross written premium denominators, different population or segment scope; percentage is market premium retention, not a treaty attachment or actual loss cession. XLSX fraction formatting must be accounted for. No original data redistribution or scientific admission asserted."
     }
   ]
 }
