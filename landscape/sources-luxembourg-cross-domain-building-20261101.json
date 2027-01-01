@@ -363,6 +363,31 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "This describes AVAILABLE GRANTS, not actual executed building renovations, nor roof/wall changes by building, nor receipt of subsidies. Cannot use as observed mitigation or building age. The catalogue licence is 'Other (Open)' requiring legal check."
+    },
+    {
+      "candidate_id": "lu.act.locality-coordinates.2026",
+      "name": "Luxembourg ACT locality and place coordinates 2026-1",
+      "provider": "Administration du Cadastre et de la Topographie (ACT)",
+      "categories": [
+        "geocoding",
+        "locality",
+        "luxembourg"
+      ],
+      "spatial_scope": "Luxembourg national locality/place labels",
+      "temporal_scope": "Coordinate product v2026-1 resource path 2026-04-20; distinct from December 2026 CACLR edition",
+      "resolution_or_granularity": "XLSX locality/place row, explicit five-digit ID_CACLR for official labels, projected and longitude/latitude coordinate columns; label position on 1:5000 map, not street/building coordinates",
+      "potential_roles": [
+        "locality_id_crosswalk",
+        "locality_reference_coordinate_context",
+        "geographic_identity_quality_check"
+      ],
+      "authoritative_url": "https://data.public.lu/en/datasets/liste-des-localites-avec-coordonnees/",
+      "access_class_hint": "official_public_xlsx_rights_review_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Original v2026-1 XLSX and December CACLR archive pinned; runner research_runners/lu_caclr_locality_coordinate_join_v0.py checks exact ID_CACLR only, no name-only joins. 988 coordinate rows, 565 explicit IDs matched, 423 nonofficial labels lack IDs, 25 remaining registry IDs have nonblank end date. Dates differ; no contemporaneous legal validity, address, building or hazard/exposure inference. Catalogue direct retrieval unavailable; no redistribution of original rows."
     }
   ]
 }

@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-11-01`  
 **Purpose:** Non-admission discovery of 14 mostly non-CAT Luxembourg building attribute/context sources and two European dwelling-calibration products; distinguish directly observable building geometry from aggregate statistics, uncertain rights and derived model evidence.
 
-**Entries:** 14
+**Entries:** 15
 
 ## Luxembourg 2025 solar potential roof and building shapefile
 
@@ -227,3 +227,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** This describes AVAILABLE GRANTS, not actual executed building renovations, nor roof/wall changes by building, nor receipt of subsidies. Cannot use as observed mitigation or building age. The catalogue licence is 'Other (Open)' requiring legal check.
+
+## Luxembourg ACT locality and place coordinates 2026-1
+
+**Candidate ID:** `lu.act.locality-coordinates.2026`  
+**Provider:** Administration du Cadastre et de la Topographie (ACT)  
+**Categories:** `geocoding`, `locality`, `luxembourg`  
+**Spatial scope:** Luxembourg national locality/place labels  
+**Temporal scope:** Coordinate product v2026-1 resource path 2026-04-20; distinct from December 2026 CACLR edition  
+**Resolution / granularity:** XLSX locality/place row, explicit five-digit ID_CACLR for official labels, projected and longitude/latitude coordinate columns; label position on 1:5000 map, not street/building coordinates  
+**Potential roles:** `locality_id_crosswalk`, `locality_reference_coordinate_context`, `geographic_identity_quality_check`  
+**Access hint:** `official_public_xlsx_rights_review_pending`  
+**Authoritative source:** <https://data.public.lu/en/datasets/liste-des-localites-avec-coordonnees/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Original v2026-1 XLSX and December CACLR archive pinned; runner research_runners/lu_caclr_locality_coordinate_join_v0.py checks exact ID_CACLR only, no name-only joins. 988 coordinate rows, 565 explicit IDs matched, 423 nonofficial labels lack IDs, 25 remaining registry IDs have nonblank end date. Dates differ; no contemporaneous legal validity, address, building or hazard/exposure inference. Catalogue direct retrieval unavailable; no redistribution of original rows.
