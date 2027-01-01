@@ -34,3 +34,11 @@ path = ["research/receipts/noaa-storm-events-time-audit-2026.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "2027 OpenCatastrophe contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Repository-authored CWFIS regression code and aggregate research receipt;
+# original Natural Resources Canada data terms and attribution remain separate.
+[[annotations]]
+path = ["docs/research/cwfis-firem3-daily-receipt-20270101.json", "docs/research/cwfis-firem3-daily-receipt-20270101.md", "scripts/cwfis_firem3_daily_receipt.py", "tests/test_cwfis_firem3_daily_receipt.py"]
+precedence = "override"
+SPDX-FileCopyrightText = "2027 OpenCatastrophe contributors"
+SPDX-License-Identifier = "Apache-2.0"
