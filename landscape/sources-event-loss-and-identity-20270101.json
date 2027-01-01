@@ -374,6 +374,86 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Use the matching official Gazetteer county and state roles. Revision across editions is not annual change; county stock is not affected buildings, policy count or insured TIV. No raw data or model admission."
+    },
+    {
+      "candidate_id": "jm.key-insurance.audited-financial-statements.2025",
+      "name": "Key Insurance Company Limited audited 2025 financial statements",
+      "provider": "Key Insurance Company Limited",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "claims",
+        "financial",
+        "jamaica"
+      ],
+      "spatial_scope": "Issuer reporting operations in Jamaica; not policy-level geography",
+      "temporal_scope": "FY ended 31 December 2025, 2024 comparative; Hurricane Melissa disclosure at FY2025 close",
+      "resolution_or_granularity": "Published per-risk class policy limits and maximum net retentions, separate one-loss net exposure figures, named significant reinsurers and ratings, annual line recoveries and IFRS 17 segment values",
+      "potential_roles": [
+        "reported_issuer_event_liability",
+        "portfolio_retention_constraint",
+        "significant_reinsurer_role_discovery",
+        "annual_financial_context"
+      ],
+      "authoritative_url": "https://keyinsurancejm.com/financial_report/Key_Insurance_Company_Limited_2025_Financial_Statements_Final.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "The event-specific liability estimate includes IBNR; annual reinsurance recoveries and named significant reinsurers are not event-level ceded allocation or actual payments. Per-risk retention and net exposure per loss are not catastrophe treaty attachment. Rights and reuse review remain source-scoped; no raw report or model admission."
+    },
+    {
+      "candidate_id": "pioj.jamaica.melissa.dala",
+      "name": "Planning Institute of Jamaica assessment of Hurricane Melissa effects and impacts",
+      "provider": "Planning Institute of Jamaica",
+      "categories": [
+        "event",
+        "economic",
+        "damage",
+        "jamaica"
+      ],
+      "spatial_scope": "Jamaica national and reported sector/parish assessment contexts",
+      "temporal_scope": "Hurricane Melissa October 2025; preserve publication and assessment dates separately",
+      "resolution_or_granularity": "Published sector damage, economic losses and additional costs; ownership and sector tables, separate modeled and financing context",
+      "potential_roles": [
+        "reported_economic_damage_estimate",
+        "sector_and_ownership_context",
+        "post_event_assessment"
+      ],
+      "authoritative_url": "https://www.pioj.gov.jm/product/assessment-of-the-effects-and-impacts-of-hurricane-melissa-in-jamaica/",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Sector and ownership tables may describe the same aggregate from different perspectives. Do not sum repeated roles, mix direct damage and interruption measures, treat reported commitments as cash or infer an insurer-specific loss denominator. No raw document or model admission."
+    },
+    {
+      "candidate_id": "ca.public-safety.wildfire-season-updates.2025-2026",
+      "name": "Public Safety Canada wildfire season updates, 2025 and 2026",
+      "provider": "Public Safety Canada, Government of Canada",
+      "categories": [
+        "physical",
+        "event",
+        "wildfire",
+        "canada"
+      ],
+      "spatial_scope": "Canada national seasonal reporting; selected reported regional context",
+      "temporal_scope": "2025-10-30 and 2026-06-11, 2026-07-09, 2026-08-18, 2026-10-15 dated releases; June observation day differs from publication",
+      "resolution_or_granularity": "Dated cumulative report snapshots of fire counts, area burned, active status, evacuation and separately reported prior-year comparatives; exact, rounded and lower-bound values distinct",
+      "potential_roles": [
+        "wildfire_season_report_context",
+        "source_vintage_comparison",
+        "historical_coverage_diagnostic"
+      ],
+      "authoritative_url": "https://www.canada.ca/en/public-safety-canada/news/2026/10/government-of-canada-provides-an-update-the-2026-wildfire-season--october-update.html",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Companion originals: https://www.canada.ca/en/public-safety-canada/news/2025/10/government-of-canada-provides-update-on-2025-wildfires-as-support-continues.html ; https://www.canada.ca/en/public-safety-canada/news/2026/06/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--june-update.html ; https://www.canada.ca/en/public-safety-canada/news/2026/07/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--july-update.html ; https://www.canada.ca/en/public-safety-canada/news/2026/08/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--august-update.html . Do not add cumulative vintages or treat seasonal totals as unique fire IDs, event damages, or final annual values. Canada.ca terms permit qualified noncommercial use with attribution, not blanket commercial redistribution: https://www.canada.ca/en/transparency/terms.html . No raw data or model admission."
     }
   ]
 }
