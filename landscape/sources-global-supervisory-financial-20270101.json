@@ -1,0 +1,297 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission source family discovery and prior Globus evidence reconciliation for insurance balance, premium, reserves, capital and reinsurance reporting across regions, years and risks.",
+  "review_date": "2027-01-01",
+  "entries": [
+    {
+      "candidate_id": "ca.osfi.pc1.core-financial-statement",
+      "name": "OSFI PC1 P&C Core Financial Statement Return",
+      "provider": "OSFI Canada",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "regulation",
+        "canada",
+        "financial_statements"
+      ],
+      "spatial_scope": "Canada federal P&C reporting roles",
+      "temporal_scope": "Q4 2023–25 and Q3 2026 selected original-derived roles; broader availability",
+      "resolution_or_granularity": "company code, fiscal quarter, DPA; balance stock vs comparative flow",
+      "potential_roles": [
+        "insurer_financial_state",
+        "historical_reporting_market_context",
+        "reinsurance_context",
+        "stock_flow_reconciliation"
+      ],
+      "authoritative_url": "https://open.canada.ca/data/en/dataset/4c6c515f-7c44-4bb6-ab56-c5f79f75f705/resource/d4c1d98d-c19e-4730-ab2d-6e64160351a7",
+      "access_class_hint": "verified_prior_globus_original_derived_receipt_not_raw_or_model_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "observed original-derived previous receipt #2002. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    },
+    {
+      "candidate_id": "ca.osfi.pc3.supervisory-annual",
+      "name": "OSFI PC3 P&C Supervisory Annual Return",
+      "provider": "OSFI Canada",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "regulation",
+        "canada",
+        "reserving"
+      ],
+      "spatial_scope": "Canada federal P&C reporting roles",
+      "temporal_scope": "2023–25 actual prior source receipts; all earlier years to inspect",
+      "resolution_or_granularity": "ID, quarter, DPA, reporting basis P6035/P9335, line; reserve development, gross and recoveries",
+      "potential_roles": [
+        "insurer_financial_state",
+        "historical_reporting_market_context",
+        "reinsurance_context",
+        "reserve_development_context"
+      ],
+      "authoritative_url": "https://open.canada.ca/data/en/dataset/4c6c515f-7c44-4bb6-ab56-c5f79f75f705/resource/c046ea03-a121-470d-bd23-20a4d7fd7b20",
+      "access_class_hint": "verified_prior_globus_original_derived_receipt_not_raw_or_model_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "observed original-derived previous receipt #2002/#2130. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    },
+    {
+      "candidate_id": "ca.osfi.pc2.supervisory-quarterly",
+      "name": "OSFI PC2 P&C Supervisory Quarterly Return",
+      "provider": "OSFI Canada",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "regulation",
+        "canada",
+        "financial_statements"
+      ],
+      "spatial_scope": "Canada federal P&C reporting market",
+      "temporal_scope": "active quarterly, October2026 catalogue; actual scope unknown",
+      "resolution_or_granularity": "institution/fiscal quarter/DPA; API cap1000, no bulk download",
+      "potential_roles": [
+        "insurer_financial_state",
+        "historical_reporting_market_context",
+        "reinsurance_context",
+        "stock_flow_reconciliation"
+      ],
+      "authoritative_url": "https://open.canada.ca/data/en/dataset/4c6c515f-7c44-4bb6-ab56-c5f79f75f705/resource/1d3afc80-6482-4b27-93e9-91127825232f",
+      "access_class_hint": "official_public_metadata_original_retrieval_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "publisher metadata. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    },
+    {
+      "candidate_id": "ca.osfi.pc4.capital-test",
+      "name": "OSFI PC4 Minimum Capital Test / BAAT",
+      "provider": "OSFI Canada",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "regulation",
+        "canada",
+        "capital"
+      ],
+      "spatial_scope": "Canada federal P&C reporting market",
+      "temporal_scope": "active quarterly; historical scope to verify",
+      "resolution_or_granularity": "institution/fiscal quarter/DPA/capital scope",
+      "potential_roles": [
+        "insurer_financial_state",
+        "historical_reporting_market_context",
+        "reinsurance_context",
+        "capital_and_solvency_context"
+      ],
+      "authoritative_url": "https://open.canada.ca/data/en/dataset/4c6c515f-7c44-4bb6-ab56-c5f79f75f705/resource/2658af9f-0676-4d61-8e49-fc8fa612bc69",
+      "access_class_hint": "official_public_metadata_original_retrieval_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "publisher metadata. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    },
+    {
+      "candidate_id": "br.susep.informacoescontabeis.odata",
+      "name": "SUSEP accounting statements OData",
+      "provider": "SUSEP Brazil",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "regulation",
+        "brazil",
+        "financial_statements"
+      ],
+      "spatial_scope": "Brazil insurance/reinsurance entity reporting",
+      "temporal_scope": "year parameter; historical extent to verify",
+      "resolution_or_granularity": "CNPJ/month/template/CMPID; stock/flow, currency and reporting scope",
+      "potential_roles": [
+        "insurer_financial_state",
+        "historical_reporting_market_context",
+        "reinsurance_context",
+        "stock_flow_reconciliation"
+      ],
+      "authoritative_url": "https://dados.susep.gov.br/olinda/servico/informacoescontabeis/versao/v1/documentacao",
+      "access_class_hint": "official_public_metadata_original_retrieval_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "indexed official documentation, source original access not yet verified. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    },
+    {
+      "candidate_id": "br.susep.provisoes.odata",
+      "name": "SUSEP technical provisions OData",
+      "provider": "SUSEP Brazil",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "regulation",
+        "brazil",
+        "reserving"
+      ],
+      "spatial_scope": "Brazil insurance/reinsurance/pension separate",
+      "temporal_scope": "year parameter, month reference",
+      "resolution_or_granularity": "CNPJ/month/line/provision, BRL stock",
+      "potential_roles": [
+        "insurer_financial_state",
+        "historical_reporting_market_context",
+        "reinsurance_context",
+        "reserve_development_context"
+      ],
+      "authoritative_url": "https://dados.susep.gov.br/olinda/servico/provisoes/versao/v1/documentacao",
+      "access_class_hint": "official_public_metadata_original_retrieval_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "indexed official documentation, source original access not yet verified. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    },
+    {
+      "candidate_id": "br.susep.receitasoperacionais.odata",
+      "name": "SUSEP technical operating premium/reinsurance revenue OData",
+      "provider": "SUSEP Brazil",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "regulation",
+        "brazil",
+        "underwriting"
+      ],
+      "spatial_scope": "Brazil insurance/reinsurance separate markets",
+      "temporal_scope": "year parameter, month reference",
+      "resolution_or_granularity": "CNPJ/month/line BRL flow, source basis to verify",
+      "potential_roles": [
+        "insurer_financial_state",
+        "historical_reporting_market_context",
+        "reinsurance_context",
+        "premium_loss_ratio_context"
+      ],
+      "authoritative_url": "https://dados.susep.gov.br/olinda/servico/receitasoperacionais/versao/v1/documentacao",
+      "access_class_hint": "official_public_metadata_original_retrieval_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "indexed official documentation, source original access not yet verified. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    },
+    {
+      "candidate_id": "br.susep.despesasoperacionais.odata",
+      "name": "SUSEP technical operating expense incurred loss OData",
+      "provider": "SUSEP Brazil",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "regulation",
+        "brazil",
+        "claims"
+      ],
+      "spatial_scope": "Brazil insurance/reinsurance separate markets",
+      "temporal_scope": "year parameter, month reference",
+      "resolution_or_granularity": "CNPJ/month/line BRL incurred loss, no event attribution",
+      "potential_roles": [
+        "insurer_financial_state",
+        "historical_reporting_market_context",
+        "reinsurance_context",
+        "incurred_claims_context"
+      ],
+      "authoritative_url": "https://dados.susep.gov.br/olinda/servico/despesasoperacionais/versao/v1/documentacao",
+      "access_class_hint": "official_public_metadata_original_retrieval_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "indexed official documentation, source original access not yet verified. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    },
+    {
+      "candidate_id": "mx.cnsf.financial-institutions.2025-26",
+      "name": "CNSF individual institution financial files 2025–26",
+      "provider": "CNSF Mexico",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "regulation",
+        "mexico",
+        "financial_statements"
+      ],
+      "spatial_scope": "Mexico supervised insurers and mutuals",
+      "temporal_scope": "FY2025/Q1/Q2 2026 catalogue; full year availability later",
+      "resolution_or_granularity": "institution/report date, market type, financial statement fields",
+      "potential_roles": [
+        "insurer_financial_state",
+        "historical_reporting_market_context",
+        "reinsurance_context",
+        "stock_flow_reconciliation"
+      ],
+      "authoritative_url": "https://www.datos.gob.mx/es/dataset/instituciones_sociedades_mutualistas",
+      "access_class_hint": "public_catalogue_website_403_prior_evidence_source_access_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "existing registry access 403; indexed catalogue only. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    },
+    {
+      "candidate_id": "mx.cnsf.revista-underwriting-financial.csv",
+      "name": "CNSF underwriting and financial income statement data",
+      "provider": "CNSF Mexico",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "regulation",
+        "mexico",
+        "underwriting"
+      ],
+      "spatial_scope": "Mexico insurance reporting entities",
+      "temporal_scope": "reporting date field, actual years unknown",
+      "resolution_or_granularity": "institution/date; gross/ceded/retained premium, non-proportional claims recoveries",
+      "potential_roles": [
+        "insurer_financial_state",
+        "historical_reporting_market_context",
+        "reinsurance_context",
+        "premium_loss_ratio_context"
+      ],
+      "authoritative_url": "https://www.datos.gob.mx/dataset/revista_actualidad_seguros_fianzas/resource/062227f4-d952-492d-b811-02494164d967/view/5fa36641-6036-4bde-b316-8fe8df97073e",
+      "access_class_hint": "public_catalogue_website_403_prior_evidence_source_access_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "indexed source fields only; no confirmed original access. Reuse the same reporting-market/currency/date/ID pattern across APRA, CBI, OSFI, SUSEP and CNSF; line and primary/reinsurance scope explicit. No actual treaty, cash, event or group inference."
+    }
+  ]
+}
