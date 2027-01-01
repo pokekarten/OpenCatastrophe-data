@@ -454,6 +454,262 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Companion originals: https://www.canada.ca/en/public-safety-canada/news/2025/10/government-of-canada-provides-update-on-2025-wildfires-as-support-continues.html ; https://www.canada.ca/en/public-safety-canada/news/2026/06/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--june-update.html ; https://www.canada.ca/en/public-safety-canada/news/2026/07/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--july-update.html ; https://www.canada.ca/en/public-safety-canada/news/2026/08/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--august-update.html . Do not add cumulative vintages or treat seasonal totals as unique fire IDs, event damages, or final annual values. Canada.ca terms permit qualified noncommercial use with attribution, not blanket commercial redistribution: https://www.canada.ca/en/transparency/terms.html . No raw data or model admission."
+    },
+    {
+      "candidate_id": "jm.sagicor-group-jamaica.audited-financial-statements.2025",
+      "name": "Sagicor Group Jamaica FY2025 audited financial statements",
+      "provider": "Sagicor Group Jamaica Limited",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "jamaica"
+      ],
+      "spatial_scope": "Jamaica group reporting, not risk location",
+      "temporal_scope": "FY2025 and FY2024 comparatives",
+      "resolution_or_granularity": "Statement reserve and reinsurance estimate for named Melissa; annual property and casualty insurance service roles",
+      "potential_roles": [
+        "reported_event_claim_reserve",
+        "reported_reinsurance_recovery_estimate",
+        "annual_portfolio_context"
+      ],
+      "authoritative_url": "https://www.sagicor.com/en-jm/about-sagicor-new/investor-relations/financials",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Public original PDF viewer https://cdn.financialreports.eu/financialreports/media/filings/135949/2026/RNS/135949_rns_2026-03-03_dbc4df54-8d87-43e1-ac64-392db90f8d09.pdf ; direct issuer bytes not verified. Difference between reserves and recoveries is not actual paid cash or treaty allocation. No raw data, broad commercial rights or model admission."
+    },
+    {
+      "candidate_id": "jm.sagicor-group-jamaica.unaudited-report.2026-q3",
+      "name": "Sagicor Group Jamaica 9M2026 unaudited report",
+      "provider": "Sagicor Group Jamaica Limited",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "jamaica"
+      ],
+      "spatial_scope": "Jamaica group short-term insurance reporting",
+      "temporal_scope": "Nine months ended 30 September 2026 and 2025 comparative",
+      "resolution_or_granularity": "Continuing named claim context, short-term insurance service and net expense roles",
+      "potential_roles": [
+        "event_development_context",
+        "interim_portfolio_context"
+      ],
+      "authoritative_url": "https://cdn.jamstockex.com/pd/2026/11/Sagicor-Group-Jamaica-Limited-SJ-Unaudited-Report-to-Stockholders-for-the-Third-Quarter-Ended-September-30-2026.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "All-business interim expense change is not a quantified event revision; annual and interim periods are not additive. No raw data, broad commercial rights or model admission."
+    },
+    {
+      "candidate_id": "jm.gracekennedy-financial-group.audited-financial-statements.2025",
+      "name": "GraceKennedy Financial Group FY2025 audited financial statements",
+      "provider": "GraceKennedy Financial Group Limited",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "ownership",
+        "jamaica"
+      ],
+      "spatial_scope": "Consolidated group with regional subsidiaries",
+      "temporal_scope": "FY2025; FY2024 comparatives; accident-year roles 2016 and prior through 2025",
+      "resolution_or_granularity": "Reported subsidiary ownership, per-policy retention range, annual recovery by line, net accident-year claim development, capital ratio",
+      "potential_roles": [
+        "consolidation_nonadditivity",
+        "annual_recognised_recoveries",
+        "claims_development",
+        "capital_context"
+      ],
+      "authoritative_url": "https://gracekennedyfinancialgroup.com/wp-content/uploads/2026/04/GKFG-Financial-Statements_Final_2025.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Consolidated and solo carrier reports must not be summed; source arithmetic discrepancies and dashes preserved, annual recoveries not event-level cash. No raw data, broad commercial rights or model admission."
+    },
+    {
+      "candidate_id": "tt.guardian-holdings.fy2025.summary-consolidated-financial-statements",
+      "name": "Guardian Holdings FY2025 summary consolidated financial statements",
+      "provider": "Guardian Holdings Limited",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "event"
+      ],
+      "spatial_scope": "Consolidated Caribbean insurance group",
+      "temporal_scope": "FY2025 summary published February 2026",
+      "resolution_or_granularity": "Chairman reported named-event gross claims, recovery and reinstatement context; fiscal-year change",
+      "potential_roles": [
+        "reported_event_gross_claims",
+        "reported_reinsurance_recovery",
+        "reported_reinstatement"
+      ],
+      "authoritative_url": "https://cdn.financialreports.eu/financialreports/media/filings/135890/2026/RNS/135890_rns_2026-02-27_9c326f62-c3e6-45f6-93ba-3551ecec6bed.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Public viewer copy, issuer byte equality not established; scanned chairman page requires OCR, report recovery is not bank-verified cash or specific layers. No raw data, broad commercial rights or model admission."
+    },
+    {
+      "candidate_id": "tt.guardian-holdings.fy2025.audited-consolidated-financial-statements",
+      "name": "Guardian Holdings FY2025 audited consolidated financial statements",
+      "provider": "Guardian Holdings Limited",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial"
+      ],
+      "spatial_scope": "Consolidated group and reported Caribbean geographical liability roles",
+      "temporal_scope": "FY2025 and FY2024",
+      "resolution_or_granularity": "Net property insurance contract liability split by geography and business/residential; original accounting figures",
+      "potential_roles": [
+        "reported_net_property_liabilities",
+        "original_financial_reporting_context"
+      ],
+      "authoritative_url": "https://cdn.financialreports.eu/financialreports/media/filings/135890/2026/RNS/135890_rns_2026-05-07_52e3bb47-f183-4333-9bd2-6768a9e18f48.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Public viewer copy, issuer byte equality not established. Net contract liabilities are not insured exposure or event-specific losses. No raw data, broad commercial rights or model admission."
+    },
+    {
+      "candidate_id": "tt.guardian-holdings.fy2026-09-30.audited-consolidated-financial-statements",
+      "name": "Guardian Holdings audited nine-month September 2026 financial statements",
+      "provider": "Guardian Holdings Limited",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial"
+      ],
+      "spatial_scope": "Consolidated group and reported Caribbean geographical liability roles",
+      "temporal_scope": "Nine months ended 30 September 2026; restated prior year",
+      "resolution_or_granularity": "Audited net property liability geography; separate accounting restatement reasons and comparative amounts",
+      "potential_roles": [
+        "reported_net_property_liabilities",
+        "restatement_context",
+        "fiscal_close"
+      ],
+      "authoritative_url": "https://cdn.jamstockex.com/pd/2026/11/GHL-Audited-Consolidated-Financial-Statements-30-September-2026.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "September is changed fiscal year-end, not December calendar close. Life and health accounting corrections are not event-specific loss revisions. No raw data, broad commercial rights or model admission."
+    },
+    {
+      "candidate_id": "us.nc.nciua.cpip.named-storm-losses.2025",
+      "name": "North Carolina Coastal Property Insurance Pool named storm loss statements",
+      "provider": "North Carolina Insurance Underwriting Association",
+      "categories": [
+        "insurance",
+        "event",
+        "claims",
+        "financial"
+      ],
+      "spatial_scope": "North Carolina Coastal Property Insurance Pool issuer scope",
+      "temporal_scope": "September and December 2025 reporting dates; named storm CAT2568 Erin",
+      "resolution_or_granularity": "Exhibit 6 policy-year, business and coverage-group loss paid/outstanding and allocated expense roles",
+      "potential_roles": [
+        "named_pool_loss_vintage",
+        "reported_cumulative_claims_paid",
+        "reported_claim_expenses"
+      ],
+      "authoritative_url": "https://portal.ncjua-nciua.org/ResourceLibrary/Download/997",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "September edition https://specialportal.ncjua-nciua.org/ResourceLibrary/Download/990 ; paid reporting is not bank settlement, market-wide loss or ceded allocation. No raw data, broad commercial rights or model admission."
+    },
+    {
+      "candidate_id": "us.noaa.nws.mhx.hurricane-erin.post-tropical-report.2025",
+      "name": "NWS Newport/Morehead City Hurricane Erin post-tropical report",
+      "provider": "NOAA National Weather Service",
+      "categories": [
+        "physical",
+        "event",
+        "storm_surge"
+      ],
+      "spatial_scope": "Newport/Morehead City North Carolina reporting region",
+      "temporal_scope": "August 18–22 2025 reported local event window",
+      "resolution_or_granularity": "Named point tide-gage observations in feet above MHHW; wind, gust and narrative context",
+      "potential_roles": [
+        "local_gage_context",
+        "named_event_window"
+      ],
+      "authoritative_url": "https://www.weather.gov/media/mhx/TropicalEventSummary/PSHMHX_2025AL05_Erin_Summary.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Point observations may not sample the peak. Named station and datum alone do not verify site identity, same observation time or inundation depth. No raw data, broad commercial rights or model admission."
+    },
+    {
+      "candidate_id": "ca.eccc.forest-disturbances.regional-fire-indicators.1990-2025",
+      "name": "ECCC regional annual forest fire indicators 1990–2025",
+      "provider": "Environment and Climate Change Canada / Natural Resources Canada",
+      "categories": [
+        "physical",
+        "event",
+        "wildfire",
+        "canada"
+      ],
+      "spatial_scope": "Six source-defined Canadian regions plus national total; Nunavut excluded",
+      "temporal_scope": "1990–2025, 2026 indicator edition",
+      "resolution_or_granularity": "Annual geographic count and square-kilometre area measures with separate reported totals",
+      "potential_roles": [
+        "annual_forest_fire_count",
+        "annual_burned_area",
+        "historical_region_context"
+      ],
+      "authoritative_url": "https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/forest-management-disturbances.html",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Linked CSV count https://www.canada.ca/content/dam/eccc/documents/csv/cesindicators/sustainability-timber-harvest/2026/2-number-forest-fires.csv ; area https://www.canada.ca/content/dam/eccc/documents/csv/cesindicators/sustainability-timber-harvest/2026/3-area-burned.csv . Seasonal response snapshot is different scope/vintage; no event identity or final 2026 data. No raw data, broad commercial rights or model admission."
+    },
+    {
+      "candidate_id": "us.nc.governor.coastal-storm-emergency-order41.2026",
+      "name": "North Carolina Executive Order 41 and 2026 coastal storm context",
+      "provider": "North Carolina Office of the Governor",
+      "categories": [
+        "physical",
+        "event",
+        "economic",
+        "exposure"
+      ],
+      "spatial_scope": "Dare and Hyde administrative emergency area; specific highway damage locations",
+      "temporal_scope": "September 24 and October 16 2026; October22 order",
+      "resolution_or_granularity": "Separate storm damage descriptions, highway and ferry disruption, emergency area and aid request",
+      "potential_roles": [
+        "named_county_event_context",
+        "infrastructure_damage_context",
+        "public_aid_request"
+      ],
+      "authoritative_url": "https://governor.nc.gov/executive-order-no-41-declaration-state-emergency",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Companion report https://governor.nc.gov/news/press-releases/2026/10/22/governor-stein-issues-state-emergency-nc-12-following-back-back-coastal-storms ; emergency area not damage footprint, aid requested not awarded or paid. No raw data, broad commercial rights or model admission."
     }
   ]
 }
