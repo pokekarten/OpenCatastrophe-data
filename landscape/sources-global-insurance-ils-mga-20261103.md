@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-11-03`  
 **Purpose:** Non-admission discovery of original company-, syndicate-, MGA-, reinsurance- and ILS-facing public source products needed to calibrate data-grounded synthetic risk portfolios. Existing EIOPA, OECD SDMX, GLEIF and national regulator identity registers remain canonical elsewhere; this shard does not admit source bytes or commercial extraction.
 
-**Entries:** 11
+**Entries:** 14
 
 ## Artemis catastrophe bond and ILS deal directory
 
@@ -182,3 +182,48 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Compare standalone 2024 and later comparative 2024 only within the same sourced reporting identifier, scope, fiscal year and field. iXBRL is not covered by the signed audit of the financial statements. Gross and net premiums, ceded premiums and claims are reporting roles, not evidence of treaty-level payments or legal succession. No original accounting rows redistributed.
+
+## Lloyd's 2022 syndicate annual reports and accounts
+
+**Candidate ID:** `lloyds.syndicate-annual-accounts.2022`  
+**Provider:** Lloyd's of London and individual syndicate managing agents  
+**Categories:** `insurance`, `reinsurance`, `syndicate`, `financial_reporting`, `premiums`  
+**Spatial scope:** Individual syndicate reporting and named related-party treaty descriptions  
+**Temporal scope:** 2022 calendar-year accounts; 2021 comparatives as distinct source roles  
+**Resolution / granularity:** Published calendar annual statements, related-party treaty descriptions, commission and reinsurance accounting roles  
+**Potential roles:** `reported_syndicate_financials`, `reported_related_party_cession_context`, `historical_treaty_change_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.lloyds.com/syndicatereports>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Example official published syndicate 2988 report https://assets.lloyds.com/media/e5e9a995-f333-4eb1-9299-98bc9baa3a26/SRA2988a.pdf . Calendar periods and individual treaty descriptions must retain source scope. Reported balances or commissions are not event-level settlements. No original redistribution or model admission.
+
+## Lloyd's 2023 syndicate annual reports and accounts
+
+**Candidate ID:** `lloyds.syndicate-annual-accounts.2023`  
+**Provider:** Lloyd's of London and individual syndicate managing agents  
+**Categories:** `insurance`, `reinsurance`, `syndicate`, `financial_reporting`, `premiums`  
+**Spatial scope:** Individual syndicate reporting and named related-party treaty descriptions  
+**Temporal scope:** 2023 calendar-year accounts; 2022 comparatives and stated subsequent renewal context  
+**Resolution / granularity:** Published calendar annual statements, related-party reinsurance descriptions, commissions and balances  
+**Potential roles:** `reported_syndicate_financials`, `reported_related_party_cession_context`, `reported_nonrenewal_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.lloyds.com/syndicatereports>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Example official published syndicate 2988 report https://assets.lloyds.com/media/959a0b3d-5278-4ed7-9114-3916db5d92ff/SRA2988a.pdf . Reporting-period values are not underwriting-year totals or cash flows. Nonrenewal does not establish extinguishment of all historical obligations. No original redistribution or model admission.
+
+## Lloyd's 2023 underwriting-year accounts closed in 2025
+
+**Candidate ID:** `lloyds.syndicate-underwriting-year-accounts.2023-closed-2025`  
+**Provider:** Lloyd's of London and individual syndicate managing agents  
+**Categories:** `insurance`, `reinsurance`, `syndicate`, `financial_reporting`, `underwriting_year`  
+**Spatial scope:** Individual syndicate and specific closed underwriting-year reporting scope  
+**Temporal scope:** 2023 year of account closed 31 December 2025  
+**Resolution / granularity:** Cumulative underwriting-year financial statements and related-party contractual and commission reporting context  
+**Potential roles:** `underwriting_year_cumulative_financials`, `historical_treaty_context`, `reported_commission_scope`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.lloyds.com/syndicatereports>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Example official published syndicate 2988 underwriting-year report https://assets.lloyds.com/media-651c0e64-c1d0-4f97-90f7-883c69fe2ef2/7ce8c73d-9698-4048-b99e-25a9172bda66/SRA2988u%20%281%29.pdf . Cumulative underwriting-year figures cannot be added to overlapping calendar-year accounts. No original redistribution, contract identity or model admission.

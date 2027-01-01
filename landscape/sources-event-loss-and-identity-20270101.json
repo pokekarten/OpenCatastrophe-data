@@ -763,6 +763,86 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Final event reports: https://www.ccrif.org/publications/hazard-event-report/final-event-briefing-earthquake-panama-october-27-2026 ; https://www.ccrif.org/publications/hazard-event-report/final-event-briefing-earthquake-panama-october-31-2026 ; https://www.ccrif.org/publications/hazard-event-report/final-event-briefing-earthquake-panama-december-2-2026 ; https://www.ccrif.org/publications/hazard-event-report/final-event-briefing-earthquake-panama-december-3-2026 . Source-reported no-payout is not actual zero economic loss or proof of cash transfer. No raw data, broad rights or model admission."
+    },
+    {
+      "candidate_id": "pt.ca-seguros.kristin.claim-response.2026",
+      "name": "CA Seguros 2026 Portugal storm claims response",
+      "provider": "CA Seguros",
+      "categories": [
+        "event",
+        "insurance",
+        "claims",
+        "windstorm"
+      ],
+      "spatial_scope": "Portuguese carrier reporting scope; housing, commercial and motor response",
+      "temporal_scope": "January 2026 storm cluster response and separate Kristin-specific update; publication date not explicit on the latter original",
+      "resolution_or_granularity": "Reported claims-handling status and closure share by product; denominators and amounts not disclosed in the cited update",
+      "potential_roles": [
+        "carrier_claim_response_context",
+        "product_specific_claim_closure_share",
+        "reported_storm_cluster_scope"
+      ],
+      "authoritative_url": "https://www.ca-seguros.pt/imprensa/comunicados-de-imprensa/press-ca-seguros-ja-regularizou-67-dos-sinistros-causados-pela-tempestade-kristin-e-reforca-resposta-de-proximidade-aos-clientes/",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Companion 29 January source: https://www.ca-seguros.pt/imprensa/comunicados-de-imprensa/press-ca-seguros-ativa-plano-especial-de-resposta-apos-passagem-das-tempestades-ingrid-joseph-e-kristin/ . Distinguish named Kristin from the broader storm cluster. Closure share is neither event loss nor actual cash. No original redistribution or model admission."
+    },
+    {
+      "candidate_id": "pt.mapfre.kristin.motor-exception.2026",
+      "name": "MAPFRE Portugal Kristin exceptional motor glass coverage and home support",
+      "provider": "MAPFRE Portugal",
+      "categories": [
+        "event",
+        "insurance",
+        "contract",
+        "windstorm"
+      ],
+      "spatial_scope": "Portugal report and named districts for home assistance",
+      "temporal_scope": "28–29 January 2026 claims dates; 10 February carrier update",
+      "resolution_or_granularity": "Insurer-reported exceptional product coverage scope; no per-policy contract or settlement evidence",
+      "potential_roles": [
+        "reported_product_exception",
+        "event_claim_response_context",
+        "geographic_support_context"
+      ],
+      "authoritative_url": "https://www.mapfre.pt/particulares/noticias/atualidade/ceo-da-mapfre-portugal-ao-lado-dos-clientes-em-leiria/",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Named storm context; exceptional isolated motor glass response and home support are different product roles. Group financial releases are period-wide, not individual event loss. No original redistribution, contract admission or model admission."
+    },
+    {
+      "candidate_id": "ccrif.xsr.care.final-briefings.2026",
+      "name": "CCRIF 2026 excess rainfall CARE final event briefings",
+      "provider": "CCRIF SPC",
+      "categories": [
+        "physical",
+        "event",
+        "insurance",
+        "flood",
+        "parametric"
+      ],
+      "spatial_scope": "Country and source-defined policy geography in Turks and Caicos, Jamaica and The Bahamas",
+      "temporal_scope": "October–November 2026 event windows; November–December final reports",
+      "resolution_or_granularity": "CARE event reference, rainfall-model input membership and separately reported main and endorsement outcomes",
+      "potential_roles": [
+        "rainfall_model_context",
+        "primary_trigger_outcome",
+        "wet_season_endorsement_outcome",
+        "local_event_endorsement_outcome"
+      ],
+      "authoritative_url": "https://www.ccrif.org/publications/hazardeventreports",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Official PDF directory https://www.ccrif.org/sites/default/files/publications/eventreports/ ; separate report dates and filename dates. The primary policy and endorsements are different source roles. A due amount is not actual received cash, and an omitted endorsement outcome is unknown. No original redistribution or model admission."
     }
   ]
 }
