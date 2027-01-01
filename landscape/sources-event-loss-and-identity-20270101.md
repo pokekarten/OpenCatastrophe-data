@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 10
+**Entries:** 11
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -167,3 +167,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Two reported tornado survey roles are not automatically one or two canonical events. Width and damage-point observations do not establish destroyed-building count, loss, policy or claims identity. Keep revision and event dates separate. No raw source rows or amounts reproduced.
+
+## NWS Jacksonville Hurricane Nicole updated post-storm report
+
+**Candidate ID:** `us.noaa.nws.jax.psh-nicole.20221201`  
+**Provider:** NOAA National Weather Service Jacksonville  
+**Categories:** `physical`, `event`, `coastal_water_level`, `tropical_cyclone`, `reported_damage`  
+**Spatial scope:** Northeast Florida and southeast Georgia, NWS Jacksonville forecast area  
+**Temporal scope:** November 2022 event; updated preliminary post-storm report dated 2022-12-01  
+**Resolution / granularity:** Local station water levels and local datum, provider display-time label, county impact summaries; station and county roles remain distinct  
+**Potential roles:** `local_water_level_validation`, `event_scope_context`, `reported_damage_context`  
+**Access hint:** `official_public_report_reuse_scope_pending`  
+**Authoritative source:** <https://www.weather.gov/media/jax/TropicalEventSummary/PSH_Nicole%20Issued%20by%20JAX.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Distinguish source-local MHHW table observations from narrative values, surge residuals and building water depth. Preliminary county damage estimates are not insured claims. No source-wide reuse, model or canonical event/asset identity admission; no raw values reproduced.

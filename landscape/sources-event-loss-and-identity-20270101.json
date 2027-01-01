@@ -245,6 +245,33 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "us.noaa.nws.jax.psh-nicole.20221201",
+      "name": "NWS Jacksonville Hurricane Nicole updated post-storm report",
+      "provider": "NOAA National Weather Service Jacksonville",
+      "categories": [
+        "physical",
+        "event",
+        "coastal_water_level",
+        "tropical_cyclone",
+        "reported_damage"
+      ],
+      "spatial_scope": "Northeast Florida and southeast Georgia, NWS Jacksonville forecast area",
+      "temporal_scope": "November 2022 event; updated preliminary post-storm report dated 2022-12-01",
+      "resolution_or_granularity": "Local station water levels and local datum, provider display-time label, county impact summaries; station and county roles remain distinct",
+      "potential_roles": [
+        "local_water_level_validation",
+        "event_scope_context",
+        "reported_damage_context"
+      ],
+      "authoritative_url": "https://www.weather.gov/media/jax/TropicalEventSummary/PSH_Nicole%20Issued%20by%20JAX.pdf",
+      "note": "Distinguish source-local MHHW table observations from narrative values, surge residuals and building water depth. Preliminary county damage estimates are not insured claims. No source-wide reuse, model or canonical event/asset identity admission; no raw values reproduced.",
+      "access_class_hint": "official_public_report_reuse_scope_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
