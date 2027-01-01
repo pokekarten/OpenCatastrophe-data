@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 28
+**Entries:** 30
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -437,3 +437,33 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Companion report https://governor.nc.gov/news/press-releases/2026/10/22/governor-stein-issues-state-emergency-nc-12-following-back-back-coastal-storms ; emergency area not damage footprint, aid requested not awarded or paid. No raw data, broad commercial rights or model admission.
+
+## US Census Building Permits Survey county data
+
+**Candidate ID:** `us.census.bps.county`  
+**Provider:** US Census Bureau  
+**Categories:** `economic`, `exposure`, `building_permits`, `construction`  
+**Spatial scope:** US county reporting geography; monthly and annual geographic reporting universes differ  
+**Temporal scope:** Historical monthly, year-to-date and annual source editions; 2025 annual and 2026 November released  
+**Resolution / granularity:** County FIPS, structure type, buildings, dwelling units and permit valuation; estimated and reported-only separate  
+**Potential roles:** `permit_authorization_flow`, `source_vintage_revisions`, `county_exposure_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.census.gov/construction/bps/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official download directory https://www2.census.gov/econ/bps/County/ and documentation https://www2.census.gov/econ/bps/Documentation/cntyasc.pdf . Permit issuance is not completion, replacement value, insured value or actual event damage. YTD vintages may include earlier period revisions. No raw data or model admission.
+
+## CCRIF Panama 2026 final earthquake briefings and policy trigger outcomes
+
+**Candidate ID:** `ccrif.panama.earthquake-final-briefings.2026-nontrigger`  
+**Provider:** CCRIF SPC  
+**Categories:** `physical`, `event`, `insurance`, `earthquake`, `parametric`  
+**Spatial scope:** Panama source-defined government risk outcomes; not all insurers or economic exposure  
+**Temporal scope:** 27 and 31 October, 2 and 3 December 2026 final briefings  
+**Resolution / granularity:** Event-specific modeled PGA, source USGS event reference, reported primary and ADC outcomes; explicit unknown retained  
+**Potential roles:** `explicit_no_payout_due`, `modeled_loss_attachment_context`, `event_reference_revision`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ccrif.org/publications/hazardeventreports>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Final event reports: https://www.ccrif.org/publications/hazard-event-report/final-event-briefing-earthquake-panama-october-27-2026 ; https://www.ccrif.org/publications/hazard-event-report/final-event-briefing-earthquake-panama-october-31-2026 ; https://www.ccrif.org/publications/hazard-event-report/final-event-briefing-earthquake-panama-december-2-2026 ; https://www.ccrif.org/publications/hazard-event-report/final-event-briefing-earthquake-panama-december-3-2026 . Source-reported no-payout is not actual zero economic loss or proof of cash transfer. No raw data, broad rights or model admission.
