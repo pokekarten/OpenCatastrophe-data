@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.",
+  "review_date": "2027-01-01",
+  "entries": [
+    {
+      "candidate_id": "worldbank.myanmar.earthquake2025.grade",
+      "name": "World Bank GRADE Myanmar Earthquake 28 March 2025",
+      "provider": "World Bank",
+      "categories": [
+        "physical",
+        "event",
+        "economic"
+      ],
+      "spatial_scope": "Myanmar 15 admin divisions exposure, 11 reported numeric damage rows, 4 omitted unknown; Bangkok impact context separate",
+      "temporal_scope": "2025-03-28 event, assessment as of 2025-04-18",
+      "resolution_or_granularity": "Published region/sector modelled exposure and direct economic damage table; preserve omitted cells as unknown.",
+      "potential_roles": [
+        "reported_modelled_exposure_by_region_sector",
+        "reported_modelled_direct_economic_damage",
+        "post_event_context"
+      ],
+      "authoritative_url": "https://documents1.worldbank.org/curated/en/099050525010539325/pdf/P507337-f483c42a-89b3-42c3-939e-d7e93126d55b.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Explicit USGS us7000pn9s reference to existing v23 sample; GRADE cites v20; no same intensity model, actual ground-up loss, insured loss or Thai Re allocation. No raw data, commercial use or model admission is inferred."
+    },
+    {
+      "candidate_id": "munichre.natcatservice.2025.full-year-factsheet",
+      "name": "Munich Re NatCatSERVICE 2025 full-year factsheet",
+      "provider": "Munich Re",
+      "categories": [
+        "event",
+        "economic",
+        "insurance"
+      ],
+      "spatial_scope": "Global annual and US storm cluster estimates, scope separately recorded",
+      "temporal_scope": "2025 report, January 2026 edition",
+      "resolution_or_granularity": "Published market economic and insured loss estimates by date/peril cluster; not issuer or payment observations.",
+      "potential_roles": [
+        "industry_event_economic_loss_estimate",
+        "industry_event_insured_loss_estimate"
+      ],
+      "authoritative_url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/natcat-2026/MunichRe-NatCAT-Stats2025-Full-Year-Factsheet.pdf/_jcr_content/renditions/original./MunichRe-NatCAT-Stats2025-Full-Year-Factsheet.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Date/peril scope compared with CINF declared loss groups and NOAA reports; no exact event alias or insured market share. No raw data, commercial use or model admission is inferred."
+    },
+    {
+      "candidate_id": "us.noaa.nws.oun.scs-20260423",
+      "name": "NWS Norman April 23 2026 severe storms",
+      "provider": "NOAA NWS Norman",
+      "categories": [
+        "physical",
+        "event"
+      ],
+      "spatial_scope": "NWS Norman forecast region",
+      "temporal_scope": "2026-04-23",
+      "resolution_or_granularity": "Local official storm summary narrative and survey context; date/peril only.",
+      "potential_roles": [
+        "event_scope_context"
+      ],
+      "authoritative_url": "https://www.weather.gov/oun/events-20260423",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Local date/peril context, no Aon event equivalence. No raw data, commercial use or model admission is inferred."
+    },
+    {
+      "candidate_id": "us.noaa.nws.fwd.scs-20260424-29",
+      "name": "NWS Fort Worth April 24–29 2026 severe storms",
+      "provider": "NOAA NWS Fort Worth",
+      "categories": [
+        "physical",
+        "event"
+      ],
+      "spatial_scope": "NWS Fort Worth forecast region",
+      "temporal_scope": "2026-04-24/29",
+      "resolution_or_granularity": "Local official storm summary narrative and survey context; date/peril only.",
+      "potential_roles": [
+        "event_scope_context"
+      ],
+      "authoritative_url": "https://www.weather.gov/fwd/april2026svrwx",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Local date/peril context, no Aon event equivalence. No raw data, commercial use or model admission is inferred."
+    },
+    {
+      "candidate_id": "insurance.aon.global-catastrophe-report.2026-h1",
+      "name": "Aon Global Catastrophe Report H1 2026",
+      "provider": "Aon",
+      "categories": [
+        "event",
+        "economic",
+        "insurance"
+      ],
+      "spatial_scope": "US Midwest/Southwest/Southeast, broader global report",
+      "temporal_scope": "2026 H1; April 23–29 US SCS estimate",
+      "resolution_or_granularity": "Published catastrophe estimate by report vintage and scope; not observed insurer cash.",
+      "potential_roles": [
+        "industry_event_estimate_context"
+      ],
+      "authoritative_url": "https://www.aon.com/getmedia/87b942cd-2658-456c-9269-f441b5ed4ddd/Global-Catastrophe-Report-2026_H1.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Published estimate scopes only; no physical ID or carrier allocation. No raw data, commercial use or model admission is inferred."
+    },
+    {
+      "candidate_id": "jp.fsa.nonlife.20261217",
+      "name": "Japan FSA Japanese non-life licence register, December 17 2026",
+      "provider": "Japan Financial Services Agency",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "legal_entity_identity"
+      ],
+      "spatial_scope": "Japan regulatory role; foreign presences do not determine home legal entity",
+      "temporal_scope": "2026-12-17 dated observation; publication and effective date unknown",
+      "resolution_or_granularity": "Dated legal name, corporate number and register-role observations; not ownership or active authorization history.",
+      "potential_roles": [
+        "dated_regulatory_licence_list_observation",
+        "corporate_number_name_join"
+      ],
+      "authoritative_url": "https://www.fsa.go.jp/menkyo/menkyoj/songai.xlsx",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Exact Japanese corporate number and observed name; 4 prior GLEIF candidate links by registration, no legal owner inference. No raw data, commercial use or model admission is inferred."
+    }
+  ]
+}
