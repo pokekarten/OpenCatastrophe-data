@@ -72,6 +72,8 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
 # Exact immutable research-source aggregate, not a canonical generated view.
 # The original geometry and shape identifiers are not contained in this receipt.
 RESEARCH_ONLY_IMMUTABLE_AGGREGATE_SHA256 = {
+    PurePosixPath("research/receipts/globus-riskmap-transport-20261215.json"):
+        "a7917df5fff9008c9f13ddd9e2fb0532ebb4c8decbfee585b45043f8baa37046",
     PurePosixPath("research/observations/cwon_produced_capital_2020_current_usd_v0.json"):
         "38870d475607f7ecf25173af4816cf607e7d56b069b0aa07081a59bcc7a9b741",
     PurePosixPath("research_runners/undata_brazil_urban_rural_2020_v0.json"):
