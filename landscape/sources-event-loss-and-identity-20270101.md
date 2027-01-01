@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 18
+**Entries:** 28
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -287,3 +287,153 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Companion originals: https://www.canada.ca/en/public-safety-canada/news/2025/10/government-of-canada-provides-update-on-2025-wildfires-as-support-continues.html ; https://www.canada.ca/en/public-safety-canada/news/2026/06/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--june-update.html ; https://www.canada.ca/en/public-safety-canada/news/2026/07/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--july-update.html ; https://www.canada.ca/en/public-safety-canada/news/2026/08/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--august-update.html . Do not add cumulative vintages or treat seasonal totals as unique fire IDs, event damages, or final annual values. Canada.ca terms permit qualified noncommercial use with attribution, not blanket commercial redistribution: https://www.canada.ca/en/transparency/terms.html . No raw data or model admission.
+
+## Sagicor Group Jamaica FY2025 audited financial statements
+
+**Candidate ID:** `jm.sagicor-group-jamaica.audited-financial-statements.2025`  
+**Provider:** Sagicor Group Jamaica Limited  
+**Categories:** `insurance`, `reinsurance`, `financial`, `jamaica`  
+**Spatial scope:** Jamaica group reporting, not risk location  
+**Temporal scope:** FY2025 and FY2024 comparatives  
+**Resolution / granularity:** Statement reserve and reinsurance estimate for named Melissa; annual property and casualty insurance service roles  
+**Potential roles:** `reported_event_claim_reserve`, `reported_reinsurance_recovery_estimate`, `annual_portfolio_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.sagicor.com/en-jm/about-sagicor-new/investor-relations/financials>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public original PDF viewer https://cdn.financialreports.eu/financialreports/media/filings/135949/2026/RNS/135949_rns_2026-03-03_dbc4df54-8d87-43e1-ac64-392db90f8d09.pdf ; direct issuer bytes not verified. Difference between reserves and recoveries is not actual paid cash or treaty allocation. No raw data, broad commercial rights or model admission.
+
+## Sagicor Group Jamaica 9M2026 unaudited report
+
+**Candidate ID:** `jm.sagicor-group-jamaica.unaudited-report.2026-q3`  
+**Provider:** Sagicor Group Jamaica Limited  
+**Categories:** `insurance`, `reinsurance`, `financial`, `jamaica`  
+**Spatial scope:** Jamaica group short-term insurance reporting  
+**Temporal scope:** Nine months ended 30 September 2026 and 2025 comparative  
+**Resolution / granularity:** Continuing named claim context, short-term insurance service and net expense roles  
+**Potential roles:** `event_development_context`, `interim_portfolio_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://cdn.jamstockex.com/pd/2026/11/Sagicor-Group-Jamaica-Limited-SJ-Unaudited-Report-to-Stockholders-for-the-Third-Quarter-Ended-September-30-2026.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** All-business interim expense change is not a quantified event revision; annual and interim periods are not additive. No raw data, broad commercial rights or model admission.
+
+## GraceKennedy Financial Group FY2025 audited financial statements
+
+**Candidate ID:** `jm.gracekennedy-financial-group.audited-financial-statements.2025`  
+**Provider:** GraceKennedy Financial Group Limited  
+**Categories:** `insurance`, `reinsurance`, `financial`, `ownership`, `jamaica`  
+**Spatial scope:** Consolidated group with regional subsidiaries  
+**Temporal scope:** FY2025; FY2024 comparatives; accident-year roles 2016 and prior through 2025  
+**Resolution / granularity:** Reported subsidiary ownership, per-policy retention range, annual recovery by line, net accident-year claim development, capital ratio  
+**Potential roles:** `consolidation_nonadditivity`, `annual_recognised_recoveries`, `claims_development`, `capital_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://gracekennedyfinancialgroup.com/wp-content/uploads/2026/04/GKFG-Financial-Statements_Final_2025.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Consolidated and solo carrier reports must not be summed; source arithmetic discrepancies and dashes preserved, annual recoveries not event-level cash. No raw data, broad commercial rights or model admission.
+
+## Guardian Holdings FY2025 summary consolidated financial statements
+
+**Candidate ID:** `tt.guardian-holdings.fy2025.summary-consolidated-financial-statements`  
+**Provider:** Guardian Holdings Limited  
+**Categories:** `insurance`, `reinsurance`, `financial`, `event`  
+**Spatial scope:** Consolidated Caribbean insurance group  
+**Temporal scope:** FY2025 summary published February 2026  
+**Resolution / granularity:** Chairman reported named-event gross claims, recovery and reinstatement context; fiscal-year change  
+**Potential roles:** `reported_event_gross_claims`, `reported_reinsurance_recovery`, `reported_reinstatement`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://cdn.financialreports.eu/financialreports/media/filings/135890/2026/RNS/135890_rns_2026-02-27_9c326f62-c3e6-45f6-93ba-3551ecec6bed.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public viewer copy, issuer byte equality not established; scanned chairman page requires OCR, report recovery is not bank-verified cash or specific layers. No raw data, broad commercial rights or model admission.
+
+## Guardian Holdings FY2025 audited consolidated financial statements
+
+**Candidate ID:** `tt.guardian-holdings.fy2025.audited-consolidated-financial-statements`  
+**Provider:** Guardian Holdings Limited  
+**Categories:** `insurance`, `reinsurance`, `financial`  
+**Spatial scope:** Consolidated group and reported Caribbean geographical liability roles  
+**Temporal scope:** FY2025 and FY2024  
+**Resolution / granularity:** Net property insurance contract liability split by geography and business/residential; original accounting figures  
+**Potential roles:** `reported_net_property_liabilities`, `original_financial_reporting_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://cdn.financialreports.eu/financialreports/media/filings/135890/2026/RNS/135890_rns_2026-05-07_52e3bb47-f183-4333-9bd2-6768a9e18f48.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public viewer copy, issuer byte equality not established. Net contract liabilities are not insured exposure or event-specific losses. No raw data, broad commercial rights or model admission.
+
+## Guardian Holdings audited nine-month September 2026 financial statements
+
+**Candidate ID:** `tt.guardian-holdings.fy2026-09-30.audited-consolidated-financial-statements`  
+**Provider:** Guardian Holdings Limited  
+**Categories:** `insurance`, `reinsurance`, `financial`  
+**Spatial scope:** Consolidated group and reported Caribbean geographical liability roles  
+**Temporal scope:** Nine months ended 30 September 2026; restated prior year  
+**Resolution / granularity:** Audited net property liability geography; separate accounting restatement reasons and comparative amounts  
+**Potential roles:** `reported_net_property_liabilities`, `restatement_context`, `fiscal_close`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://cdn.jamstockex.com/pd/2026/11/GHL-Audited-Consolidated-Financial-Statements-30-September-2026.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** September is changed fiscal year-end, not December calendar close. Life and health accounting corrections are not event-specific loss revisions. No raw data, broad commercial rights or model admission.
+
+## North Carolina Coastal Property Insurance Pool named storm loss statements
+
+**Candidate ID:** `us.nc.nciua.cpip.named-storm-losses.2025`  
+**Provider:** North Carolina Insurance Underwriting Association  
+**Categories:** `insurance`, `event`, `claims`, `financial`  
+**Spatial scope:** North Carolina Coastal Property Insurance Pool issuer scope  
+**Temporal scope:** September and December 2025 reporting dates; named storm CAT2568 Erin  
+**Resolution / granularity:** Exhibit 6 policy-year, business and coverage-group loss paid/outstanding and allocated expense roles  
+**Potential roles:** `named_pool_loss_vintage`, `reported_cumulative_claims_paid`, `reported_claim_expenses`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://portal.ncjua-nciua.org/ResourceLibrary/Download/997>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** September edition https://specialportal.ncjua-nciua.org/ResourceLibrary/Download/990 ; paid reporting is not bank settlement, market-wide loss or ceded allocation. No raw data, broad commercial rights or model admission.
+
+## NWS Newport/Morehead City Hurricane Erin post-tropical report
+
+**Candidate ID:** `us.noaa.nws.mhx.hurricane-erin.post-tropical-report.2025`  
+**Provider:** NOAA National Weather Service  
+**Categories:** `physical`, `event`, `storm_surge`  
+**Spatial scope:** Newport/Morehead City North Carolina reporting region  
+**Temporal scope:** August 18–22 2025 reported local event window  
+**Resolution / granularity:** Named point tide-gage observations in feet above MHHW; wind, gust and narrative context  
+**Potential roles:** `local_gage_context`, `named_event_window`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.weather.gov/media/mhx/TropicalEventSummary/PSHMHX_2025AL05_Erin_Summary.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Point observations may not sample the peak. Named station and datum alone do not verify site identity, same observation time or inundation depth. No raw data, broad commercial rights or model admission.
+
+## ECCC regional annual forest fire indicators 1990–2025
+
+**Candidate ID:** `ca.eccc.forest-disturbances.regional-fire-indicators.1990-2025`  
+**Provider:** Environment and Climate Change Canada / Natural Resources Canada  
+**Categories:** `physical`, `event`, `wildfire`, `canada`  
+**Spatial scope:** Six source-defined Canadian regions plus national total; Nunavut excluded  
+**Temporal scope:** 1990–2025, 2026 indicator edition  
+**Resolution / granularity:** Annual geographic count and square-kilometre area measures with separate reported totals  
+**Potential roles:** `annual_forest_fire_count`, `annual_burned_area`, `historical_region_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/forest-management-disturbances.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Linked CSV count https://www.canada.ca/content/dam/eccc/documents/csv/cesindicators/sustainability-timber-harvest/2026/2-number-forest-fires.csv ; area https://www.canada.ca/content/dam/eccc/documents/csv/cesindicators/sustainability-timber-harvest/2026/3-area-burned.csv . Seasonal response snapshot is different scope/vintage; no event identity or final 2026 data. No raw data, broad commercial rights or model admission.
+
+## North Carolina Executive Order 41 and 2026 coastal storm context
+
+**Candidate ID:** `us.nc.governor.coastal-storm-emergency-order41.2026`  
+**Provider:** North Carolina Office of the Governor  
+**Categories:** `physical`, `event`, `economic`, `exposure`  
+**Spatial scope:** Dare and Hyde administrative emergency area; specific highway damage locations  
+**Temporal scope:** September 24 and October 16 2026; October22 order  
+**Resolution / granularity:** Separate storm damage descriptions, highway and ferry disruption, emergency area and aid request  
+**Potential roles:** `named_county_event_context`, `infrastructure_damage_context`, `public_aid_request`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://governor.nc.gov/executive-order-no-41-declaration-state-emergency>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Companion report https://governor.nc.gov/news/press-releases/2026/10/22/governor-stein-issues-state-emergency-nc-12-following-back-back-coastal-storms ; emergency area not damage footprint, aid requested not awarded or paid. No raw data, broad commercial rights or model admission.
