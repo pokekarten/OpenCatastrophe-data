@@ -1,0 +1,40 @@
+{
+  "compressed_sha256": "dc9f5ada3c40a567a3035a01617c400135fbc4fa64ed79ab9f00aeff1169a237",
+  "explicit_offset_rows": 63148,
+  "format_reference": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/Storm-Data-Bulk-csv-Format.pdf",
+  "local_year_counts": {
+    "2026": 63151
+  },
+  "model_input_approved": false,
+  "schema": "OpenCatNoaaStormTimeAudit-v0",
+  "scope": "Reported local clock agreement and candidate offset conversion only. No DST inference, missing/unsigned offset not assumed; UTC not a certification of physical event times. No event merge, source publication time, primary-loss or model-admission inference.",
+  "scope_limit": "Edition through November release; not complete year or UTC source authority. Counts only; no original rows redistributing.",
+  "source_clock_checks": 126302,
+  "source_parent_rows": 63151,
+  "source_timezone_codes": {
+    "AKST-9": 266,
+    "AST-4": 215,
+    "CDT-5": 1,
+    "CST-6": 29958,
+    "EDT-4": 52,
+    "EST-5": 24703,
+    "GST10": 3,
+    "HST-10": 82,
+    "MST-7": 6714,
+    "PDT-7": 7,
+    "PST-8": 1129,
+    "SST-11": 21
+  },
+  "source_url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2026_c20261119.csv.gz",
+  "timezone_reference": "https://www.ncei.noaa.gov/sites/default/files/2026-10/Storm%20Events%20Database%20Search%20Results%20CSV%20and%20PDF%20Documentation.pdf",
+  "unresolved_offset_codes": {
+    "GST10": 3
+  },
+  "utc_conversion_candidate_date_changes": {
+    "begin_utc_date_differs": 15378,
+    "begin_utc_year_differs": 0,
+    "end_utc_date_differs": 23454,
+    "end_utc_year_differs": 0
+  },
+  "zero_reported_duration_rows": 25440
+}
