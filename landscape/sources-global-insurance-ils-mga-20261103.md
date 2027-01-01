@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-11-03`  
 **Purpose:** Non-admission discovery of original company-, syndicate-, MGA-, reinsurance- and ILS-facing public source products needed to calibrate data-grounded synthetic risk portfolios. Existing EIOPA, OECD SDMX, GLEIF and national regulator identity registers remain canonical elsewhere; this shard does not admit source bytes or commercial extraction.
 
-**Entries:** 16
+**Entries:** 18
 
 ## Artemis catastrophe bond and ILS deal directory
 
@@ -257,3 +257,33 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Companion releases https://www.swissre.com/media/press-release/pr-20260806-hy-2026-press-release.html ; https://www.swissre.com/media/press-release/pr-20261105-q3-2026-press-release.html ; https://www.swissre.com/investors/half-year-report-2026-online.html . Period accounting is not individual event or treaty allocation or actual cash.
+
+## Generali Seguros Portugal solo SFCR 2025
+
+**Candidate ID:** `pt.generali.seguros.sfcr.2025`  
+**Provider:** Generali Seguros, S.A.  
+**Categories:** `insurance`, `reinsurance`, `solvency`, `merger`, `windstorm`  
+**Spatial scope:** Portugal reporting legal entity  
+**Temporal scope:** 2024/2025 comparative years; early 2026 subsequent-event storm context  
+**Resolution / granularity:** Solo premiums, reported ceded result, capital ratios, source-reported corporate perimeter and LPT description  
+**Potential roles:** `annual_premium_and_cession`, `reporting_perimeter`, `named_lpt_context`, `preliminary_net_claim_estimate`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.generalitranquilidade.pt/-/media/files/informacao-financeira/relatorio-de-solvencia/relatorio-solvencia-2025.pdf?rev=3532f8bcc9ee4ff2a26feb8ab26d77f6>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public SFCR. Liberty Portugal integration changes comparability between 2024 and 2025; subsequent storm-cluster estimate is preliminary and net, not Kristin alone, a payment or an individual treaty allocation.
+
+## Brit Limited Group annual report 2024
+
+**Candidate ID:** `brit.group.annual-report.2024`  
+**Provider:** Brit Limited  
+**Categories:** `insurance`, `reinsurance`, `ownership`, `merger`, `financial_reporting`, `event`  
+**Spatial scope:** Group consolidated reporting perimeter  
+**Temporal scope:** FY2024 with dated historical M&amp;A and 2025 subsequent events  
+**Resolution / granularity:** Group and underwriting-year scope, shareholder/vote/consolidation roles, disposal and subsequent-event reporting  
+**Potential roles:** `reported_ownership_and_disposal`, `accounting_scope_by_underwriting_year`, `debt_issuer_successor`, `initial_catastrophe_estimate`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.britinsurance.com/media/bulpdji3/brit-ltd-ara-2024.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public group report. An earlier intended purchase is not the same as a reported stake disposal, and economic share, voting rights and consolidation differ. Ki operational and reporting changes must be dated separately. No addition of group and syndicate losses or inferred actual cash.

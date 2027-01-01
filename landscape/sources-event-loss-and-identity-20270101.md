@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 37
+**Entries:** 38
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -572,3 +572,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Official government news agency cites CONRED and is itself cited by CCRIF October Guatemala briefing. Keep period and reporting scope, do not interpret as independent event count or aggregate money loss.
+
+## CCRIF Tropical Cyclone Cristina final briefing 2026
+
+**Candidate ID:** `ccrif.tc.cristina.2026.final-briefing`  
+**Provider:** CCRIF SPC  
+**Categories:** `tropical_cyclone`, `parametric_insurance`, `modeled_loss`, `risk_transfer`  
+**Spatial scope:** Nicaragua and Honduras policy contexts  
+**Temporal scope:** June 2026 final event briefing  
+**Resolution / granularity:** Modeled loss/attachment context, main and endorsement trigger roles  
+**Potential roles:** `parametric_trigger_context`, `named_storm_source_reference`, `payout_due_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ccrif.org/sites/default/files/publications/eventreports/20260611_CCRIF_FinalEventBriefing_TC-Cristina_HND-NIC-Final.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Distinct policy-country and endorsement roles; modeled loss below attachment can coexist with real damage. Source storm identifier can support context to best-track reports without treating coordinate/time offsets as exact matches. No actual cash, contract allocation or model admission.

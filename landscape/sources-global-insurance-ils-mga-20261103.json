@@ -444,6 +444,63 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Companion releases https://www.swissre.com/media/press-release/pr-20260806-hy-2026-press-release.html ; https://www.swissre.com/media/press-release/pr-20261105-q3-2026-press-release.html ; https://www.swissre.com/investors/half-year-report-2026-online.html . Period accounting is not individual event or treaty allocation or actual cash."
+    },
+    {
+      "candidate_id": "pt.generali.seguros.sfcr.2025",
+      "name": "Generali Seguros Portugal solo SFCR 2025",
+      "provider": "Generali Seguros, S.A.",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "solvency",
+        "merger",
+        "windstorm"
+      ],
+      "spatial_scope": "Portugal reporting legal entity",
+      "temporal_scope": "2024/2025 comparative years; early 2026 subsequent-event storm context",
+      "resolution_or_granularity": "Solo premiums, reported ceded result, capital ratios, source-reported corporate perimeter and LPT description",
+      "potential_roles": [
+        "annual_premium_and_cession",
+        "reporting_perimeter",
+        "named_lpt_context",
+        "preliminary_net_claim_estimate"
+      ],
+      "authoritative_url": "https://www.generalitranquilidade.pt/-/media/files/informacao-financeira/relatorio-de-solvencia/relatorio-solvencia-2025.pdf?rev=3532f8bcc9ee4ff2a26feb8ab26d77f6",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Public SFCR. Liberty Portugal integration changes comparability between 2024 and 2025; subsequent storm-cluster estimate is preliminary and net, not Kristin alone, a payment or an individual treaty allocation."
+    },
+    {
+      "candidate_id": "brit.group.annual-report.2024",
+      "name": "Brit Limited Group annual report 2024",
+      "provider": "Brit Limited",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "ownership",
+        "merger",
+        "financial_reporting",
+        "event"
+      ],
+      "spatial_scope": "Group consolidated reporting perimeter",
+      "temporal_scope": "FY2024 with dated historical M&A and 2025 subsequent events",
+      "resolution_or_granularity": "Group and underwriting-year scope, shareholder/vote/consolidation roles, disposal and subsequent-event reporting",
+      "potential_roles": [
+        "reported_ownership_and_disposal",
+        "accounting_scope_by_underwriting_year",
+        "debt_issuer_successor",
+        "initial_catastrophe_estimate"
+      ],
+      "authoritative_url": "https://www.britinsurance.com/media/bulpdji3/brit-ltd-ara-2024.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Public group report. An earlier intended purchase is not the same as a reported stake disposal, and economic share, voting rights and consolidation differ. Ki operational and reporting changes must be dated separately. No addition of group and syndicate losses or inferred actual cash."
     }
   ]
 }

@@ -949,6 +949,32 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Official government news agency cites CONRED and is itself cited by CCRIF October Guatemala briefing. Keep period and reporting scope, do not interpret as independent event count or aggregate money loss."
+    },
+    {
+      "candidate_id": "ccrif.tc.cristina.2026.final-briefing",
+      "name": "CCRIF Tropical Cyclone Cristina final briefing 2026",
+      "provider": "CCRIF SPC",
+      "categories": [
+        "tropical_cyclone",
+        "parametric_insurance",
+        "modeled_loss",
+        "risk_transfer"
+      ],
+      "spatial_scope": "Nicaragua and Honduras policy contexts",
+      "temporal_scope": "June 2026 final event briefing",
+      "resolution_or_granularity": "Modeled loss/attachment context, main and endorsement trigger roles",
+      "potential_roles": [
+        "parametric_trigger_context",
+        "named_storm_source_reference",
+        "payout_due_context"
+      ],
+      "authoritative_url": "https://www.ccrif.org/sites/default/files/publications/eventreports/20260611_CCRIF_FinalEventBriefing_TC-Cristina_HND-NIC-Final.pdf",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Distinct policy-country and endorsement roles; modeled loss below attachment can coexist with real damage. Source storm identifier can support context to best-track reports without treating coordinate/time offsets as exact matches. No actual cash, contract allocation or model admission."
     }
   ]
 }
