@@ -27,3 +27,10 @@ path = ["research/receipts/globus-riskmap-transport-20261215.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "2027 OpenCatastrophe contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Repository-authored NOAA clock-audit receipt only; no provider asset licence grant.
+[[annotations]]
+path = ["research/receipts/noaa-storm-events-time-audit-2026.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2027 OpenCatastrophe contributors"
+SPDX-License-Identifier = "Apache-2.0"

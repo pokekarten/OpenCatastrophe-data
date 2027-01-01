@@ -1,0 +1,109 @@
+<!--
+SPDX-FileCopyrightText: 2026 OpenCatastrophe contributors
+SPDX-License-Identifier: Apache-2.0
+
+GENERATED FILE — DO NOT EDIT DIRECTLY
+Canonical source: landscape/sources-event-loss-and-identity-20270101.json
+Renderer: scripts/render_public_views.py
+Change the canonical JSON and run `python scripts/render_public_views.py --write`.
+-->
+
+# Source landscape: `sources-event-loss-and-identity-20270101.json`
+
+> This Markdown file is a deterministic human-readable projection of the canonical JSON file named above. It does not create a second source of truth or change admission, rights or scientific-review state.
+
+**Schema version:** `1.0.0`  
+**Review date:** `2027-01-01`  
+**Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
+
+**Entries:** 6
+
+## World Bank GRADE Myanmar Earthquake 28 March 2025
+
+**Candidate ID:** `worldbank.myanmar.earthquake2025.grade`  
+**Provider:** World Bank  
+**Categories:** `physical`, `event`, `economic`  
+**Spatial scope:** Myanmar 15 admin divisions exposure, 11 reported numeric damage rows, 4 omitted unknown; Bangkok impact context separate  
+**Temporal scope:** 2025-03-28 event, assessment as of 2025-04-18  
+**Resolution / granularity:** Published region/sector modelled exposure and direct economic damage table; preserve omitted cells as unknown.  
+**Potential roles:** `reported_modelled_exposure_by_region_sector`, `reported_modelled_direct_economic_damage`, `post_event_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://documents1.worldbank.org/curated/en/099050525010539325/pdf/P507337-f483c42a-89b3-42c3-939e-d7e93126d55b.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Explicit USGS us7000pn9s reference to existing v23 sample; GRADE cites v20; no same intensity model, actual ground-up loss, insured loss or Thai Re allocation. No raw data, commercial use or model admission is inferred.
+
+## Munich Re NatCatSERVICE 2025 full-year factsheet
+
+**Candidate ID:** `munichre.natcatservice.2025.full-year-factsheet`  
+**Provider:** Munich Re  
+**Categories:** `event`, `economic`, `insurance`  
+**Spatial scope:** Global annual and US storm cluster estimates, scope separately recorded  
+**Temporal scope:** 2025 report, January 2026 edition  
+**Resolution / granularity:** Published market economic and insured loss estimates by date/peril cluster; not issuer or payment observations.  
+**Potential roles:** `industry_event_economic_loss_estimate`, `industry_event_insured_loss_estimate`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/natcat-2026/MunichRe-NatCAT-Stats2025-Full-Year-Factsheet.pdf/_jcr_content/renditions/original./MunichRe-NatCAT-Stats2025-Full-Year-Factsheet.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Date/peril scope compared with CINF declared loss groups and NOAA reports; no exact event alias or insured market share. No raw data, commercial use or model admission is inferred.
+
+## NWS Norman April 23 2026 severe storms
+
+**Candidate ID:** `us.noaa.nws.oun.scs-20260423`  
+**Provider:** NOAA NWS Norman  
+**Categories:** `physical`, `event`  
+**Spatial scope:** NWS Norman forecast region  
+**Temporal scope:** 2026-04-23  
+**Resolution / granularity:** Local official storm summary narrative and survey context; date/peril only.  
+**Potential roles:** `event_scope_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.weather.gov/oun/events-20260423>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Local date/peril context, no Aon event equivalence. No raw data, commercial use or model admission is inferred.
+
+## NWS Fort Worth April 24–29 2026 severe storms
+
+**Candidate ID:** `us.noaa.nws.fwd.scs-20260424-29`  
+**Provider:** NOAA NWS Fort Worth  
+**Categories:** `physical`, `event`  
+**Spatial scope:** NWS Fort Worth forecast region  
+**Temporal scope:** 2026-04-24/29  
+**Resolution / granularity:** Local official storm summary narrative and survey context; date/peril only.  
+**Potential roles:** `event_scope_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.weather.gov/fwd/april2026svrwx>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Local date/peril context, no Aon event equivalence. No raw data, commercial use or model admission is inferred.
+
+## Aon Global Catastrophe Report H1 2026
+
+**Candidate ID:** `insurance.aon.global-catastrophe-report.2026-h1`  
+**Provider:** Aon  
+**Categories:** `event`, `economic`, `insurance`  
+**Spatial scope:** US Midwest/Southwest/Southeast, broader global report  
+**Temporal scope:** 2026 H1; April 23–29 US SCS estimate  
+**Resolution / granularity:** Published catastrophe estimate by report vintage and scope; not observed insurer cash.  
+**Potential roles:** `industry_event_estimate_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.aon.com/getmedia/87b942cd-2658-456c-9269-f441b5ed4ddd/Global-Catastrophe-Report-2026_H1.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Published estimate scopes only; no physical ID or carrier allocation. No raw data, commercial use or model admission is inferred.
+
+## Japan FSA Japanese non-life licence register, December 17 2026
+
+**Candidate ID:** `jp.fsa.nonlife.20261217`  
+**Provider:** Japan Financial Services Agency  
+**Categories:** `insurance`, `reinsurance`, `legal_entity_identity`  
+**Spatial scope:** Japan regulatory role; foreign presences do not determine home legal entity  
+**Temporal scope:** 2026-12-17 dated observation; publication and effective date unknown  
+**Resolution / granularity:** Dated legal name, corporate number and register-role observations; not ownership or active authorization history.  
+**Potential roles:** `dated_regulatory_licence_list_observation`, `corporate_number_name_join`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.fsa.go.jp/menkyo/menkyoj/songai.xlsx>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Exact Japanese corporate number and observed name; 4 prior GLEIF candidate links by registration, no legal owner inference. No raw data, commercial use or model admission is inferred.
