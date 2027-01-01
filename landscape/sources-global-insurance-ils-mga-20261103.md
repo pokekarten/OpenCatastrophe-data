@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-11-03`  
 **Purpose:** Non-admission discovery of original company-, syndicate-, MGA-, reinsurance- and ILS-facing public source products needed to calibrate data-grounded synthetic risk portfolios. Existing EIOPA, OECD SDMX, GLEIF and national regulator identity registers remain canonical elsewhere; this shard does not admit source bytes or commercial extraction.
 
-**Entries:** 10
+**Entries:** 11
 
 ## Artemis catastrophe bond and ILS deal directory
 
@@ -167,3 +167,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Company-level reporting is far more useful for a synthetic portfolio than market totals. MAS warns that insurer-attributed content may be amended and not all companies have filed by the same date. Distinguish branch vs locally incorporated entity, life vs P&amp;C vs reinsurance and Singapore vs worldwide business. Review terms and preserve original file, company code, period and currency.
+
+## Lloyd's 2024 syndicate annual reports and accounts with iXBRL
+
+**Candidate ID:** `lloyds.syndicate-annual-accounts.2024`  
+**Provider:** Lloyd's of London and individual syndicate managing agents  
+**Categories:** `insurance`, `reinsurance`, `syndicate`, `financial_reporting`, `ixbrl`, `premiums`  
+**Spatial scope:** Individual Lloyd's syndicates, with geography/line detail only where voluntarily disclosed  
+**Temporal scope:** 2024 annual year ended 2024-12-31, individual publication dates in 2025; 2025 comparative figures are distinct edition roles  
+**Resolution / granularity:** Public syndicate-level gross and net premiums, reinsurance, claims and business/financial disclosures in HTML, PDF or iXBRL depending on record  
+**Potential roles:** `syndicate_gross_net_premium_calibration`, `ceded_reinsurance_context`, `public_cat_loss_challenge`, `managing_agent_identity_join`  
+**Access hint:** `public_individual_syndicate_reports_ixbrl_scope_disclaimer_and_terms_review_pending`  
+**Authoritative source:** <https://www.lloyds.com/syndicatereports>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Compare standalone 2024 and later comparative 2024 only within the same sourced reporting identifier, scope, fiscal year and field. iXBRL is not covered by the signed audit of the financial statements. Gross and net premiums, ceded premiums and claims are reporting roles, not evidence of treaty-level payments or legal succession. No original accounting rows redistributed.
