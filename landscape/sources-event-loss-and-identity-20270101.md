@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 11
+**Entries:** 15
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -182,3 +182,63 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Distinguish source-local MHHW table observations from narrative values, surge residuals and building water depth. Preliminary county damage estimates are not insured claims. No source-wide reuse, model or canonical event/asset identity admission; no raw values reproduced.
+
+## NWS Wilmington October 10–13, 2025 coastal storm summary
+
+**Candidate ID:** `us.noaa.nws.ilm.coastal-storm.20251010`  
+**Provider:** NOAA National Weather Service Wilmington  
+**Categories:** `physical`, `event`, `coastal_water_level`, `reported_damage`  
+**Spatial scope:** Southeast North Carolina and northeast South Carolina  
+**Temporal scope:** October 10–13, 2025 regional report, revision time may differ  
+**Resolution / granularity:** Local station peak water levels in MLLW and MHHW, regional rainfall and qualitative road/property impact reports  
+**Potential roles:** `local_water_level_validation`, `event_impact_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.weather.gov/ilm/Oct2025CoastalStorm>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Compare source-specific station labels, dates, vertical references and displayed precision. Regional county flood reports do not establish affected building count, insured loss or payments. No third-party images redistributed.
+
+## NWS Wakefield October 12, 2025 coastal flooding summary
+
+**Candidate ID:** `us.noaa.nws.akq.coastal-flooding.20251012`  
+**Provider:** NOAA National Weather Service Wakefield  
+**Categories:** `physical`, `event`, `coastal_water_level`, `reported_damage`  
+**Spatial scope:** Lower Chesapeake Bay and Virginia/North Carolina coastal region  
+**Temporal scope:** October 12, 2025 regional report, revision time may differ  
+**Resolution / granularity:** Local coastal flooding narrative, wind observations and provisional water-level context  
+**Potential roles:** `event_impact_context`, `local_water_level_validation`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.weather.gov/akq/Oct122025_CoastalFlooding>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Unofficial crest without an explicit vertical datum must be retained as a separate reported role, not compared as common-datum height. Adjacent regional reports are not independent event counts or insured losses. No third-party images redistributed.
+
+## US Census PEP CO-EST2024-HU county housing unit estimates
+
+**Candidate ID:** `us.census.pep.co-est2024-hu`  
+**Provider:** US Census Bureau  
+**Categories:** `exposure`, `housing`, `building_stock`, `united_states`  
+**Spatial scope:** US national county-equivalent reporting areas  
+**Temporal scope:** April 2020 base and annual July 1 estimates through 2024; release May 2025  
+**Resolution / granularity:** Annual estimated housing units by exact source county name; matching edition Gazetteer links geographic identifiers  
+**Potential roles:** `county_housing_stock_context`, `temporal_exposure_validation`, `portfolio_constraint`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www2.census.gov/programs-surveys/popest/tables/2020-2024/housing/totals/CO-EST2024-HU.xlsx>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Use the matching official Gazetteer county and state roles. Revision across editions is not annual change; county stock is not affected buildings, policy count or insured TIV. No raw data or model admission.
+
+## US Census PEP CO-EST2025-HU county housing unit estimates
+
+**Candidate ID:** `us.census.pep.co-est2025-hu`  
+**Provider:** US Census Bureau  
+**Categories:** `exposure`, `housing`, `building_stock`, `united_states`  
+**Spatial scope:** US national county-equivalent reporting areas  
+**Temporal scope:** April 2020 base and annual July 1 estimates through 2025; release May 2026  
+**Resolution / granularity:** Annual estimated housing units by exact source county name; matching edition Gazetteer links geographic identifiers  
+**Potential roles:** `county_housing_stock_context`, `temporal_exposure_validation`, `portfolio_constraint`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www2.census.gov/programs-surveys/popest/tables/2020-2025/housing/totals/CO-EST2025-HU.xlsx>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Use the matching official Gazetteer county and state roles. Revision across editions is not annual change; county stock is not affected buildings, policy count or insured TIV. No raw data or model admission.

@@ -272,6 +272,108 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "us.noaa.nws.ilm.coastal-storm.20251010",
+      "name": "NWS Wilmington October 10–13, 2025 coastal storm summary",
+      "provider": "NOAA National Weather Service Wilmington",
+      "categories": [
+        "physical",
+        "event",
+        "coastal_water_level",
+        "reported_damage"
+      ],
+      "spatial_scope": "Southeast North Carolina and northeast South Carolina",
+      "temporal_scope": "October 10–13, 2025 regional report, revision time may differ",
+      "resolution_or_granularity": "Local station peak water levels in MLLW and MHHW, regional rainfall and qualitative road/property impact reports",
+      "potential_roles": [
+        "local_water_level_validation",
+        "event_impact_context"
+      ],
+      "authoritative_url": "https://www.weather.gov/ilm/Oct2025CoastalStorm",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Compare source-specific station labels, dates, vertical references and displayed precision. Regional county flood reports do not establish affected building count, insured loss or payments. No third-party images redistributed."
+    },
+    {
+      "candidate_id": "us.noaa.nws.akq.coastal-flooding.20251012",
+      "name": "NWS Wakefield October 12, 2025 coastal flooding summary",
+      "provider": "NOAA National Weather Service Wakefield",
+      "categories": [
+        "physical",
+        "event",
+        "coastal_water_level",
+        "reported_damage"
+      ],
+      "spatial_scope": "Lower Chesapeake Bay and Virginia/North Carolina coastal region",
+      "temporal_scope": "October 12, 2025 regional report, revision time may differ",
+      "resolution_or_granularity": "Local coastal flooding narrative, wind observations and provisional water-level context",
+      "potential_roles": [
+        "event_impact_context",
+        "local_water_level_validation"
+      ],
+      "authoritative_url": "https://www.weather.gov/akq/Oct122025_CoastalFlooding",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Unofficial crest without an explicit vertical datum must be retained as a separate reported role, not compared as common-datum height. Adjacent regional reports are not independent event counts or insured losses. No third-party images redistributed."
+    },
+    {
+      "candidate_id": "us.census.pep.co-est2024-hu",
+      "name": "US Census PEP CO-EST2024-HU county housing unit estimates",
+      "provider": "US Census Bureau",
+      "categories": [
+        "exposure",
+        "housing",
+        "building_stock",
+        "united_states"
+      ],
+      "spatial_scope": "US national county-equivalent reporting areas",
+      "temporal_scope": "April 2020 base and annual July 1 estimates through 2024; release May 2025",
+      "resolution_or_granularity": "Annual estimated housing units by exact source county name; matching edition Gazetteer links geographic identifiers",
+      "potential_roles": [
+        "county_housing_stock_context",
+        "temporal_exposure_validation",
+        "portfolio_constraint"
+      ],
+      "authoritative_url": "https://www2.census.gov/programs-surveys/popest/tables/2020-2024/housing/totals/CO-EST2024-HU.xlsx",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Use the matching official Gazetteer county and state roles. Revision across editions is not annual change; county stock is not affected buildings, policy count or insured TIV. No raw data or model admission."
+    },
+    {
+      "candidate_id": "us.census.pep.co-est2025-hu",
+      "name": "US Census PEP CO-EST2025-HU county housing unit estimates",
+      "provider": "US Census Bureau",
+      "categories": [
+        "exposure",
+        "housing",
+        "building_stock",
+        "united_states"
+      ],
+      "spatial_scope": "US national county-equivalent reporting areas",
+      "temporal_scope": "April 2020 base and annual July 1 estimates through 2025; release May 2026",
+      "resolution_or_granularity": "Annual estimated housing units by exact source county name; matching edition Gazetteer links geographic identifiers",
+      "potential_roles": [
+        "county_housing_stock_context",
+        "temporal_exposure_validation",
+        "portfolio_constraint"
+      ],
+      "authoritative_url": "https://www2.census.gov/programs-surveys/popest/tables/2020-2025/housing/totals/CO-EST2025-HU.xlsx",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted",
+      "note": "Use the matching official Gazetteer county and state roles. Revision across editions is not annual change; county stock is not affected buildings, policy count or insured TIV. No raw data or model admission."
     }
   ]
 }
