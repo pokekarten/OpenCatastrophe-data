@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-11-03`  
 **Purpose:** Non-admission discovery of original company-, syndicate-, MGA-, reinsurance- and ILS-facing public source products needed to calibrate data-grounded synthetic risk portfolios. Existing EIOPA, OECD SDMX, GLEIF and national regulator identity registers remain canonical elsewhere; this shard does not admit source bytes or commercial extraction.
 
-**Entries:** 14
+**Entries:** 16
 
 ## Artemis catastrophe bond and ILS deal directory
 
@@ -227,3 +227,33 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Example official published syndicate 2988 underwriting-year report https://assets.lloyds.com/media-651c0e64-c1d0-4f97-90f7-883c69fe2ef2/7ce8c73d-9698-4048-b99e-25a9172bda66/SRA2988u%20%281%29.pdf . Cumulative underwriting-year figures cannot be added to overlapping calendar-year accounts. No original redistribution, contract identity or model admission.
+
+## Allianz Group Q1 2026 analyst presentation
+
+**Candidate ID:** `allianz.group.q1-2026.analyst-presentation`  
+**Provider:** Allianz  
+**Categories:** `insurance`, `reinsurance`, `financial_reporting`, `event`, `windstorm`  
+**Spatial scope:** Group P/C and named Kristin Portugal/Spain context; country allocation not stated  
+**Temporal scope:** Q1 ended March 31 2026; May 13 presentation  
+**Resolution / granularity:** Named storm net impact and period natural-catastrophe claim reporting  
+**Potential roles:** `issuer_named_event_net_impact`, `period_natcat_claims`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results/2026-1q/1q-2026-analyst-presentation-allianz.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public analyst presentation; group/segment scope, storm and period values are distinct. No individual treaty, payment, country allocation or model admission.
+
+## Swiss Re P&amp;C Re 2026 interim results and half-year report
+
+**Candidate ID:** `swissre.pc-re.2026.interim-results`  
+**Provider:** Swiss Re  
+**Categories:** `insurance`, `reinsurance`, `financial_reporting`, `event`, `windstorm`  
+**Spatial scope:** Group P&amp;C Re reporting perimeter; named storm context  
+**Temporal scope:** Q1, H1 and 9M 2026 results; H1 comparative  
+**Resolution / granularity:** Period-cat and man-made claims, interim reinsurance-held accounting, cumulative figures  
+**Potential roles:** `period_cat_claims`, `period_manmade_claims`, `reinsurance_held_accounting`, `cumulative_reporting_difference`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.swissre.com/media/press-release/pr-20260507-q1-2026-press-release.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Companion releases https://www.swissre.com/media/press-release/pr-20260806-hy-2026-press-release.html ; https://www.swissre.com/media/press-release/pr-20261105-q3-2026-press-release.html ; https://www.swissre.com/investors/half-year-report-2026-online.html . Period accounting is not individual event or treaty allocation or actual cash.
