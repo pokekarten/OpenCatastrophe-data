@@ -54,7 +54,7 @@ class StormAuditError(ValueError):
     """Input identity, format or key semantics cannot be trusted."""
 
 
-def _table(kind: str, blob: bytes, expected: str) -> list[dict]:
+def _table(kind: str, blob: bytes, expected: str, *, keep=None) -> list[dict]:
     if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
         raise StormAuditError(kind + ": expected SHA256 must be lower-case hex")
     if type(blob) is not bytes or not 0 < len(blob) <= MAX_COMPRESSED:
@@ -75,7 +75,7 @@ def _table(kind: str, blob: bytes, expected: str) -> list[dict]:
             if None in row or any(value is None for value in row.values()):
                 raise StormAuditError(kind + ": malformed column count")
             # Narratives and individual fatality attributes are discarded.
-            rows.append({key: row[key].strip() for key in KEEP[kind]})
+            rows.append({key: row[key].strip() for key in (KEEP[kind] if keep is None else keep)})
         return rows
     except (OSError, EOFError, UnicodeError, csv.Error, zlib.error) as exc:
         raise StormAuditError(kind + ": invalid gzip/CRC/UTF-8/CSV") from exc
@@ -252,6 +252,57 @@ def audit_tables(blobs: dict[str, bytes], expected_sha256: dict[str, str]) -> di
         "source_admission_granted": False, "scientific_fitness_established": False,
     }
 
+
+COORDINATE_FIELDS = {
+    "details": ("EVENT_ID", "EPISODE_ID", "BEGIN_LAT", "BEGIN_LON", "END_LAT", "END_LON"),
+    "locations": ("EVENT_ID", "EPISODE_ID", "LOCATION_INDEX", "LATITUDE", "LONGITUDE", "LAT2", "LON2"),
+}
+
+def coordinate_pair_status(lat: str, lon: str) -> str:
+    """Decimal-degree roles only; never infer alternative encoding or a footprint."""
+    if not lat and not lon:
+        return "missing_pair"
+    if not lat or not lon:
+        return "partial_pair"
+    if any(len(x)>40 or not re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", x) for x in (lat,lon)):
+        return "invalid_decimal_encoding"
+    a,b=Decimal(lat),Decimal(lon)
+    if not (-90<=a<=90 and -180<=b<=180):
+        return "out_of_range"
+    if a==b==0:
+        return "zero_pair_review"
+    return "within_decimal_degree_domain"
+
+def audit_coordinates(blobs: dict[str, bytes], expected_sha256: dict[str,str]) -> dict:
+    """Two-table spatial source-role preflight; aggregate diagnostics, no provider records."""
+    if set(blobs)!=set(COORDINATE_FIELDS) or set(expected_sha256)!=set(COORDINATE_FIELDS):
+        raise StormAuditError("exact details and locations required")
+    tables={k:_table(k,blobs[k],expected_sha256[k],keep=cols) for k,cols in COORDINATE_FIELDS.items()}
+    if not tables["details"]:
+        raise StormAuditError("empty details")
+    counts={k:Counter() for k in ("detail_begin","detail_end","location_primary")}
+    extra=Counter(); parent={}; child=set(); joins=Counter()
+    for row in tables["details"]:
+        key=_id(row["EVENT_ID"]);episode=_id(row["EPISODE_ID"])
+        if key in parent:raise StormAuditError("duplicate parent key")
+        parent[key]=episode
+        for role,a,b in (("detail_begin","BEGIN_LAT","BEGIN_LON"),("detail_end","END_LAT","END_LON")):
+            counts[role][coordinate_pair_status(row[a],row[b])]+=1
+    for row in tables["locations"]:
+        key=_id(row["EVENT_ID"]);episode=_id(row["EPISODE_ID"]);loc=(key,_id(row["LOCATION_INDEX"]))
+        if loc in child:raise StormAuditError("duplicate child key")
+        child.add(loc)
+        reason="orphan" if key not in parent else "episode_mismatch" if parent[key]!=episode else "exact_source_keys"
+        joins[reason]+=1
+        counts["location_primary"][coordinate_pair_status(row["LATITUDE"],row["LONGITUDE"])]+=1
+        # LAT2/LON2 are distinct source fields. Their encoding, sign and transformation
+        # must be established before any spatial use; do not apply the degree parser.
+        extra["both_present" if row["LAT2"] and row["LON2"] else "partial" if row["LAT2"] or row["LON2"] else "both_missing"]+=1
+    return {"audit":"noaa-storm-events-coordinate-roles-v0","source_compressed_sha256":dict(expected_sha256),
+            "source_rows":{k:len(v) for k,v in tables.items()},"decimal_coordinate_roles":{k:dict(v) for k,v in counts.items()},
+            "separate_uninterpreted_lat2_lon2":dict(extra),"location_parent_key_roles":dict(joins),
+            "source_admission_granted":False,"scientific_fitness_established":False,
+            "scope":"Decimal degree numeric domain only, not coordinate accuracy or footprint. LAT2/LON2 not decoded. Partial, malformed, zero-pair and out-of-range roles remain separately held; absent coordinates not zero."}
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
