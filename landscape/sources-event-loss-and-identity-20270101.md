@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 33
+**Entries:** 37
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -503,12 +503,72 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Candidate ID:** `ccrif.xsr.care.final-briefings.2026`  
 **Provider:** CCRIF SPC  
 **Categories:** `physical`, `event`, `insurance`, `flood`, `parametric`  
-**Spatial scope:** Country and source-defined policy geography in Turks and Caicos, Jamaica and The Bahamas  
-**Temporal scope:** October–November 2026 event windows; November–December final reports  
+**Spatial scope:** Guatemala, Turks and Caicos, Jamaica and The Bahamas; source-defined policy geography  
+**Temporal scope:** September–November 2026 event windows; October–December final reports  
 **Resolution / granularity:** CARE event reference, rainfall-model input membership and separately reported main and endorsement outcomes  
 **Potential roles:** `rainfall_model_context`, `primary_trigger_outcome`, `wet_season_endorsement_outcome`, `local_event_endorsement_outcome`  
 **Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
 **Authoritative source:** <https://www.ccrif.org/publications/hazardeventreports>  
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
-**Note:** Official PDF directory https://www.ccrif.org/sites/default/files/publications/eventreports/ ; separate report dates and filename dates. The primary policy and endorsements are different source roles. A due amount is not actual received cash, and an omitted endorsement outcome is unknown. No original redistribution or model admission.
+**Note:** Official PDF directory https://www.ccrif.org/sites/default/files/publications/eventreports/ ; separate report dates and filename dates. The primary policy and endorsements are different source roles. A due amount is not actual received cash, and an omitted endorsement outcome is unknown. No original redistribution or model admission. Guatemala September 24–26 and October 4–7 reports: https://www.ccrif.org/sites/default/files/publications/eventreports/20261005_CCRIF_XSR_EventBriefing_GTM_CARE_24-26Sep_Final.pdf ; https://www.ccrif.org/sites/default/files/publications/eventreports/20261016_CCRIF_XSR_EventBriefing_GTM_CARE_4-7Oct_Final.pdf . Cited authority reports are separate from modeled trigger outcomes.
+
+## CCRIF CWUIC final utility rainfall briefings 2025–26
+
+**Candidate ID:** `ccrif.cwuic.xsr.final-briefings.2025-2026`  
+**Provider:** CCRIF SPC  
+**Categories:** `excess_rainfall`, `parametric_insurance`, `water_utility`, `infrastructure`, `event`  
+**Spatial scope:** Jamaica, St Kitts and Nevis, Montserrat, St Vincent and the Grenadines; distinct utility beneficiaries  
+**Temporal scope:** October 2025 and October–November 2026 events; source report dates retained  
+**Resolution / granularity:** Utility CARE reference, modeled attachment, separate due and reported operational roles  
+**Potential roles:** `utility_risk_transfer_due`, `model_ril_input_membership`, `reported_water_service_impacts`, `catalogue_scope_gap`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ccrif.org/publications/hazardeventreports>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Final event report family, e.g. https://www.ccrif.org/publications/hazard-event-report/final-event-briefing-excess-rainfall-cwuic-xsr-component-saint . Separate utility policy scope from sovereign policy and reported payment catalogue; due is not cash or actual economic loss. No raw redistribution or model admission.
+
+## PAHO/WHO VCT October 2026 health impact situation reports
+
+**Candidate ID:** `paho.who.elnino.sitrep.vct.2026`  
+**Provider:** PAHO/WHO  
+**Categories:** `excess_rainfall`, `flood`, `health_facilities`, `infrastructure`  
+**Spatial scope:** Saint Vincent and the Grenadines; reported affected health facilities  
+**Temporal scope:** October 2026 tropical wave, October and November information cuts  
+**Resolution / granularity:** National report, named health facilities, cited primary or secondary reports  
+**Potential roles:** `reported_health_facility_impacts`, `source_dependent_revisions`, `utility_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.paho.org/sites/default/files/2026/12/report-2-monitoring-elnino-16oct2026.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Later situation report https://www.paho.org/sites/default/files/2026/12/report-3-monitoring-elnino-18nov2026.pdf cites the earlier edition; repeated reports not independent or additive. No facility-value or claims inference.
+
+## Guatemala CONRED rainfall saturation and incident bulletin 326-2026
+
+**Candidate ID:** `gt.conred.rainfall.bulletins.2026`  
+**Provider:** CONRED / INSIVUMEH  
+**Categories:** `rainfall`, `flood`, `disaster_incidents`, `infrastructure`  
+**Spatial scope:** Guatemala national and department sectors  
+**Temporal scope:** October 6 2026 national current cumulative; start unspecified  
+**Resolution / granularity:** Published aggregate incident counts and sector soil-saturation context  
+**Potential roles:** `reported_disaster_impacts`, `rainfall_context`, `event_source_corroboration`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://conred.gob.gt/lluvias-generan-saturacion-de-suelo-en-varios-departamentos/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official bulletin cited by the CCRIF October 2026 Guatemala CARE briefing; current national cumulative totals are not local event-specific loss or insured counts. No source reuse or model admission asserted.
+
+## Guatemala AGN CONRED rainfall 24h and rainy-season report October 2026
+
+**Candidate ID:** `gt.agn.conred.rainy-season.2026`  
+**Provider:** Agencia Guatemalteca de Noticias / CONRED  
+**Categories:** `rainfall`, `flood`, `disaster_incidents`, `infrastructure`  
+**Spatial scope:** Guatemala national and department roles  
+**Temporal scope:** October 4 2026 preceding 24 hours and April 19–October 4 season  
+**Resolution / granularity:** Published aggregate incident categories, impact counts and reported geography  
+**Potential roles:** `reported_disaster_impacts`, `rainfall_context`, `event_source_corroboration`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://agn.gt/sistema-conred-mantiene-atencion-ante-emergencias-por-lluvias/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official government news agency cites CONRED and is itself cited by CCRIF October Guatemala briefing. Keep period and reporting scope, do not interpret as independent event count or aggregate money loss.
