@@ -193,6 +193,58 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "A claims response site confirms response participation, not actual paid loss or policy coverage. Do not infer exact event alias, actual risk transfer or aggregate insurer share."
+    },
+    {
+      "candidate_id": "us.mo.dci.stl-tornado-claims.20260604",
+      "name": "Missouri DCI 2025 severe weather and St Louis tornado claims update",
+      "provider": "Missouri Department of Commerce and Insurance",
+      "categories": [
+        "insurance",
+        "event",
+        "convective_storm",
+        "reported_claims"
+      ],
+      "spatial_scope": "Missouri statewide annual weather and St Louis May 16 tornado subset",
+      "temporal_scope": "2025 losses; reported status May 25 2026; update June 4 2026",
+      "resolution_or_granularity": "Reported aggregate claim counts and paid amounts; statewide total and event subset; residential share qualifier",
+      "potential_roles": [
+        "market_reported_claims_context",
+        "event_loss_observation",
+        "historical_portfolio_constraint"
+      ],
+      "authoritative_url": "https://dci.mo.gov/node/2596",
+      "note": "Distinguish annual statewide from single tornado subset; never add them. Reported payments are not bank-confirmed cash. No carrier allocation, exact policy or reinsurance terms, individual asset identity or canonical event join is inferred. No raw source rows or amounts reproduced.",
+      "access_class_hint": "official_public_report_reuse_scope_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "us.noaa.nws.lsx.stl-tornado-revised-survey.20250516",
+      "name": "NWS St Louis May 16 2025 tornado revised damage survey",
+      "provider": "NOAA National Weather Service St Louis",
+      "categories": [
+        "physical",
+        "event",
+        "convective_storm",
+        "tornado"
+      ],
+      "spatial_scope": "St Louis metropolitan area, Missouri and Illinois",
+      "temporal_scope": "2025-05-16 event; revised survey webpage, revision publication date unknown",
+      "resolution_or_granularity": "Separate reported EF-rated survey paths, widths and mapped damage point context; not insured claims or unique assets",
+      "potential_roles": [
+        "event_scope_context",
+        "hazard_intensity_context",
+        "damage_survey_context"
+      ],
+      "authoritative_url": "https://www.weather.gov/lsx/STLTornado",
+      "note": "Two reported tornado survey roles are not automatically one or two canonical events. Width and damage-point observations do not establish destroyed-building count, loss, policy or claims identity. Keep revision and event dates separate. No raw source rows or amounts reproduced.",
+      "access_class_hint": "official_public_report_reuse_scope_pending",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }

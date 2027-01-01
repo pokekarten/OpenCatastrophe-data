@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 8
+**Entries:** 10
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -137,3 +137,33 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** A claims response site confirms response participation, not actual paid loss or policy coverage. Do not infer exact event alias, actual risk transfer or aggregate insurer share.
+
+## Missouri DCI 2025 severe weather and St Louis tornado claims update
+
+**Candidate ID:** `us.mo.dci.stl-tornado-claims.20260604`  
+**Provider:** Missouri Department of Commerce and Insurance  
+**Categories:** `insurance`, `event`, `convective_storm`, `reported_claims`  
+**Spatial scope:** Missouri statewide annual weather and St Louis May 16 tornado subset  
+**Temporal scope:** 2025 losses; reported status May 25 2026; update June 4 2026  
+**Resolution / granularity:** Reported aggregate claim counts and paid amounts; statewide total and event subset; residential share qualifier  
+**Potential roles:** `market_reported_claims_context`, `event_loss_observation`, `historical_portfolio_constraint`  
+**Access hint:** `official_public_report_reuse_scope_pending`  
+**Authoritative source:** <https://dci.mo.gov/node/2596>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Distinguish annual statewide from single tornado subset; never add them. Reported payments are not bank-confirmed cash. No carrier allocation, exact policy or reinsurance terms, individual asset identity or canonical event join is inferred. No raw source rows or amounts reproduced.
+
+## NWS St Louis May 16 2025 tornado revised damage survey
+
+**Candidate ID:** `us.noaa.nws.lsx.stl-tornado-revised-survey.20250516`  
+**Provider:** NOAA National Weather Service St Louis  
+**Categories:** `physical`, `event`, `convective_storm`, `tornado`  
+**Spatial scope:** St Louis metropolitan area, Missouri and Illinois  
+**Temporal scope:** 2025-05-16 event; revised survey webpage, revision publication date unknown  
+**Resolution / granularity:** Separate reported EF-rated survey paths, widths and mapped damage point context; not insured claims or unique assets  
+**Potential roles:** `event_scope_context`, `hazard_intensity_context`, `damage_survey_context`  
+**Access hint:** `official_public_report_reuse_scope_pending`  
+**Authoritative source:** <https://www.weather.gov/lsx/STLTornado>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Two reported tornado survey roles are not automatically one or two canonical events. Width and damage-point observations do not establish destroyed-building count, loss, policy or claims identity. Keep revision and event dates separate. No raw source rows or amounts reproduced.
