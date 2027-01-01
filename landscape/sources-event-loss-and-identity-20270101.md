@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 15
+**Entries:** 18
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -242,3 +242,48 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Use the matching official Gazetteer county and state roles. Revision across editions is not annual change; county stock is not affected buildings, policy count or insured TIV. No raw data or model admission.
+
+## Key Insurance Company Limited audited 2025 financial statements
+
+**Candidate ID:** `jm.key-insurance.audited-financial-statements.2025`  
+**Provider:** Key Insurance Company Limited  
+**Categories:** `insurance`, `reinsurance`, `claims`, `financial`, `jamaica`  
+**Spatial scope:** Issuer reporting operations in Jamaica; not policy-level geography  
+**Temporal scope:** FY ended 31 December 2025, 2024 comparative; Hurricane Melissa disclosure at FY2025 close  
+**Resolution / granularity:** Published per-risk class policy limits and maximum net retentions, separate one-loss net exposure figures, named significant reinsurers and ratings, annual line recoveries and IFRS 17 segment values  
+**Potential roles:** `reported_issuer_event_liability`, `portfolio_retention_constraint`, `significant_reinsurer_role_discovery`, `annual_financial_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://keyinsurancejm.com/financial_report/Key_Insurance_Company_Limited_2025_Financial_Statements_Final.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** The event-specific liability estimate includes IBNR; annual reinsurance recoveries and named significant reinsurers are not event-level ceded allocation or actual payments. Per-risk retention and net exposure per loss are not catastrophe treaty attachment. Rights and reuse review remain source-scoped; no raw report or model admission.
+
+## Planning Institute of Jamaica assessment of Hurricane Melissa effects and impacts
+
+**Candidate ID:** `pioj.jamaica.melissa.dala`  
+**Provider:** Planning Institute of Jamaica  
+**Categories:** `event`, `economic`, `damage`, `jamaica`  
+**Spatial scope:** Jamaica national and reported sector/parish assessment contexts  
+**Temporal scope:** Hurricane Melissa October 2025; preserve publication and assessment dates separately  
+**Resolution / granularity:** Published sector damage, economic losses and additional costs; ownership and sector tables, separate modeled and financing context  
+**Potential roles:** `reported_economic_damage_estimate`, `sector_and_ownership_context`, `post_event_assessment`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.pioj.gov.jm/product/assessment-of-the-effects-and-impacts-of-hurricane-melissa-in-jamaica/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Sector and ownership tables may describe the same aggregate from different perspectives. Do not sum repeated roles, mix direct damage and interruption measures, treat reported commitments as cash or infer an insurer-specific loss denominator. No raw document or model admission.
+
+## Public Safety Canada wildfire season updates, 2025 and 2026
+
+**Candidate ID:** `ca.public-safety.wildfire-season-updates.2025-2026`  
+**Provider:** Public Safety Canada, Government of Canada  
+**Categories:** `physical`, `event`, `wildfire`, `canada`  
+**Spatial scope:** Canada national seasonal reporting; selected reported regional context  
+**Temporal scope:** 2025-10-30 and 2026-06-11, 2026-07-09, 2026-08-18, 2026-10-15 dated releases; June observation day differs from publication  
+**Resolution / granularity:** Dated cumulative report snapshots of fire counts, area burned, active status, evacuation and separately reported prior-year comparatives; exact, rounded and lower-bound values distinct  
+**Potential roles:** `wildfire_season_report_context`, `source_vintage_comparison`, `historical_coverage_diagnostic`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.canada.ca/en/public-safety-canada/news/2026/10/government-of-canada-provides-an-update-the-2026-wildfire-season--october-update.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Companion originals: https://www.canada.ca/en/public-safety-canada/news/2025/10/government-of-canada-provides-update-on-2025-wildfires-as-support-continues.html ; https://www.canada.ca/en/public-safety-canada/news/2026/06/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--june-update.html ; https://www.canada.ca/en/public-safety-canada/news/2026/07/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--july-update.html ; https://www.canada.ca/en/public-safety-canada/news/2026/08/the-government-of-canada-provides-an-update-regarding-the-2026-wildfire-season--august-update.html . Do not add cumulative vintages or treat seasonal totals as unique fire IDs, event damages, or final annual values. Canada.ca terms permit qualified noncommercial use with attribution, not blanket commercial redistribution: https://www.canada.ca/en/transparency/terms.html . No raw data or model admission.
