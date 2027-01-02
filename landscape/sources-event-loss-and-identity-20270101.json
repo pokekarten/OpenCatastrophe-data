@@ -1602,6 +1602,201 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.bd.monthly-digests.2025",
+      "name": "Buildings Department monthly digests 2025",
+      "provider": "Hong Kong Buildings Department",
+      "categories": [
+        "exposure",
+        "building",
+        "construction"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "2025 monthly digests, distinct reporting periods",
+      "resolution_or_granularity": "Permit and construction statistics, native report rows",
+      "potential_roles": [
+        "building_permit_context",
+        "construction_activity_context"
+      ],
+      "authoritative_url": "https://www.bd.gov.hk/en/whats-new/monthly-digests/index.html",
+      "note": "Permit and construction records are not a census of standing buildings or insured values; preserve source dates and native identifiers.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.ha.public-housing-estate-profile",
+      "name": "Public housing estate profile",
+      "provider": "Hong Kong Housing Authority",
+      "categories": [
+        "exposure",
+        "building",
+        "occupancy"
+      ],
+      "spatial_scope": "Hong Kong public rental housing estates",
+      "temporal_scope": "Provider release; historic validity requires explicit source dates",
+      "resolution_or_granularity": "Estate-level profile, not individual buildings or units",
+      "potential_roles": [
+        "public_housing_stock_context",
+        "estate_occupancy_context"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-housing-eslocator-eslocator/resource/8368c433-78b5-4ed9-bee8-444bcedc5b5f",
+      "note": "Estate scope is not individual building identity; current profiles must not be backdated.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hs.rental-estate-profile",
+      "name": "Hong Kong Housing Society estate profiles",
+      "provider": "Hong Kong Housing Society",
+      "categories": [
+        "exposure",
+        "building",
+        "occupancy"
+      ],
+      "spatial_scope": "Hong Kong Housing Society estates",
+      "temporal_scope": "Provider release; historic validity requires explicit source dates",
+      "resolution_or_granularity": "Estate-level contextual profile",
+      "potential_roles": [
+        "rental_housing_stock_context",
+        "estate_occupancy_context"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hkhs-hkhs-hkhs-estates-and-projects/resource/2b54826e-5bbe-40d7-b0ec-20e12b0c5103",
+      "note": "No individual building identity, asset value or insured exposure inferred.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.archsd.building-works-tender-price-index",
+      "name": "Building Works Tender Price Index",
+      "provider": "Hong Kong Architectural Services Department",
+      "categories": [
+        "exposure",
+        "economic",
+        "construction_cost"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Quarterly historical index; edition-specific observation and publication dates",
+      "resolution_or_granularity": "Quarterly index series",
+      "potential_roles": [
+        "construction_price_index_context",
+        "historical_cost_trend_context"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-archsd-archsddata-tpi-bw/resource/3f16f495-c252-4a81-8504-7f866388db4b",
+      "note": "Index is not a replacement cost per square metre, insured value or building-level valuation.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.rvd.property-review.annual-tables",
+      "name": "Hong Kong Property Review annual tables",
+      "provider": "Hong Kong Rating and Valuation Department",
+      "categories": [
+        "exposure",
+        "economic",
+        "building",
+        "property"
+      ],
+      "spatial_scope": "Hong Kong; territory, region and district tables",
+      "temporal_scope": "Annual report editions including 2015–2026; observation years differ from edition years",
+      "resolution_or_granularity": "Published sector stock tables, dwelling counts and floor area; units distinct",
+      "potential_roles": [
+        "property_stock_by_sector_context",
+        "regional_exposure_validation_context",
+        "historical_exposure_context"
+      ],
+      "authoritative_url": "https://www.rvd.gov.hk/en/publications/hkpr.html",
+      "note": "Historical editions at https://www.rvd.gov.hk/en/publications/hkpr_previous.html. Geographic and sector aggregates, not individual building values or insured portfolios. Attribution and reuse conditions apply.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hko.tropical-cyclone-annual-report.2025",
+      "name": "Tropical Cyclones in 2025",
+      "provider": "Hong Kong Observatory",
+      "categories": [
+        "physical",
+        "event",
+        "economic",
+        "insurance"
+      ],
+      "spatial_scope": "Hong Kong and Western North Pacific report scope",
+      "temporal_scope": "2025 events; report publication and observation dates distinct",
+      "resolution_or_granularity": "Event descriptions, warning intervals and published impact context",
+      "potential_roles": [
+        "tropical_cyclone_native_event_context",
+        "territory_warning_context",
+        "reported_impact_context"
+      ],
+      "authoritative_url": "https://www.hko.gov.hk/en/publica/tc/files/TC2025.pdf",
+      "note": "Do not equate warnings with hazard intensity footprints, estimated losses with actual claims, or local event numbers with global event identity. HKO reuse conditions apply.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hko.tropical-cyclone-reports-index",
+      "name": "Tropical cyclone reports index",
+      "provider": "Hong Kong Observatory",
+      "categories": [
+        "physical",
+        "event"
+      ],
+      "spatial_scope": "Hong Kong and Western North Pacific report scope",
+      "temporal_scope": "Report listing by year, not guaranteed complete at capture",
+      "resolution_or_granularity": "Individual published event reports and listing metadata",
+      "potential_roles": [
+        "tropical_cyclone_report_discovery",
+        "event_territory_context"
+      ],
+      "authoritative_url": "https://www.hko.gov.hk/en/informtc/tcReporte.htm",
+      "note": "A listed report is not proof of complete year coverage; retain publisher version and capture time. HKO reuse conditions apply.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.ia.catastrophe-claims-reporting-calendar",
+      "name": "Catastrophe claims data reporting calendar",
+      "provider": "Hong Kong Insurance Authority",
+      "categories": [
+        "event",
+        "insurance",
+        "regulatory"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Historical and prospective reporting periods; calendar edition specific",
+      "resolution_or_granularity": "Published event-code/reporting period obligations",
+      "potential_roles": [
+        "regulatory_event_code_context",
+        "claims_reporting_schedule_context"
+      ],
+      "authoritative_url": "https://www.ia.org.hk/en/infocenter/forms/Catastrophe_claims_data.html",
+      "note": "Official reporting schedule only, not actual submitted returns, compliance, claims or payments. Copyright restrictions: public discovery metadata only.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }

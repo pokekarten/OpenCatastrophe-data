@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 62
+**Entries:** 70
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -947,3 +947,123 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Original public report supplies market aggregates, not insured values, individual insurer data or underlying claims data. Distinct scope and vintage; rights and model admission not reviewed.
+
+## Buildings Department monthly digests 2025
+
+**Candidate ID:** `hk.bd.monthly-digests.2025`  
+**Provider:** Hong Kong Buildings Department  
+**Categories:** `exposure`, `building`, `construction`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** 2025 monthly digests, distinct reporting periods  
+**Resolution / granularity:** Permit and construction statistics, native report rows  
+**Potential roles:** `building_permit_context`, `construction_activity_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.bd.gov.hk/en/whats-new/monthly-digests/index.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Permit and construction records are not a census of standing buildings or insured values; preserve source dates and native identifiers.
+
+## Public housing estate profile
+
+**Candidate ID:** `hk.ha.public-housing-estate-profile`  
+**Provider:** Hong Kong Housing Authority  
+**Categories:** `exposure`, `building`, `occupancy`  
+**Spatial scope:** Hong Kong public rental housing estates  
+**Temporal scope:** Provider release; historic validity requires explicit source dates  
+**Resolution / granularity:** Estate-level profile, not individual buildings or units  
+**Potential roles:** `public_housing_stock_context`, `estate_occupancy_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-housing-eslocator-eslocator/resource/8368c433-78b5-4ed9-bee8-444bcedc5b5f>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Estate scope is not individual building identity; current profiles must not be backdated.
+
+## Hong Kong Housing Society estate profiles
+
+**Candidate ID:** `hk.hs.rental-estate-profile`  
+**Provider:** Hong Kong Housing Society  
+**Categories:** `exposure`, `building`, `occupancy`  
+**Spatial scope:** Hong Kong Housing Society estates  
+**Temporal scope:** Provider release; historic validity requires explicit source dates  
+**Resolution / granularity:** Estate-level contextual profile  
+**Potential roles:** `rental_housing_stock_context`, `estate_occupancy_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hkhs-hkhs-hkhs-estates-and-projects/resource/2b54826e-5bbe-40d7-b0ec-20e12b0c5103>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** No individual building identity, asset value or insured exposure inferred.
+
+## Building Works Tender Price Index
+
+**Candidate ID:** `hk.archsd.building-works-tender-price-index`  
+**Provider:** Hong Kong Architectural Services Department  
+**Categories:** `exposure`, `economic`, `construction_cost`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Quarterly historical index; edition-specific observation and publication dates  
+**Resolution / granularity:** Quarterly index series  
+**Potential roles:** `construction_price_index_context`, `historical_cost_trend_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-archsd-archsddata-tpi-bw/resource/3f16f495-c252-4a81-8504-7f866388db4b>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Index is not a replacement cost per square metre, insured value or building-level valuation.
+
+## Hong Kong Property Review annual tables
+
+**Candidate ID:** `hk.rvd.property-review.annual-tables`  
+**Provider:** Hong Kong Rating and Valuation Department  
+**Categories:** `exposure`, `economic`, `building`, `property`  
+**Spatial scope:** Hong Kong; territory, region and district tables  
+**Temporal scope:** Annual report editions including 2015–2026; observation years differ from edition years  
+**Resolution / granularity:** Published sector stock tables, dwelling counts and floor area; units distinct  
+**Potential roles:** `property_stock_by_sector_context`, `regional_exposure_validation_context`, `historical_exposure_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.rvd.gov.hk/en/publications/hkpr.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Historical editions at https://www.rvd.gov.hk/en/publications/hkpr_previous.html. Geographic and sector aggregates, not individual building values or insured portfolios. Attribution and reuse conditions apply.
+
+## Tropical Cyclones in 2025
+
+**Candidate ID:** `hk.hko.tropical-cyclone-annual-report.2025`  
+**Provider:** Hong Kong Observatory  
+**Categories:** `physical`, `event`, `economic`, `insurance`  
+**Spatial scope:** Hong Kong and Western North Pacific report scope  
+**Temporal scope:** 2025 events; report publication and observation dates distinct  
+**Resolution / granularity:** Event descriptions, warning intervals and published impact context  
+**Potential roles:** `tropical_cyclone_native_event_context`, `territory_warning_context`, `reported_impact_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.hko.gov.hk/en/publica/tc/files/TC2025.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Do not equate warnings with hazard intensity footprints, estimated losses with actual claims, or local event numbers with global event identity. HKO reuse conditions apply.
+
+## Tropical cyclone reports index
+
+**Candidate ID:** `hk.hko.tropical-cyclone-reports-index`  
+**Provider:** Hong Kong Observatory  
+**Categories:** `physical`, `event`  
+**Spatial scope:** Hong Kong and Western North Pacific report scope  
+**Temporal scope:** Report listing by year, not guaranteed complete at capture  
+**Resolution / granularity:** Individual published event reports and listing metadata  
+**Potential roles:** `tropical_cyclone_report_discovery`, `event_territory_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.hko.gov.hk/en/informtc/tcReporte.htm>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** A listed report is not proof of complete year coverage; retain publisher version and capture time. HKO reuse conditions apply.
+
+## Catastrophe claims data reporting calendar
+
+**Candidate ID:** `hk.ia.catastrophe-claims-reporting-calendar`  
+**Provider:** Hong Kong Insurance Authority  
+**Categories:** `event`, `insurance`, `regulatory`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Historical and prospective reporting periods; calendar edition specific  
+**Resolution / granularity:** Published event-code/reporting period obligations  
+**Potential roles:** `regulatory_event_code_context`, `claims_reporting_schedule_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ia.org.hk/en/infocenter/forms/Catastrophe_claims_data.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official reporting schedule only, not actual submitted returns, compliance, claims or payments. Copyright restrictions: public discovery metadata only.
