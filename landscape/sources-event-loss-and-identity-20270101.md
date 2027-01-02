@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 77
+**Entries:** 79
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -1172,3 +1172,33 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Preliminary survey estimate; not a measured local intensity surface, complete event inventory, damage value or insured loss. NWS attribution and reuse conditions apply.
+
+## Hong Kong IA reporting insurer roster 2023
+
+**Candidate ID:** `hk.ia.reporting-insurer-list.2023`  
+**Provider:** Hong Kong Insurance Authority  
+**Categories:** `insurance`, `regulatory`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** 2023 statistics; names updated July 2024  
+**Resolution / granularity:** Appendix 1 reporting insurer population  
+**Potential roles:** `historical_insurer_reporting_scope`, `regulatory_name_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ia.org.hk/en/infocenter/statistics/files/Insurerlist_2023.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Includes long-term, general and composite reporting populations. Historical reporting scope, not current authorisation, legal identity, contracts or claims. Copyright restrictions: public discovery metadata only.
+
+## Hong Kong IA reporting insurer roster 2024
+
+**Candidate ID:** `hk.ia.reporting-insurer-list.2024`  
+**Provider:** Hong Kong Insurance Authority  
+**Categories:** `insurance`, `regulatory`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** 2024 statistics; financial year ends after 30 June 2024; names updated November 2025  
+**Resolution / granularity:** Appendix 1 reporting insurer population  
+**Potential roles:** `historical_insurer_reporting_scope`, `regulatory_name_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ia.org.hk/en/infocenter/statistics/files/Insurerlist_2024.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Includes general and composite reporting populations. Historical reporting scope, not current authorisation, legal identity, contracts or claims. Copyright restrictions: public discovery metadata only.
