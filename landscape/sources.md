@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-08-10`  
 **Purpose:** Non-admission discovery registry of potentially useful catastrophe-risk data sources.
 
-**Entries:** 32
+**Entries:** 33
 
 ## GEBCO_2026 Grid
 
@@ -211,7 +211,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Authoritative source:** <https://data.worldpop.org/repo/prj/Global_2015_2030/R2024B/doc/>  
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
-**Note:** High-resolution demographic surface candidate; constrained/unconstrained variants and census-model assumptions must remain explicit.
+**Note:** High-resolution demographic surface candidate; constrained/unconstrained variants and census-model assumptions must remain explicit. R2024B and R2025A are distinct vintages of modeled country rasters. Keep reference year, source edition, constrained status and data resolution separately; do not treat edition changes as actual population movement.
 
 ## Copernicus DEM GLO-30
 
@@ -497,3 +497,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Use the gbOpen/CC BY 4.0 line rather than less-open mirrored variants; disputed-area treatment and boundary vintage must be explicit for reproducible aggregation.
+
+## WorldPop Global2 population R2025A v1
+
+**Candidate ID:** `worldpop.global2.r2025a`  
+**Provider:** WorldPop / University of Southampton  
+**Categories:** `population`, `exposure_context`, `demography`  
+**Spatial scope:** global country raster datasets  
+**Temporal scope:** 2015–2030 annual modeled population estimates; R2025A alpha release  
+**Resolution / granularity:** Constrained 100m and 1km per-grid-cell people estimates; country-specific and product-specific coverage  
+**Potential roles:** `population_exposure`, `human_impact_denominator`, `edition_comparison`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://hub.worldpop.org/geodata/listing?id=135>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Country-specific files use source metadata and version-specific paths. Source provider describes R2025A as alpha. Cross-edition differences in gridded estimates are not actual migration, asset identities or damage. Preserve nodata versus valid zero and explicit coordinate compatibility; attribution and applicable product licence remain required.
