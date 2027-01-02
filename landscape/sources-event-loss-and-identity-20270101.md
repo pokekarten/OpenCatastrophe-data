@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 39
+**Entries:** 40
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -602,3 +602,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Public final report with explicit tropical cyclone track reference. Compare separate regional due amounts to subsequent public payout catalogue rows without adding repeated figures or treating them as bank settlement records. Missing endorsement/other policy quantities remain unknown.
+
+## CCRIF Belize Water Services final event briefings 2024–26
+
+**Candidate ID:** `ccrif.cwuic.belize.final-briefings.2024-2026`  
+**Provider:** CCRIF SPC  
+**Categories:** `excess_rainfall`, `parametric_insurance`, `water_utility`, `event`  
+**Spatial scope:** Belize utility service scope  
+**Temporal scope:** October and November 2024 and June 2026; 2025 unverified  
+**Resolution / granularity:** Distinct CARE source roles, XSR model version, rainfall model input membership, component trigger and reported operational impacts  
+**Potential roles:** `utility_risk_transfer_due`, `model_ril_input_membership`, `source_conflict`, `reported_impacts`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ccrif.org/publications/hazardeventreports>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Compare CCRIF official final reports for Nadine, Sara, June 2026 Belize Water Services. Source model versions and distinct CARE windows must be preserved. Reported utility impacts do not establish loss amount, actual cash or contract continuity.
