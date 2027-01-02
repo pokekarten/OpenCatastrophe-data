@@ -2021,6 +2021,79 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "cl.subdere.cut-2018.three-regions",
+      "name": "Chile administrative CUT code reference for Ñuble, Biobío and La Araucanía",
+      "provider": "Subsecretaría de Desarrollo Regional y Administrativo (SUBDERE)",
+      "categories": [
+        "exposure",
+        "geography",
+        "regulatory"
+      ],
+      "spatial_scope": "Chile: Ñuble, Biobío and La Araucanía",
+      "temporal_scope": "CUT 2018 administrative code framework; source edition specific",
+      "resolution_or_granularity": "Municipality, province and region code/name reference",
+      "potential_roles": [
+        "administrative_geographic_context",
+        "reported_locality_code_mapping"
+      ],
+      "authoritative_url": "https://proactiva.subdere.gov.cl/bitstream/handle/123456789/572/LIBRO%20ORIENTACIONES_PARA_GOBIERNOS_REGIONALES-SUBDERE%20UDD.pdf?sequence=1#page=92",
+      "note": "Official handbook code table; separate legal framework at https://www.bcn.cl/leychile/navegar?i=1123248. Scoped source discovery only, not polygon geometry or event identity.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "sg.hdb.property-information",
+      "name": "Singapore HDB Property Information",
+      "provider": "Housing & Development Board (HDB), Singapore",
+      "categories": [
+        "exposure",
+        "building_attributes"
+      ],
+      "spatial_scope": "Singapore, HDB property records",
+      "temporal_scope": "Provider edition and source completion years; no inferred historical stock",
+      "resolution_or_granularity": "Native property record, block/street and contract-town labels",
+      "potential_roles": [
+        "source_dwelling_components",
+        "completion_year_context",
+        "maximum_floor_level_context",
+        "facility_flag_context"
+      ],
+      "authoritative_url": "https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view",
+      "note": "Singapore Open Data Licence v1.0 at https://data.gov.sg/open-data-licence. Source roles and flags are not canonical building identities, occupancy histories, insured portfolios or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.ha.public-rental-housing-stock",
+      "name": "Hong Kong Housing Authority public rental housing stock",
+      "provider": "Hong Kong Housing Authority",
+      "categories": [
+        "exposure",
+        "building_attributes"
+      ],
+      "spatial_scope": "Hong Kong, native district/estate/block contexts",
+      "temporal_scope": "Quarterly provider release; actual stock reference date must be verified independently",
+      "resolution_or_granularity": "Published native flat-information listing by district",
+      "potential_roles": [
+        "ground_up_housing_context",
+        "internal_floor_area_context",
+        "elevator_availability_context"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-housing-emms-emms-housing-stock",
+      "note": "Official provider dictionary at https://data.housingauthority.gov.hk/dataset/emms/emms_housing_stock_data_dictionary.pdf. DATA.GOV.HK terms apply. No unit identifiers or raw records reproduced; not GFA, insured exposure, historical inventory or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
