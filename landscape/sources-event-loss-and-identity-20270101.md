@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 79
+**Entries:** 82
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -1202,3 +1202,48 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Includes general and composite reporting populations. Historical reporting scope, not current authorisation, legal identity, contracts or claims. Copyright restrictions: public discovery metadata only.
+
+## Chile administrative CUT code reference for Ñuble, Biobío and La Araucanía
+
+**Candidate ID:** `cl.subdere.cut-2018.three-regions`  
+**Provider:** Subsecretaría de Desarrollo Regional y Administrativo (SUBDERE)  
+**Categories:** `exposure`, `geography`, `regulatory`  
+**Spatial scope:** Chile: Ñuble, Biobío and La Araucanía  
+**Temporal scope:** CUT 2018 administrative code framework; source edition specific  
+**Resolution / granularity:** Municipality, province and region code/name reference  
+**Potential roles:** `administrative_geographic_context`, `reported_locality_code_mapping`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://proactiva.subdere.gov.cl/bitstream/handle/123456789/572/LIBRO%20ORIENTACIONES_PARA_GOBIERNOS_REGIONALES-SUBDERE%20UDD.pdf?sequence=1#page=92>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official handbook code table; separate legal framework at https://www.bcn.cl/leychile/navegar?i=1123248. Scoped source discovery only, not polygon geometry or event identity.
+
+## Singapore HDB Property Information
+
+**Candidate ID:** `sg.hdb.property-information`  
+**Provider:** Housing &amp; Development Board (HDB), Singapore  
+**Categories:** `exposure`, `building_attributes`  
+**Spatial scope:** Singapore, HDB property records  
+**Temporal scope:** Provider edition and source completion years; no inferred historical stock  
+**Resolution / granularity:** Native property record, block/street and contract-town labels  
+**Potential roles:** `source_dwelling_components`, `completion_year_context`, `maximum_floor_level_context`, `facility_flag_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Singapore Open Data Licence v1.0 at https://data.gov.sg/open-data-licence. Source roles and flags are not canonical building identities, occupancy histories, insured portfolios or model admission.
+
+## Hong Kong Housing Authority public rental housing stock
+
+**Candidate ID:** `hk.ha.public-rental-housing-stock`  
+**Provider:** Hong Kong Housing Authority  
+**Categories:** `exposure`, `building_attributes`  
+**Spatial scope:** Hong Kong, native district/estate/block contexts  
+**Temporal scope:** Quarterly provider release; actual stock reference date must be verified independently  
+**Resolution / granularity:** Published native flat-information listing by district  
+**Potential roles:** `ground_up_housing_context`, `internal_floor_area_context`, `elevator_availability_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-housing-emms-emms-housing-stock>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official provider dictionary at https://data.housingauthority.gov.hk/dataset/emms/emms_housing_stock_data_dictionary.pdf. DATA.GOV.HK terms apply. No unit identifiers or raw records reproduced; not GFA, insured exposure, historical inventory or model admission.
