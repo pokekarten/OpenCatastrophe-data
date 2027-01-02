@@ -222,7 +222,7 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
-      "note": "High-resolution demographic surface candidate; constrained/unconstrained variants and census-model assumptions must remain explicit."
+      "note": "High-resolution demographic surface candidate; constrained/unconstrained variants and census-model assumptions must remain explicit. R2024B and R2025A are distinct vintages of modeled country rasters. Keep reference year, source edition, constrained status and data resolution separately; do not treat edition changes as actual population movement."
     },
     {
       "candidate_id": "copernicus.dem.glo-30",
@@ -553,6 +553,23 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Use the gbOpen/CC BY 4.0 line rather than less-open mirrored variants; disputed-area treatment and boundary vintage must be explicit for reproducible aggregation."
+    },
+    {
+      "candidate_id": "worldpop.global2.r2025a",
+      "name": "WorldPop Global2 population R2025A v1",
+      "provider": "WorldPop / University of Southampton",
+      "categories": ["population", "exposure_context", "demography"],
+      "spatial_scope": "global country raster datasets",
+      "temporal_scope": "2015–2030 annual modeled population estimates; R2025A alpha release",
+      "resolution_or_granularity": "Constrained 100m and 1km per-grid-cell people estimates; country-specific and product-specific coverage",
+      "potential_roles": ["population_exposure", "human_impact_denominator", "edition_comparison"],
+      "authoritative_url": "https://hub.worldpop.org/geodata/listing?id=135",
+      "note": "Country-specific files use source metadata and version-specific paths. Source provider describes R2025A as alpha. Cross-edition differences in gridded estimates are not actual migration, asset identities or damage. Preserve nodata versus valid zero and explicit coordinate compatibility; attribution and applicable product licence remain required.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
