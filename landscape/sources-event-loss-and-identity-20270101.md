@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 153
+**Entries:** 172
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -2312,3 +2312,288 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Academic discovery only; source-specific access and model validation pending; no raw dataset or admission claim.
+
+## Profile of Old Buildings in Hong Kong (2009 age stock by building type)
+
+**Candidate ID:** `hk.legco.bd.age-profile.2009`  
+**Provider:** Buildings Department / Legislative Council  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; published source population only  
+**Temporal scope:** 2009-12-31; Annex II official BD counts, includes others/prewar  
+**Resolution / granularity:** Published age, completion cohort, and population control table/chart, not asset-level data  
+**Potential roles:** `historical_exposure_population_control`, `building_age_or_completion_cohort_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.legco.gov.hk/yr09-10/english/hc/sub_leg/sc05/papers/sc050209cb1-1163-1-e.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public source descriptor only; distinguish reported counts, rounded shares, scope and date. No raw redistribution, commercial or model admission.
+
+## Achievements and Challenges of Urban Renewal in Hong Kong, Table 8.2
+
+**Candidate ID:** `hk.urs.had.age-profile.2010`  
+**Provider:** Urban Renewal Strategy Review / Home Affairs Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; published source population only  
+**Temporal scope:** 2010-01-18 HAD database; published total differs from sum by 409, retain both; not BD population  
+**Resolution / granularity:** Published age, completion cohort, and population control table/chart, not asset-level data  
+**Potential roles:** `historical_exposure_population_control`, `building_age_or_completion_cohort_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ursreview.gov.hk/eng/doc/Achievements%20n%20challenges%20in%20UR%20Final%20report%20100505.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public source descriptor only; distinguish reported counts, rounded shares, scope and date. No raw redistribution, commercial or model admission.
+
+## Age profile of private buildings by District Council district, end 2016
+
+**Candidate ID:** `hk.devb.bd.age-district.2016`  
+**Provider:** Development Bureau / Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; published source population only  
+**Temporal scope:** 2016-12-31; excludes NT exempted houses; 40–49 and ≥50  
+**Resolution / granularity:** Published age, completion cohort, and population control table/chart, not asset-level data  
+**Potential roles:** `historical_exposure_population_control`, `building_age_or_completion_cohort_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.devb.gov.hk/filemanager/en/content_69/P20180110__LCQ21_Annex1.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public source descriptor only; distinguish reported counts, rounded shares, scope and date. No raw redistribution, commercial or model admission.
+
+## 2018–19 expenditure estimate response PL101: private residential/composite age by district
+
+**Candidate ID:** `hk.bd.estimates.age-district.2017`  
+**Provider:** Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; published source population only  
+**Temporal scope:** 2017-12-31; strict cumulative &gt;30/&gt;50/&gt;70; native Chinese and English contexts  
+**Resolution / granularity:** Published age, completion cohort, and population control table/chart, not asset-level data  
+**Potential roles:** `historical_exposure_population_control`, `building_age_or_completion_cohort_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.bd.gov.hk/doc/tc/resources/codes-and-references/notices-and-reports/SFCQ2018/PL101c.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public source descriptor only; distinguish reported counts, rounded shares, scope and date. No raw redistribution, commercial or model admission.
+
+## Policies on improving building management and operation of owners corporations, Figure 1
+
+**Candidate ID:** `hk.legco.bd.age-profile.2011-2021`  
+**Provider:** Legislative Council Research Office / Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; published source population only  
+**Temporal scope:** 2011/2016/2021 year-end; all private vs residential/composite separately  
+**Resolution / granularity:** Published age, completion cohort, and population control table/chart, not asset-level data  
+**Potential roles:** `historical_exposure_population_control`, `building_age_or_completion_cohort_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.legco.gov.hk/research-publications/english/2022in09-policies-on-improving-building-management-and-operation-of-owners-corporations-in-selected-places-20221229-e.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public source descriptor only; distinguish reported counts, rounded shares, scope and date. No raw redistribution, commercial or model admission.
+
+## Estimates of Expenditure 2023–24: private residential and composite building ages
+
+**Candidate ID:** `hk.devb.bd.age-district.2022`  
+**Provider:** Development Bureau / Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; published source population only  
+**Temporal scope:** 2022-12-31; district age bands ≥30 and subtotal  
+**Resolution / granularity:** Published age, completion cohort, and population control table/chart, not asset-level data  
+**Potential roles:** `historical_exposure_population_control`, `building_age_or_completion_cohort_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.devb.gov.hk/filemanager/en/content_1333/s-devb-pl-e.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public source descriptor only; distinguish reported counts, rounded shares, scope and date. No raw redistribution, commercial or model admission.
+
+## Maintenance of old buildings, Figure 1, 2025 private residential/composite buildings
+
+**Candidate ID:** `hk.legco.bd.age-profile.2025`  
+**Provider:** Legislative Council Research Office / Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; published source population only  
+**Temporal scope:** 2025 source reference year, exact stock date unreported in chart; domestic/composite only  
+**Resolution / granularity:** Published age, completion cohort, and population control table/chart, not asset-level data  
+**Potential roles:** `historical_exposure_population_control`, `building_age_or_completion_cohort_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://app7.legco.gov.hk/rpdb/en/uploads/2026/ISSH/ISSH19_2026_20260715_en.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public source descriptor only; distinguish reported counts, rounded shares, scope and date. No raw redistribution, commercial or model admission.
+
+## Private Domestic Stock by Age
+
+**Candidate ID:** `hk.rvd.property-market.private-domestic-stock-by-age`  
+**Provider:** Rating and Valuation Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; published source population only  
+**Temporal scope:** 2016–2025 year-end; seven completion cohorts, observed rounded shares and total unit counts, not building counts  
+**Resolution / granularity:** Published age, completion cohort, and population control table/chart, not asset-level data  
+**Potential roles:** `historical_exposure_population_control`, `building_age_or_completion_cohort_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://rvd.gov.hk/datagovhk/Private_Dom_Stock_by_Age.xls>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public source descriptor only; distinguish reported counts, rounded shares, scope and date. No raw redistribution, commercial or model admission.
+
+## Database of Private Buildings in Hong Kong
+
+**Candidate ID:** `hk.had.private-building-management-database`  
+**Provider:** Home Affairs Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** Private buildings: units, storeys and year built, source register; historic versions unknown  
+**Resolution / granularity:** Private buildings: units, storeys and year built, source register; historic versions unknown  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.buildingmgt.gov.hk/en/Reference_Materials/12.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## Historical Maps of Hong Kong
+
+**Candidate ID:** `hk.landsd.historical-maps`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** 1889–1970 selected maps, georeferenced Hong Kong 1980 Grid; uneven locations and periods  
+**Resolution / granularity:** 1889–1970 selected maps, georeferenced Hong Kong 1980 Grid; uneven locations and periods  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-historical-maps>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## Aerial Photo Flight Index
+
+**Candidate ID:** `hk.landsd.aerial-photo-flight-index`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** Aerial-photo date/location/coverage/flying height metadata; imagery separate, source archive begins 1924  
+**Resolution / granularity:** Aerial-photo date/location/coverage/flying height metadata; imagery separate, source archive begins 1924  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-aerial-photo-flight-index>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## DOP1000-1963P Orthophoto
+
+**Candidate ID:** `hk.landsd.orthophoto.1963`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** 1963 0.1m GeoTIFF most land areas, gaps; tile access and source rights to review  
+**Resolution / granularity:** 1963 0.1m GeoTIFF most land areas, gaps; tile access and source rights to review  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-development-hkms-digital-dop1k-1963p>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## DOP1000-1976P Orthophoto
+
+**Candidate ID:** `hk.landsd.orthophoto.1976`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** 1976 January/June/August 0.1m imagery, 782 tiles mostly Hong Kong Island and selected districts; actual footprint extraction pending  
+**Resolution / granularity:** 1976 January/June/August 0.1m imagery, 782 tiles mostly Hong Kong Island and selected districts; actual footprint extraction pending  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-digital-orthophoto-dop1000-1976p>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## DOP1000-1982P Orthophoto
+
+**Candidate ID:** `hk.landsd.orthophoto.1982.1k`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** 1982 GeoTIFF tile imagery, not asset identification; CSDI portal linked  
+**Resolution / granularity:** 1982 GeoTIFF tile imagery, not asset identification; CSDI portal linked  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-development-hkms-digital-dop1k-1982p>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## DOP5000-1982 Orthophoto
+
+**Candidate ID:** `hk.landsd.orthophoto.1982.5k`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** October 1982 0.3m 182 tiles territory coverage; source imagery not processed  
+**Resolution / granularity:** October 1982 0.3m 182 tiles territory coverage; source imagery not processed  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-development-hkms-digital-dop5k-1982>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## Old Photos of Hong Kong 1961–1969, part 1
+
+**Candidate ID:** `hk.landsd.old-photos.1961-1969`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** 50 selected street views, district and some building names; not systematic stock  
+**Resolution / granularity:** 50 selected street views, district and some building names; not systematic stock  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-old-photos-of-hong-kong/resource/482aa9a6-ab0e-45f6-a3c0-08fa34ed331e>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## Old Photos of Hong Kong 1970–1979, part 1
+
+**Candidate ID:** `hk.landsd.old-photos.1970-1979`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** 50 selected street views, not systematic stock  
+**Resolution / granularity:** 50 selected street views, not systematic stock  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-old-photos-of-hong-kong/resource/ed6ab471-2e2e-4a18-80f8-65a7cde86bcc>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## HK Building Timeline (hkbtl)
+
+**Candidate ID:** `hk.research.hkbtl`  
+**Provider:** kct-hkg  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** Open code benchmark for BD occupation permit and LandsD 3D footprint matching; reported coverage is project claim, not independent proof or canonical match  
+**Resolution / granularity:** Open code benchmark for BD occupation permit and LandsD 3D footprint matching; reported coverage is project claim, not independent proof or canonical match  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://github.com/kct-hkg/hkbtl>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## Private Building Information and Age Records Esri edition
+
+**Candidate ID:** `hk.esri.private-building-age.20260424`  
+**Provider:** Esri China (Hong Kong) / Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; product-specific coverage  
+**Temporal scope:** 2026-04-24 labelled derivative; compare against official BD, distinct mirror release, not independent observations  
+**Resolution / granularity:** 2026-04-24 labelled derivative; compare against official BD, distinct mirror release, not independent observations  
+**Potential roles:** `historical_geospatial_or_building_age_context`, `exposure_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://opendata.esrichina.hk/datasets/74dca4aca6e84f508c82a91b49886a4b_0/explore>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
