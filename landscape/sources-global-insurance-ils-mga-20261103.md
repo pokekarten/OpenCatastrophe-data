@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2026-11-03`  
 **Purpose:** Non-admission discovery of original company-, syndicate-, MGA-, reinsurance- and ILS-facing public source products needed to calibrate data-grounded synthetic risk portfolios. Existing EIOPA, OECD SDMX, GLEIF and national regulator identity registers remain canonical elsewhere; this shard does not admit source bytes or commercial extraction.
 
-**Entries:** 18
+**Entries:** 19
 
 ## Artemis catastrophe bond and ILS deal directory
 
@@ -287,3 +287,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Public group report. An earlier intended purchase is not the same as a reported stake disposal, and economic share, voting rights and consolidation differ. Ki operational and reporting changes must be dated separately. No addition of group and syndicate losses or inferred actual cash.
+
+## Brit Group Holdings FY2025 annual report
+
+**Candidate ID:** `brit.group-holdings.annual-report.2025`  
+**Provider:** Brit Group Holdings Limited  
+**Categories:** `insurance`, `reinsurance`, `financial_reporting`, `event`, `ownership`  
+**Spatial scope:** Consolidated Brit reporting group  
+**Temporal scope:** FY2025 and retrospective unaudited FY2024 comparator  
+**Resolution / granularity:** Written premium by portfolio, catastrophe estimate and reinstatement, related-party flows and closing stocks, reporting-perimeter history  
+**Potential roles:** `portfolio_written_premium`, `catastrophe_net_and_reinstatement`, `related_party_balance_and_service`, `historical_reporting_perimeter`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.britinsurance.com/media/mwtccxde/brit_ar25-web.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Issuer annual report, separate from the former Brit Limited consolidated group. The as-if 2024 comparator does not include Ki or parent amounts. Compare distinct reporting scopes without treating their difference as Ki premium; related-party balances and flows are not actual event cash.

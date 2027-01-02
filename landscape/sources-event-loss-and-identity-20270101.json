@@ -1001,6 +1001,33 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "ccrif.cwuic.belize.final-briefings.2024-2026",
+      "name": "CCRIF Belize Water Services final event briefings 2024–26",
+      "provider": "CCRIF SPC",
+      "categories": [
+        "excess_rainfall",
+        "parametric_insurance",
+        "water_utility",
+        "event"
+      ],
+      "spatial_scope": "Belize utility service scope",
+      "temporal_scope": "October and November 2024 and June 2026; 2025 unverified",
+      "resolution_or_granularity": "Distinct CARE source roles, XSR model version, rainfall model input membership, component trigger and reported operational impacts",
+      "potential_roles": [
+        "utility_risk_transfer_due",
+        "model_ril_input_membership",
+        "source_conflict",
+        "reported_impacts"
+      ],
+      "authoritative_url": "https://www.ccrif.org/publications/hazardeventreports",
+      "note": "Compare CCRIF official final reports for Nadine, Sara, June 2026 Belize Water Services. Source model versions and distinct CARE windows must be preserved. Reported utility impacts do not establish loss amount, actual cash or contract continuity.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }

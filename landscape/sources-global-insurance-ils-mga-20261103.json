@@ -501,6 +501,34 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Public group report. An earlier intended purchase is not the same as a reported stake disposal, and economic share, voting rights and consolidation differ. Ki operational and reporting changes must be dated separately. No addition of group and syndicate losses or inferred actual cash."
+    },
+    {
+      "candidate_id": "brit.group-holdings.annual-report.2025",
+      "name": "Brit Group Holdings FY2025 annual report",
+      "provider": "Brit Group Holdings Limited",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial_reporting",
+        "event",
+        "ownership"
+      ],
+      "spatial_scope": "Consolidated Brit reporting group",
+      "temporal_scope": "FY2025 and retrospective unaudited FY2024 comparator",
+      "resolution_or_granularity": "Written premium by portfolio, catastrophe estimate and reinstatement, related-party flows and closing stocks, reporting-perimeter history",
+      "potential_roles": [
+        "portfolio_written_premium",
+        "catastrophe_net_and_reinstatement",
+        "related_party_balance_and_service",
+        "historical_reporting_perimeter"
+      ],
+      "authoritative_url": "https://www.britinsurance.com/media/mwtccxde/brit_ar25-web.pdf",
+      "note": "Issuer annual report, separate from the former Brit Limited consolidated group. The as-if 2024 comparator does not include Ki or parent amounts. Compare distinct reporting scopes without treating their difference as Ki premium; related-party balances and flows are not actual event cash.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
