@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 44
+**Entries:** 47
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -624,7 +624,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Provider:** UNITAR UNOSAT  
 **Categories:** `earthquake`, `damage`, `remote_sensing`, `physical`  
 **Spatial scope:** Seven selected Myanmar regions and assessed districts  
-**Temporal scope:** March–April 2025 imagery; May 2025 preliminary report  
+**Temporal scope:** March–April 2025 imagery; comprehensive report published June 13 2025  
 **Resolution / granularity:** Source region and district hierarchy, potential vs damaged/destroyed structures, transport roles and assessed area  
 **Potential roles:** `satellite_damage_count`, `damage_category_and_scope`, `assessment_area`  
 **Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
@@ -677,3 +677,48 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Published FSC quarterly review PDFs, December 2025 https://www.fscjamaica.org/wp-content/uploads/2026/03/Insurance-Sector-Review-December-2025.pdf and June 2026 https://www.fscjamaica.org/wp-content/uploads/2026/09/Insurance-Sector-Review-June-2026-Final.pdf . Retain separate edition, period and accounting basis; balance revisions or held-asset increases are not actual event cash.
+
+## Copernicus EMS Rapid Mapping EMSR798 Myanmar earthquake 2025
+
+**Candidate ID:** `ec.jrc.cems.emsr798.myanmar.2025`  
+**Provider:** European Commission Copernicus EMS  
+**Categories:** `earthquake`, `event`, `remote_sensing`, `damage`  
+**Spatial scope:** Myanmar selected areas of interest  
+**Temporal scope:** March 2025 activation, product-specific assessment and revision dates  
+**Resolution / granularity:** Activation metadata, AOI/product statistics and linked category-specific point-vector products  
+**Potential roles:** `event_scope_context`, `satellite_damage_count`, `assessment_area`, `spatial_damage_observation`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR798>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Activation timestamps are not canonical earthquake origin times. Product and AOI revisions, observation dates and selected mapped points are distinct. Ground survey, building denominator, damage rate and money are not implied.
+
+## Copernicus EMS Rapid Mapping EMSR847 Hurricane Melissa 2025
+
+**Candidate ID:** `ec.jrc.cems.emsr847.melissa.2025`  
+**Provider:** European Commission Copernicus EMS  
+**Categories:** `tropical_cyclone`, `event`, `remote_sensing`, `damage`  
+**Spatial scope:** Selected Caribbean areas of interest, including Jamaica  
+**Temporal scope:** October 2025 activation and later initial/monitoring product revisions  
+**Resolution / granularity:** Activation metadata, AOI/product statistics and linked category-specific point-vector products  
+**Potential roles:** `event_scope_context`, `satellite_damage_count`, `assessment_area`, `spatial_damage_observation`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR847>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Initial, corrected and monitoring products may have different acquisition and delivery dates. Coordinates and categories are source observations, not identified assets or increments in physical damage. No economic, insured loss or payment inference.
+
+## General Accident Insurance Company Jamaica FY2025 audited financial statements
+
+**Candidate ID:** `jm.genac.audited-financial-statements.2025`  
+**Provider:** General Accident Insurance Company Jamaica Limited  
+**Categories:** `insurance`, `reinsurance`, `financial`, `portfolio`  
+**Spatial scope:** Jamaica, Trinidad and Tobago, Barbados; company and group scopes separate  
+**Temporal scope:** FY2025 and comparative FY2024  
+**Resolution / granularity:** Published per-risk maximum limits and retentions by market and currency; LIC stock by class; reported underwriting sensitivities  
+**Potential roles:** `per_risk_policy_limits`, `maximum_net_retention`, `lic_by_class`, `signed_sensitivity`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.genac.com/financial-annual-report/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Issuer document via public FinancialFilings viewer https://financialfilings.com/filings/general-accident-insurance-company-ja-limited/annual-report/2026/65051133/ . Document-mirror PDF checked; no byte equality assertion with direct issuer hosting. Published per-risk maxima are not catastrophe-event retention or treaty identities. Group and company nonadditive; no event-loss attribution or actual payments.
