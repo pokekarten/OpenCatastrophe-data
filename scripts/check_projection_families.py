@@ -72,6 +72,10 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
 # Exact immutable research-source aggregate, not a canonical generated view.
 # The original geometry and shape identifiers are not contained in this receipt.
 RESEARCH_ONLY_IMMUTABLE_AGGREGATE_SHA256 = {
+    PurePosixPath("research/receipts/cologne_kgg_native_gpkg_receipt.json"):
+        "838c05acccc092904b615d6b34d910544e009f99dc2d24a5ced2201c012d055e",
+    PurePosixPath("research_runners/cologne_kgg_native_original_pins.json"):
+        "8a2e199b2266e6efc395bd7f25c2aad0eed2c191393d81392fa2dd160dea47f9",
     PurePosixPath("research/receipts/dwd_lightning_2025_native_grid_receipt.json"):
         "2af9ca43a6259f2d6e6705a7becb76c49dc4c93ba7753a3b554cc139e8451416",
     PurePosixPath("research_runners/dwd_lightning_2025_original_pins.json"):
