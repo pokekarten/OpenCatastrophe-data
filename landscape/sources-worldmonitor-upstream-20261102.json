@@ -75,7 +75,7 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
-      "note": "World Monitor uses an NRCan Atom adapter. Quarry blasts and mine-induced events may appear alongside tectonic events; preserve event type and catalogue version. Discovery evidence: World Monitor source-attribution manifest host www.earthquakescanada.nrcan.gc.ca, code scripts/seismology/nrcan-atom.mjs; independently verify direct provider terms and exact product before use."
+      "note": "World Monitor uses an NRCan Atom adapter. Quarry blasts and mine-induced events may appear alongside tectonic events; preserve event type and catalogue version. Discovery evidence: World Monitor source-attribution manifest host www.earthquakescanada.nrcan.gc.ca, code scripts/seismology/nrcan-atom.mjs; independently verify direct provider terms and exact product before use. Separate exact historical NRCan ArcGIS English/French layer 2 magnitude>=5.5 scope, observed 50 native source roles 2000–2009 (not a complete catalogue). Original query https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/earthquakes_en/MapServer/2/query?where=magnitude+%3E%3D+5.5&outFields=%2A&returnGeometry=false&f=json&resultRecordCount=300 ; preserve duplicate source roles, bilingual raw depth discrepancies and separate magnitude scales. Canadian Open Government Licence, no raw data committed; provider catalogue coverage does not establish affected-country membership."
     },
     {
       "candidate_id": "noaa.nhc.current-tropical-cyclone-gis",
