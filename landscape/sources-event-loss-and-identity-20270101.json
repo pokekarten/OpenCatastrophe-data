@@ -2094,6 +2094,150 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.ia.reporting-insurer-list.2024-long-term",
+      "name": "Hong Kong IA reporting insurer roster 2024, long-term",
+      "provider": "Hong Kong Insurance Authority",
+      "categories": [
+        "insurance",
+        "regulatory"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Annual 2024 long-term statistics; names updated December 2025",
+      "resolution_or_granularity": "Appendix 1 long-term and composite reporting population",
+      "potential_roles": [
+        "historical_insurer_reporting_scope",
+        "regulatory_name_context"
+      ],
+      "authoritative_url": "https://www.ia.org.hk/en/infocenter/statistics/files/Insurerlist-2024.pdf",
+      "note": "Distinct from general 2024 annual reporting roster. Reporting population is not current authorisation, legal identity, policy, contract or loss. Copyright restrictions; discovery metadata only.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.ia.reporting-insurer-list.2025q4-general",
+      "name": "Hong Kong IA reporting insurer roster 2025 fourth-quarter provisional general business",
+      "provider": "Hong Kong Insurance Authority",
+      "categories": [
+        "insurance",
+        "regulatory"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "January–December 2025 provisional statistics; names updated April 2026",
+      "resolution_or_granularity": "General and composite reporting population, including pure reinsurance classifications",
+      "potential_roles": [
+        "historical_insurer_reporting_scope",
+        "regulatory_name_context"
+      ],
+      "authoritative_url": "https://www.ia.org.hk/en/infocenter/statistics/files/4q25gen_List_of_Insurers_Covered_in_these_Statistics.pdf",
+      "note": "Provisional reporting population distinct from audited annual scope; no current authorisation, legal identity, contracts or claims. Copyright restrictions; discovery metadata only.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hko.tropical-cyclone-impact-data.2026-10-09",
+      "name": "Hong Kong Observatory Tropical Cyclone Impact Data, 9 October 2026 edition",
+      "provider": "Hong Kong Observatory",
+      "categories": [
+        "physical",
+        "event",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong territory and meteorological station roles",
+      "temporal_scope": "1988–2025 source reference years; edition 9 October 2026",
+      "resolution_or_granularity": "Native warning passage, station meteorology, reported physical impacts and estimated monetary losses",
+      "potential_roles": [
+        "tropical_cyclone_event_context",
+        "station_hazard",
+        "physical_damage_context",
+        "published_loss_estimate"
+      ],
+      "authoritative_url": "https://www.hko.gov.hk/en/informtc/tc_impact.html",
+      "note": "Provider workbook https://www.hko.gov.hk/en/informtc/files/TC_Impact_Data_HKO.xlsx and dictionary https://www.hko.gov.hk/en/informtc/files/TC_Impact_Data_Metadata_HKO.pdf. Reports may be incomplete; market-share adjusted estimates are not independently observed ground-up loss. Conditional noncommercial terms https://www.hko.gov.hk/en/appweb/applink.htm and third-party contributors; no data or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "tw.nstc.flood-disaster-points.130016",
+      "name": "Taiwan NSTC flood disaster point data (past five years)",
+      "provider": "National Science and Technology Council, Taiwan",
+      "categories": [
+        "physical",
+        "event",
+        "geography"
+      ],
+      "spatial_scope": "Taiwan reported territory; coordinate reference system/zone unresolved",
+      "temporal_scope": "Native year field; observed edition 2021–2025, exact publication date unknown",
+      "resolution_or_granularity": "Reported flood-point FID, year, native X_97/Y_97 and source labels",
+      "potential_roles": [
+        "reported_flood_point_context",
+        "annual_hazard_source_context"
+      ],
+      "authoritative_url": "https://data.gov.tw/dataset/130016",
+      "note": "Public CSV resource https://mas.nstc.gov.tw/OPENDATA/GetFile?fileodr=1&format=csv&serialno=455; Open Government Data License v1.0 at https://data.gov.tw/license. Native point reports are not unique events, confirmed coordinates, loss or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "tw.wra.historical-flood-areas.25770",
+      "name": "Taiwan WRA historical flood areas",
+      "provider": "Water Resources Agency, Ministry of Economic Affairs, Taiwan",
+      "categories": [
+        "physical",
+        "event",
+        "geography"
+      ],
+      "spatial_scope": "Taiwan, selected surveyed major flood areas",
+      "temporal_scope": "Historical flood investigation editions; irregular updates",
+      "resolution_or_granularity": "Event/county flood extent survey geometry catalogue",
+      "potential_roles": [
+        "flood_extent_context",
+        "event_region_context"
+      ],
+      "authoritative_url": "https://data.gov.tw/en/datasets/25770",
+      "note": "Official catalogue describes major flood investigations; not exhaustive for local/urban-road or low-lying areas. Open Government Data License v1.0. Original access and exact version must be checked; no source data or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "tw.wra.facility-water-disaster.86030",
+      "name": "Taiwan WRA water facility disaster records",
+      "provider": "Water Resources Agency, Ministry of Economic Affairs, Taiwan",
+      "categories": [
+        "physical",
+        "event",
+        "economic"
+      ],
+      "spatial_scope": "Taiwan",
+      "temporal_scope": "Reported facility damage and emergency-response records; irregular updates",
+      "resolution_or_granularity": "Facility damage location, date, class and estimated repair costs described by catalogue",
+      "potential_roles": [
+        "facility_damage_context",
+        "repair_cost_estimate_context"
+      ],
+      "authoritative_url": "https://data.gov.tw/dataset/86030",
+      "note": "Official catalogue scope only. Open Government Data License v1.0; original access/version and cost semantics must be verified, no actual cash or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
