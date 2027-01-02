@@ -1,0 +1,69 @@
+{
+  "capabilities": {
+    "sha256": "cb89570089240cb18f683a2fcaf4405a20c30c62e98095a18f8637c2e5e51c87",
+    "bytes": 22220,
+    "url": "https://geoportal.stadt-koeln.de/arcgis/services/basiskarten/kgg/MapServer/WFSServer?SERVICE=WFS&REQUEST=GetCapabilities&VERSION=2.0.0"
+  },
+  "layers": [
+    {
+      "layer": "Köln",
+      "file": "Köln.gpkg",
+      "url": "https://geoportal.stadt-koeln.de/arcgis/services/basiskarten/kgg/MapServer/WFSServer?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=Basiskarten_kgg%3AK%C3%B6ln&OUTPUTFORMAT=Geopackage&SRSNAME=EPSG%3A25832&COUNT=1",
+      "sha256": "2b1d5ee65d54bff5836abd7c00987005d9ca4cc31dc4580b2e3469814b14a771",
+      "bytes": 217088,
+      "hit_count": 1,
+      "hits_sha256": "68f4659b449222b3abb1d32948c32a9de01a88743d3521eebe19d8b777688982",
+      "hits_bytes": 879,
+      "hits_timestamp": "2027-01-02T11:42:51Z",
+      "source_http_date": "Sat, 02 Jan 2027 11:42:58 GMT"
+    },
+    {
+      "layer": "Stadtbezirk",
+      "file": "Stadtbezirk.gpkg",
+      "url": "https://geoportal.stadt-koeln.de/arcgis/services/basiskarten/kgg/MapServer/WFSServer?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=Basiskarten_kgg%3AStadtbezirk&OUTPUTFORMAT=Geopackage&SRSNAME=EPSG%3A25832&COUNT=9",
+      "sha256": "5a0b9aedbe5fd05e3659ff1034c2a502336a1d9998cea06b3d810761fdd1c40f",
+      "bytes": 446464,
+      "hit_count": 9,
+      "hits_sha256": "d06e45680b2b13987f5c6475867ccf8a7d03560baf0736ca77eef973337da35f",
+      "hits_bytes": 879,
+      "hits_timestamp": "2027-01-02T11:42:49Z",
+      "source_http_date": "Sat, 02 Jan 2027 11:43:05 GMT"
+    },
+    {
+      "layer": "Stadtteil",
+      "file": "Stadtteil.gpkg",
+      "url": "https://geoportal.stadt-koeln.de/arcgis/services/basiskarten/kgg/MapServer/WFSServer?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=Basiskarten_kgg%3AStadtteil&OUTPUTFORMAT=Geopackage&SRSNAME=EPSG%3A25832&COUNT=86",
+      "sha256": "3c415b98f01934674307b7ee3421e6673a14210ee97d581320b604e405f06675",
+      "bytes": 1241088,
+      "hit_count": 86,
+      "hits_sha256": "afd695432e80b9d698129d63cdb1bf98cbb8a7585f2c14a53746e89ff6f1c532",
+      "hits_bytes": 880,
+      "hits_timestamp": "2027-01-02T11:42:47Z",
+      "source_http_date": "Sat, 02 Jan 2027 11:43:09 GMT"
+    },
+    {
+      "layer": "Stadtviertel",
+      "file": "Stadtviertel.gpkg",
+      "url": "https://geoportal.stadt-koeln.de/arcgis/services/basiskarten/kgg/MapServer/WFSServer?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=Basiskarten_kgg%3AStadtviertel&OUTPUTFORMAT=Geopackage&SRSNAME=EPSG%3A25832&COUNT=374",
+      "sha256": "1ceef8356e412f841ca18ecec089e6f6336ae8849d064e88a8e4d8b08efed538",
+      "bytes": 2461696,
+      "hit_count": 374,
+      "hits_sha256": "55fdeb337a98377f4e607277b60802e95b33cf0ed5a8a007e18e00c4ac497d5a",
+      "hits_bytes": 881,
+      "hits_timestamp": "2027-01-02T11:42:43Z",
+      "source_http_date": "Sat, 02 Jan 2027 11:43:22 GMT"
+    },
+    {
+      "layer": "Statistisches_Quartier",
+      "file": "Statistisches_Quartier.gpkg",
+      "url": "https://geoportal.stadt-koeln.de/arcgis/services/basiskarten/kgg/MapServer/WFSServer?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=Basiskarten_kgg%3AStatistisches_Quartier&OUTPUTFORMAT=Geopackage&SRSNAME=EPSG%3A25832&COUNT=570",
+      "sha256": "21e947284327c657be14f7d3329a7d1cd6839c10f77880baa5ea36b88a5c188d",
+      "bytes": 2605056,
+      "hit_count": 570,
+      "hits_sha256": "f846164b736b2a10ea244c48548d20434556437b9424d1267f7f4d6d997c826f",
+      "hits_bytes": 881,
+      "hits_timestamp": "2027-01-02T11:42:44Z",
+      "source_http_date": "Sat, 02 Jan 2027 11:43:42 GMT"
+    }
+  ]
+}
