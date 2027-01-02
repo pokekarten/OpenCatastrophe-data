@@ -42,3 +42,11 @@ path = ["docs/research/cwfis-firem3-daily-receipt-20270101.json", "docs/research
 precedence = "override"
 SPDX-FileCopyrightText = "2027 OpenCatastrophe contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Repository-authored DWD retrieval pins and derived aggregate receipt;
+# original DWD gridded lightning data attribution and terms remain separate.
+[[annotations]]
+path = ["research/receipts/dwd_lightning_2025_native_grid_receipt.json", "research_runners/dwd_lightning_2025_original_pins.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2027 OpenCatastrophe contributors"
+SPDX-License-Identifier = "Apache-2.0"
