@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 70
+**Entries:** 77
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -1067,3 +1067,108 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Official reporting schedule only, not actual submitted returns, compliance, claims or payments. Copyright restrictions: public discovery metadata only.
+
+## Hong Kong administrative district boundary (GeoJSON)
+
+**Candidate ID:** `hk.had.district-boundary.geojson`  
+**Provider:** Hong Kong Home Affairs Department  
+**Categories:** `exposure`, `geography`, `administrative_boundaries`  
+**Spatial scope:** Hong Kong; 18 administrative districts  
+**Temporal scope:** Current provider listing updated 12/09/2026; geometry effective date not stated  
+**Resolution / granularity:** One polygon role per district with native code and bilingual labels  
+**Potential roles:** `point_to_district_context`, `regional_exposure_geography`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.had.gov.hk/psi/hong-kong-administrative-boundaries/hksar_18_district_boundary.json>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official portal: https://data.gov.hk/en-data/dataset/hk-had-json1-hong-kong-administrative-boundaries/resource/c3810fd6-7b47-40f8-91bc-3e5bc9618cc8. DATA.GOV.HK attribution conditions; no historic identity or insured exposure inferred.
+
+## Hong Kong building information register
+
+**Candidate ID:** `hk.bd.building-information-age-records`  
+**Provider:** Hong Kong Buildings Department  
+**Categories:** `exposure`, `building`, `building_attributes`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Provider release edition; current data not retroactive to previous years  
+**Resolution / granularity:** Native building block and permit-context roles; exact feature grain retained  
+**Potential roles:** `building_block_attribute_context`, `building_age_context`, `native_permit_key_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-bd-opendata-building-information/resource/7aa743db-363f-4658-bdb7-764981eb255d>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Native block records are not necessarily unique physical buildings, individual insured objects or historic stock. Preserve editions and explicit source rights.
+
+## Hong Kong building framework
+
+**Candidate ID:** `hk.landsd.building-framework`  
+**Provider:** Hong Kong Lands Department  
+**Categories:** `exposure`, `building`, `footprints`, `geography`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Provider edition archives; preserve 2024, 2025 and 2026 editions distinctly  
+**Resolution / granularity:** Native geometry and building framework source roles  
+**Potential roles:** `native_building_geometry`, `historical_edition_context`, `building_location_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-landsd-building>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Separate native geographic record roles and archive editions; not additive unique assets, actual insurance coverage or asset value. Provider reuse conditions apply.
+
+## IUMI Stats Report 2024 marine insurance market aggregates
+
+**Candidate ID:** `iumi.marine.stats-report.2024`  
+**Provider:** International Union of Marine Insurance  
+**Categories:** `marine`, `insurance`, `financial`, `market_statistics`  
+**Spatial scope:** Worldwide, marine market regions and separate lines  
+**Temporal scope:** 2024 report edition; 2023 market observation basis  
+**Resolution / granularity:** Published aggregate marine market premium and line/region marginals  
+**Potential roles:** `marine_premium_market_context`, `historical_market_baseline`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://iumi.com/wp-content/uploads/2024/12/IUMI-Stats-Report-2024.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Separate report vintage from observation year; not insurer-specific portfolios, individual policies or claims.
+
+## IUMI Stats Report 2025 marine insurance market aggregates
+
+**Candidate ID:** `iumi.marine.stats-report.2025`  
+**Provider:** International Union of Marine Insurance  
+**Categories:** `marine`, `insurance`, `financial`, `market_statistics`  
+**Spatial scope:** Worldwide, marine market regions and separate lines  
+**Temporal scope:** 2025 report edition; 2024 market observation basis; multiple document versions  
+**Resolution / granularity:** Published aggregate marine market premium and separate line/region marginals  
+**Potential roles:** `marine_premium_market_context`, `historical_market_baseline`, `edition_comparison_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://iumi.com/wp-content/uploads/2025/11/IUMI-Stats-Report-2025.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Later provider version https://iumi.com/wp-content/uploads/2026/02/IUMI-Stats-Report-2025-2.pdf. Retain version differences and reporting scope; do not merge conflicting values or infer individual portfolios.
+
+## HNB Assurance annual report 2025
+
+**Candidate ID:** `lk.hnb-assurance.annual-report.2025`  
+**Provider:** HNB Assurance PLC (Colombo Stock Exchange filing)  
+**Categories:** `insurance`, `economic`, `financial`, `catastrophe`  
+**Spatial scope:** Sri Lanka; reporting issuer and stated reporting scope  
+**Temporal scope:** FY2025 annual filing, distinct fiscal and publication dates  
+**Resolution / granularity:** Published annual issuer and segment/context disclosure  
+**Potential roles:** `issuer_financial_context`, `event_loss_disclosure_context`, `line_level_ceded_premium_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://cdn.cse.lk/cmt/upload_report_file/375_1772810056519.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Issuer reporting scope only; no inference of specific policy, actual signed reinsurance shares or payment cash flows.
+
+## NWS Tallahassee Isaias Eastpoint tornado survey
+
+**Candidate ID:** `noaa.nws.tae.isaias2026.tornado-survey`  
+**Provider:** NOAA National Weather Service Tallahassee  
+**Categories:** `event`, `physical`, `tornado`, `survey`  
+**Spatial scope:** Florida, USA; local storm survey  
+**Temporal scope:** October 2026 survey edition  
+**Resolution / granularity:** Source-reported path, rating, estimated peak wind and time context  
+**Potential roles:** `tornado_survey_context`, `local_territory_event_context`, `damage_line_comparison`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.weather.gov/media/tae/TropicalEventSummary/PSHTAE_2026AL09_Isaias_Tornadoes.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Preliminary survey estimate; not a measured local intensity surface, complete event inventory, damage value or insured loss. NWS attribution and reuse conditions apply.
