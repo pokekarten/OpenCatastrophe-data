@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 172
+**Entries:** 177
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -2597,3 +2597,78 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Public discovery metadata, actual payload and rights review pending. No raw redistribution, commercial or model admission.
+
+## List of demolished buildings
+
+**Candidate ID:** `hk.bd.demolished-buildings`  
+**Provider:** Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; source-specific scope  
+**Temporal scope:** Completed demolition acknowledgement register, 2022–25; dates/CSUID source roles not actual demolition timestamp or complete population.  
+**Resolution / granularity:** Completed demolition acknowledgement register, 2022–25; dates/CSUID source roles not actual demolition timestamp or complete population.  
+**Potential roles:** `historical_exposure_change_context`, `redevelopment_and_demolition_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-bd-opendata-ldb>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public catalogue descriptor only. Acknowledgement, order and consent dates are distinct. Project GFA is proposed and not as-built. No raw redistribution, asset identity, model or commercial admission.
+
+## Monthly Digest Table 5.1 demolition orders
+
+**Candidate ID:** `hk.bd.demolition-orders`  
+**Provider:** Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; source-specific scope  
+**Temporal scope:** Order month and region; not completed demolition. Owner names omitted.  
+**Resolution / granularity:** Order month and region; not completed demolition. Owner names omitted.  
+**Potential roles:** `historical_exposure_change_context`, `redevelopment_and_demolition_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-bd-opendata-monthly-digests/resource/c36a004a-7934-4503-a2ba-50a0211694a5>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public catalogue descriptor only. Acknowledgement, order and consent dates are distinct. Project GFA is proposed and not as-built. No raw redistribution, asset identity, model or commercial admission.
+
+## Monthly Digest Table 5.2 demolition consents
+
+**Candidate ID:** `hk.bd.demolition-consents`  
+**Provider:** Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; source-specific scope  
+**Temporal scope:** Consent months 2011–2026, region aggregates only; not completed demolition. Personal names omitted.  
+**Resolution / granularity:** Consent months 2011–2026, region aggregates only; not completed demolition. Personal names omitted.  
+**Potential roles:** `historical_exposure_change_context`, `redevelopment_and_demolition_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-bd-opendata-monthly-digests/resource/0129fb50-500b-427d-88f8-ce21ab9b6600>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public catalogue descriptor only. Acknowledgement, order and consent dates are distinct. Project GFA is proposed and not as-built. No raw redistribution, asset identity, model or commercial admission.
+
+## Information of Completed URA Redevelopment Projects (CSV)
+
+**Candidate ID:** `hk.ura.completed-redevelopment.csv`  
+**Provider:** Urban Renewal Authority  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; source-specific scope  
+**Temporal scope:** 42 project-code roles; affected block count and proposed development GFA, flats and area; not observed building stock.  
+**Resolution / granularity:** 42 project-code roles; affected block count and proposed development GFA, flats and area; not observed building stock.  
+**Potential roles:** `historical_exposure_change_context`, `redevelopment_and_demolition_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/ura-ura-ura-redev>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public catalogue descriptor only. Acknowledgement, order and consent dates are distinct. Project GFA is proposed and not as-built. No raw redistribution, asset identity, model or commercial admission.
+
+## Project development information of completed URA redevelopment projects (CSDI)
+
+**Candidate ID:** `hk.ura.completed-redevelopment.csdi`  
+**Provider:** Urban Renewal Authority / CSDI  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong; source-specific scope  
+**Temporal scope:** 42 project geometry and native attributes; source release distinct from CSV; proposed GFA, not as-built; seven CSV/GIS disagreements held.  
+**Resolution / granularity:** 42 project geometry and native attributes; source release distinct from CSV; proposed GFA, not as-built; seven CSV/GIS disagreements held.  
+**Potential roles:** `historical_exposure_change_context`, `redevelopment_and_demolition_research`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://portal.csdi.gov.hk/csdi-webpage/dataset/devb_plb_rcd_1632986756263_92728>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public catalogue descriptor only. Acknowledgement, order and consent dates are distinct. Project GFA is proposed and not as-built. No raw redistribution, asset identity, model or commercial admission.
