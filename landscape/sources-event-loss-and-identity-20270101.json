@@ -1028,6 +1028,111 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "unosat.myanmar.sagaing-earthquake.2025.comprehensive-damage.4141",
+      "name": "UNOSAT Sagaing earthquake comprehensive preliminary satellite damage assessment 2025",
+      "provider": "UNITAR UNOSAT",
+      "categories": [
+        "earthquake",
+        "damage",
+        "remote_sensing",
+        "physical"
+      ],
+      "spatial_scope": "Seven selected Myanmar regions and assessed districts",
+      "temporal_scope": "March–April 2025 imagery; May 2025 preliminary report",
+      "resolution_or_granularity": "Source region and district hierarchy, potential vs damaged/destroyed structures, transport roles and assessed area",
+      "potential_roles": [
+        "satellite_damage_count",
+        "damage_category_and_scope",
+        "assessment_area"
+      ],
+      "authoritative_url": "https://unosat.org/products/4141",
+      "note": "Preliminary satellite photo-interpretation jointly using UNOSAT, Copernicus EMS and SERTIT. Distinguish assessed districts from whole regions, and potential damage from observed categories. Numeric transport totals may not partition; not field-validated monetary loss or stock denominator.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "unosat.myanmar.mandalay-sagaing.damage.4098",
+      "name": "UNOSAT Mandalay and Sagaing districts April 3 2025 satellite damage map",
+      "provider": "UNITAR UNOSAT",
+      "categories": [
+        "earthquake",
+        "damage",
+        "remote_sensing",
+        "physical"
+      ],
+      "spatial_scope": "Mandalay and Sagaing district map extent; nested city extent",
+      "temporal_scope": "Imagery through April 3 2025, published April 10",
+      "resolution_or_granularity": "Preliminary aggregated counts of damaged/destroyed and potentially damaged structures in distinct extents",
+      "potential_roles": [
+        "satellite_damage_count",
+        "damage_category_and_scope",
+        "assessment_area"
+      ],
+      "authoritative_url": "https://unosat.org/products/4098",
+      "note": "Source referenced by later comprehensive assessment product 4141. Map area and later district boundaries are distinct; never sum repeated roles or interpret changes as physical event increments. Original imagery and redistribution rights need separate review.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "jm.boj.financial-stability-report.2025",
+      "name": "Bank of Jamaica Financial Stability Report FY2025",
+      "provider": "Bank of Jamaica",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "event_loss"
+      ],
+      "spatial_scope": "Jamaican general-insurance sector",
+      "temporal_scope": "2025 financial stability report, year-end claims settlement context",
+      "resolution_or_granularity": "Preliminary market expected insurable loss and expected reinsurance recovery, reported payment/inflow scope and insurer concentration",
+      "potential_roles": [
+        "reported_claim_payments",
+        "reinsurance_inflow",
+        "expected_loss_and_recovery",
+        "market_concentration"
+      ],
+      "authoritative_url": "https://boj.org.jm/wp-content/uploads/2026/03/Financial-Stability-Report-2025.pdf",
+      "note": "Official report cites FSC preliminary Hurricane Melissa assessment and PIOJ physical damage estimate. Expected insurer losses and recoveries differ from reported payments and inflows. No individual insurer membership, bank cash or contract identities inferred.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "jm.fsc.general-insurance-quarterly-review.2025-2026",
+      "name": "Jamaica FSC general-insurance quarterly reviews December 2025 and June 2026",
+      "provider": "Financial Services Commission Jamaica",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "financial",
+        "event_loss"
+      ],
+      "spatial_scope": "Jamaican general insurance market aggregate",
+      "temporal_scope": "December 2025 and June 2026 reporting editions with overlapping quarterly observations",
+      "resolution_or_granularity": "Sector aggregate balance-sheet stock and YTD income measures, reinsurance held asset context, comparative revisions",
+      "potential_roles": [
+        "market_balance_stock",
+        "ytd_income_flow",
+        "reporting_edition_difference"
+      ],
+      "authoritative_url": "https://www.fscjamaica.org/category/industry-data/",
+      "note": "Published FSC quarterly review PDFs, December 2025 https://www.fscjamaica.org/wp-content/uploads/2026/03/Insurance-Sector-Review-December-2025.pdf and June 2026 https://www.fscjamaica.org/wp-content/uploads/2026/09/Insurance-Sector-Review-June-2026-Final.pdf . Retain separate edition, period and accounting basis; balance revisions or held-asset increases are not actual event cash.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }

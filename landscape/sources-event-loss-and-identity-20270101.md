@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 40
+**Entries:** 44
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -617,3 +617,63 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Compare CCRIF official final reports for Nadine, Sara, June 2026 Belize Water Services. Source model versions and distinct CARE windows must be preserved. Reported utility impacts do not establish loss amount, actual cash or contract continuity.
+
+## UNOSAT Sagaing earthquake comprehensive preliminary satellite damage assessment 2025
+
+**Candidate ID:** `unosat.myanmar.sagaing-earthquake.2025.comprehensive-damage.4141`  
+**Provider:** UNITAR UNOSAT  
+**Categories:** `earthquake`, `damage`, `remote_sensing`, `physical`  
+**Spatial scope:** Seven selected Myanmar regions and assessed districts  
+**Temporal scope:** March–April 2025 imagery; May 2025 preliminary report  
+**Resolution / granularity:** Source region and district hierarchy, potential vs damaged/destroyed structures, transport roles and assessed area  
+**Potential roles:** `satellite_damage_count`, `damage_category_and_scope`, `assessment_area`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://unosat.org/products/4141>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Preliminary satellite photo-interpretation jointly using UNOSAT, Copernicus EMS and SERTIT. Distinguish assessed districts from whole regions, and potential damage from observed categories. Numeric transport totals may not partition; not field-validated monetary loss or stock denominator.
+
+## UNOSAT Mandalay and Sagaing districts April 3 2025 satellite damage map
+
+**Candidate ID:** `unosat.myanmar.mandalay-sagaing.damage.4098`  
+**Provider:** UNITAR UNOSAT  
+**Categories:** `earthquake`, `damage`, `remote_sensing`, `physical`  
+**Spatial scope:** Mandalay and Sagaing district map extent; nested city extent  
+**Temporal scope:** Imagery through April 3 2025, published April 10  
+**Resolution / granularity:** Preliminary aggregated counts of damaged/destroyed and potentially damaged structures in distinct extents  
+**Potential roles:** `satellite_damage_count`, `damage_category_and_scope`, `assessment_area`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://unosat.org/products/4098>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Source referenced by later comprehensive assessment product 4141. Map area and later district boundaries are distinct; never sum repeated roles or interpret changes as physical event increments. Original imagery and redistribution rights need separate review.
+
+## Bank of Jamaica Financial Stability Report FY2025
+
+**Candidate ID:** `jm.boj.financial-stability-report.2025`  
+**Provider:** Bank of Jamaica  
+**Categories:** `insurance`, `reinsurance`, `financial`, `event_loss`  
+**Spatial scope:** Jamaican general-insurance sector  
+**Temporal scope:** 2025 financial stability report, year-end claims settlement context  
+**Resolution / granularity:** Preliminary market expected insurable loss and expected reinsurance recovery, reported payment/inflow scope and insurer concentration  
+**Potential roles:** `reported_claim_payments`, `reinsurance_inflow`, `expected_loss_and_recovery`, `market_concentration`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://boj.org.jm/wp-content/uploads/2026/03/Financial-Stability-Report-2025.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official report cites FSC preliminary Hurricane Melissa assessment and PIOJ physical damage estimate. Expected insurer losses and recoveries differ from reported payments and inflows. No individual insurer membership, bank cash or contract identities inferred.
+
+## Jamaica FSC general-insurance quarterly reviews December 2025 and June 2026
+
+**Candidate ID:** `jm.fsc.general-insurance-quarterly-review.2025-2026`  
+**Provider:** Financial Services Commission Jamaica  
+**Categories:** `insurance`, `reinsurance`, `financial`, `event_loss`  
+**Spatial scope:** Jamaican general insurance market aggregate  
+**Temporal scope:** December 2025 and June 2026 reporting editions with overlapping quarterly observations  
+**Resolution / granularity:** Sector aggregate balance-sheet stock and YTD income measures, reinsurance held asset context, comparative revisions  
+**Potential roles:** `market_balance_stock`, `ytd_income_flow`, `reporting_edition_difference`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.fscjamaica.org/category/industry-data/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Published FSC quarterly review PDFs, December 2025 https://www.fscjamaica.org/wp-content/uploads/2026/03/Insurance-Sector-Review-December-2025.pdf and June 2026 https://www.fscjamaica.org/wp-content/uploads/2026/09/Insurance-Sector-Review-June-2026-Final.pdf . Retain separate edition, period and accounting basis; balance revisions or held-asset increases are not actual event cash.
