@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 99
+**Entries:** 120
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -1495,10 +1495,325 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Categories:** `physical`, `economic`  
 **Spatial scope:** Hong Kong  
 **Temporal scope:** bilingual machine-readable address lookup, some results represent complexes rather than buildings  
-**Resolution / granularity:** bilingual machine-readable address lookup, some results represent complexes rather than buildings  
+**Resolution / granularity:** Bilingual address point coordinates, building CSU identifier and district; one building can have multiple addresses.  
 **Potential roles:** `source_evidence_context`, `exposure_attribute_and_model_research`  
 **Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
 **Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-dpo-als_01-als>  
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
-**Note:** Potential corroborating geocoding source; address role and coordinates are not canonical physical-building identity.
+**Note:** Official bulk archive https://www.als.gov.hk/data/ALS-GeoJSON.zip; 18 district point files and separate nested public-rental-housing 3D file. Coordinate source and native CSUID contexts; not individual asset identity or historical validity.
+
+## Summary of Gross Floor Area (GFA) Concessions and Related Information of Private Developments
+
+**Candidate ID:** `hk.bd.gfa-concessions.private-developments`  
+**Provider:** Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** monthly private developments completed after August 2010; GFA concessions, energy and BEAM attributes; development vs component scope; actual GFA CSV HTTP200 captured 2027-01-02  
+**Resolution / granularity:** monthly private developments completed after August 2010; GFA concessions, energy and BEAM attributes; development vs component scope; actual GFA CSV HTTP200 captured 2027-01-02  
+**Potential roles:** `floor_area`, `building_modifier_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-bd-opendata-gfa>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** monthly private developments completed after August 2010; GFA concessions, energy and BEAM attributes; development vs component scope; actual GFA CSV HTTP200 captured 2027-01-02
+
+## Hong Kong 5 m Digital Terrain Model
+
+**Candidate ID:** `hk.landsd.dtm.5m`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** 5 m raster, +/-5 m accuracy, 2014/15 imagery source, 2019 revision, non-ground bridges/vegetation may appear; not true bare earth  
+**Resolution / granularity:** 5 m raster, +/-5 m accuracy, 2014/15 imagery source, 2019 revision, non-ground bridges/vegetation may appear; not true bare earth  
+**Potential roles:** `terrain`, `flood_exposure`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-5m-grid-dtm>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** 5 m raster, +/-5 m accuracy, 2014/15 imagery source, 2019 revision, non-ground bridges/vegetation may appear; not true bare earth
+
+## Recycling potential of secondary resources in built environment stocks: Evidence from Hong Kong public rental housing
+
+**Candidate ID:** `hk.polyu.prh.material-stock.liu2025`  
+**Provider:** Liu et al. / Journal of Industrial Ecology  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** 2022 public rental housing age-archetype material inventory; model/context not per-building observed materials; supplements S1/S2 direct HTTP403  
+**Resolution / granularity:** 2022 public rental housing age-archetype material inventory; model/context not per-building observed materials; supplements S1/S2 direct HTTP403  
+**Potential roles:** `construction_material`, `roof_covering`, `structural_archetype`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://doi.org/10.1111/jiec.70063>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** 2022 public rental housing age-archetype material inventory; model/context not per-building observed materials; supplements S1/S2 direct HTTP403
+
+## Hong Kong iB1000 Digital Topographic Map
+
+**Candidate ID:** `hk.landsd.ib1000.topographic-map`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** topographic base/roof levels, measurement source codes and podium certainty; availability and source method review needed  
+**Resolution / granularity:** topographic base/roof levels, measurement source codes and podium certainty; availability and source method review needed  
+**Potential roles:** `height`, `measurement_method`, `roof_level`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.landsd.gov.hk/en/spatial-data/open-data.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** topographic base/roof levels, measurement source codes and podium certainty; availability and source method review needed
+
+## Hong Kong Lands Department 3D Indoor Map
+
+**Candidate ID:** `hk.landsd.3d-indoor-map`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** indoor floors and units; pilot buildings distinct from whole territory; use aggregate authorized fields only  
+**Resolution / granularity:** indoor floors and units; pilot buildings distinct from whole territory; use aggregate authorized fields only  
+**Potential roles:** `floor_level`, `opening_and_access_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-3d-indoor-map>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** indoor floors and units; pilot buildings distinct from whole territory; use aggregate authorized fields only
+
+## Enhanced Natural Terrain Landslide Inventory
+
+**Candidate ID:** `hk.cedd.entli`  
+**Provider:** CEDD Geotechnical Engineering Office  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** native landslide inventory; exact observed source geography and dates to be validated  
+**Resolution / granularity:** native landslide inventory; exact observed source geography and dates to be validated  
+**Potential roles:** `landslide_hazard`, `historical_validation`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-cedd-csu-cedd-entli>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** native landslide inventory; exact observed source geography and dates to be validated
+
+## Location of Landslide Incidents
+
+**Candidate ID:** `hk.cedd.landslide-incidents`  
+**Provider:** CEDD Geotechnical Engineering Office  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** reported landslide incident points, annually updated; no automatic event alias or loss  
+**Resolution / granularity:** reported landslide incident points, annually updated; no automatic event alias or loss  
+**Potential roles:** `event_location`, `historic_validation`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-cedd-csu-cedd-incident>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** reported landslide incident points, annually updated; no automatic event alias or loss
+
+## Historical Landslide Catchment
+
+**Candidate ID:** `hk.cedd.historical-landslide-catchment`  
+**Provider:** CEDD Geotechnical Engineering Office  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** historical catchment geometry, not a date-specific event footprint without evidence  
+**Resolution / granularity:** historical catchment geometry, not a date-specific event footprint without evidence  
+**Potential roles:** `hazard_context`, `exposure_join`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-cedd-csu-cedd-hlc>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** historical catchment geometry, not a date-specific event footprint without evidence
+
+## GEO Raingauge Data
+
+**Candidate ID:** `hk.cedd.geo-raingauges`  
+**Provider:** CEDD Geotechnical Engineering Office  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** quarterly rain gauge source; native location/time/units to verify  
+**Resolution / granularity:** quarterly rain gauge source; native location/time/units to verify  
+**Potential roles:** `hazard_intensity`, `validation`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-cedd-csu-cedd-rg>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** quarterly rain gauge source; native location/time/units to verify
+
+## List of Building Materials
+
+**Candidate ID:** `hk.bd.building-materials-register`  
+**Provider:** Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** approved product/material dictionary including structural fixing and fire protection materials; not materials installed on individual buildings  
+**Resolution / granularity:** approved product/material dictionary including structural fixing and fire protection materials; not materials installed on individual buildings  
+**Potential roles:** `construction_taxonomy`, `fire_protection`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-bd-opendata-cdbbm>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** approved product/material dictionary including structural fixing and fire protection materials; not materials installed on individual buildings
+
+## HKU Urban Building Database Platform (UBDP)
+
+**Candidate ID:** `hk.hku.ubdp`  
+**Provider:** University of Hong Kong  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** reported 2018 private building records and registered works 2005–2016, source access/collaboration restrictions; no proprietary dataset access asserted  
+**Resolution / granularity:** reported 2018 private building records and registered works 2005–2016, source access/collaboration restrictions; no proprietary dataset access asserted  
+**Potential roles:** `historical_building_stock`, `construction_attributes`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://fac.arch.hku.hk/ubdp/recent-results/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** reported 2018 private building records and registered works 2005–2016, source access/collaboration restrictions; no proprietary dataset access asserted
+
+## Milleleaf Hong Kong Buildings
+
+**Candidate ID:** `hk.milleleaf.buildings.geoparquet`  
+**Provider:** Milleleaf  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** reproducible public LandsD distributor; PMTiles/GeoParquet, derived height top-base, not independent source; verify revision and original hash  
+**Resolution / granularity:** reproducible public LandsD distributor; PMTiles/GeoParquet, derived height top-base, not independent source; verify revision and original hash  
+**Potential roles:** `replication`, `building_geometry`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://github.com/milleleaf/hk-buildings>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** reproducible public LandsD distributor; PMTiles/GeoParquet, derived height top-base, not independent source; verify revision and original hash
+
+## Automatic building information model reconstruction in high-density urban areas: Augmenting multi-source data with architectural knowledge
+
+**Candidate ID:** `hk.hku.mstep.bim.reconstruction`  
+**Provider:** University of Hong Kong / Chen et al.  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** study 1361 Hong Kong Island structures, 81.9% reconstruction reported, limitations from LiDAR and 2014–16 topo data; methodology only  
+**Resolution / granularity:** study 1361 Hong Kong Island structures, 81.9% reconstruction reported, limitations from LiDAR and 2014–16 topo data; methodology only  
+**Potential roles:** `roof_geometry`, `lidar`, `validation`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://hub.hku.hk/bitstream/10722/254754/1/content.pdf?accept=1>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** study 1361 Hong Kong Island structures, 81.9% reconstruction reported, limitations from LiDAR and 2014–16 topo data; methodology only
+
+## Assessment of physical building vulnerability to landslides
+
+**Candidate ID:** `hk.hkust.thesis.luo-building-landslide-vulnerability`  
+**Provider:** Research institution / publication  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** university thesis abstract; empirical/FE calibration source files not yet acquired  
+**Resolution / granularity:** debris depth, velocity, material, structural system, component failure  
+**Potential roles:** `research_method`, `model_input_discovery`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://researchportal.hkust.edu.hk/en/studentTheses/assessment-of-physical-building-vulnerability-to-landslides/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** RC-building reliability fragility; depth/velocity and mechanism-specific force/overturning intensity; sequential landslide damage; university thesis abstract; empirical/FE calibration source files not yet acquired
+
+## Multi-risk assessment and stress testing in Hong Kong under extreme storms
+
+**Candidate ID:** `hk.hkust.thesis.owolabi-multirisk-stress`  
+**Provider:** Research institution / publication  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** thesis scenario research, not observed damage or verified protective effectiveness  
+**Resolution / granularity:** building uses; storeys/flats, flood/debris depths, velocities  
+**Potential roles:** `research_method`, `model_input_discovery`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://researchportal.hkust.edu.hk/en/studentTheses/multi-risk-assessment-and-stress-testing-in-hong-kong-under-extre/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** GIS exposure overlay, multiple rainstorm scenarios, engineering barriers; thesis scenario research, not observed damage or verified protective effectiveness
+
+## Multi-hazards modelling in urban environment under extreme storms
+
+**Candidate ID:** `hk.hkust.thesis.gao-multihazard`  
+**Provider:** Research institution / publication  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** thesis abstract, identify original HKSlid source access and historical validation  
+**Resolution / granularity:** rainfall records, slope failures, affected buildings, drainage, building geometry  
+**Potential roles:** `research_method`, `model_input_discovery`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://researchportal.hkust.edu.hk/en/studentTheses/multi-hazards-modelling-in-urban-environment-under-extreme-storms/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** HKSlid historical storms/landslides database and physically based flood/debris interaction models; thesis abstract, identify original HKSlid source access and historical validation
+
+## Rain-induced multi-hazard risk assessment and management
+
+**Candidate ID:** `hk.hkust.thesis.he-rain-multihazard`  
+**Provider:** Research institution / publication  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** doctoral thesis abstract, historical validation reported, no independent execution  
+**Resolution / granularity:** 83 historical rainstorms 1995–2016, landslide records, drainage, building data  
+**Potential roles:** `research_method`, `model_input_discovery`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://researchportal.hkust.edu.hk/en/studentTheses/rain-induced-multi-hazard-risk-assessment-and-management/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** probabilistic landslide risk, hydrodynamic process-based impact, Bayesian networks and sequential fragility; doctoral thesis abstract, historical validation reported, no independent execution
+
+## Dataset for article Machine Learning-Based Spatially Varying Parameter Learning Network for Efficient Urban Flood Modeling
+
+**Candidate ID:** `hk.polyu.flood-spatial-parameter-learning-dataset`  
+**Provider:** Research institution / publication  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** dataset metadata, files 144.2 MB, original and rights review pending  
+**Resolution / granularity:** DTM, building shapefiles, 2018–22 land-use rasters, drainage pipes/manholes/outlets  
+**Potential roles:** `research_method`, `model_input_discovery`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://zenodo.org/records/14602793>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Kowloon urban flood source bundle; dataset metadata, files 144.2 MB, original and rights review pending
+
+## Coastal Flooding Hazard, Exposure, and Readiness of Buildings in Hong Kong in 2080–2100, and the Implications for Real Estate Management
+
+**Candidate ID:** `hk.coastal-flooding.readiness.study2023`  
+**Provider:** Research institution / publication  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** future scenario, not historic observed damages; follow original provider sources  
+**Resolution / granularity:** DEM, extreme sea levels, storm surge, pumping stations, drains, green infrastructure, BEAM Plus  
+**Potential roles:** `research_method`, `model_input_discovery`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://doi.org/10.3390/ijgi12030086>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** building flood depth and preparedness indicator framework; source appendix C links; future scenario, not historic observed damages; follow original provider sources
+
+## Building-Level Typhoon Loss Modelling in Hong Kong
+
+**Candidate ID:** `hk.hkust.urop.building-typhoon-loss`  
+**Provider:** Research institution / publication  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** research project summary; private insurance claim data not publicly available  
+**Resolution / granularity:** two recent typhoons, building addresses, damage levels/amounts and meteorology  
+**Potential roles:** `research_method`, `model_input_discovery`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://urop.hkust.edu.hk/projects/building-level-typhoon-loss-modelling-hong-kong>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** claim-level typhoon loss potential model; research project summary; private insurance claim data not publicly available
+
+## Time-lapse and infrared thermographic defects/features classifications for ageing building envelopes and secondary landslide hazards
+
+**Candidate ID:** `hk.polyu.thesis.chiu-ageing-envelope`  
+**Provider:** Research institution / publication  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** thesis abstract; no citywide actual roof/condition data  
+**Resolution / granularity:** thermographic defect observation and field validation  
+**Potential roles:** `research_method`, `model_input_discovery`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://hdl.handle.net/10397/116387>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** thermal decay mapping and supervised ML for ageing envelopes; thesis abstract; no citywide actual roof/condition data
