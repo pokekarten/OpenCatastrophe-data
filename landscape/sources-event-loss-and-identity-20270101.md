@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 61
+**Entries:** 62
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -932,3 +932,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Early claims roles are not ultimate losses, payments are incomplete source-reported values; no actual counterparty or claim identity.
+
+## IUMI Stats Report 2026 marine insurance market aggregates
+
+**Candidate ID:** `iumi.marine.stats-report.2026`  
+**Provider:** International Union of Marine Insurance  
+**Categories:** `marine`, `insurance`, `financial`, `economic`, `premiums`, `claims`, `market_statistics`  
+**Spatial scope:** Worldwide, published marine insurance market regions and separate business-line marginals  
+**Temporal scope:** 2025 premiums in 2026 report edition; multi-year cargo claim database aggregate context  
+**Resolution / granularity:** Global total, regional and line percentage marginals, selected cumulative cargo claim database coverage aggregates  
+**Potential roles:** `marine_premium_market_context`, `business_line_premium_constraints`, `cargo_claim_database_coverage_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://iumi.com/statistics/iumi-stats-report-2026/>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Original public report supplies market aggregates, not insured values, individual insurer data or underlying claims data. Distinct scope and vintage; rights and model admission not reviewed.
