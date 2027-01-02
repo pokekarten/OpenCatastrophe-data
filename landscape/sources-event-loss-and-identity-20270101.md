@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 47
+**Entries:** 52
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -722,3 +722,78 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Issuer document via public FinancialFilings viewer https://financialfilings.com/filings/general-accident-insurance-company-ja-limited/annual-report/2026/65051133/ . Document-mirror PDF checked; no byte equality assertion with direct issuer hosting. Published per-risk maxima are not catastrophe-event retention or treaty identities. Group and company nonadditive; no event-loss attribution or actual payments.
+
+## Cincinnati Financial SEC Form 10-Q Q2 and H1 2025 catastrophe groups
+
+**Candidate ID:** `cincinnati.sec.q22025.cat`  
+**Provider:** Cincinnati Financial Corporation / SEC EDGAR  
+**Categories:** `event`, `insurance`, `financial`  
+**Spatial scope:** United States; insurer-defined multiregion clusters, not individual asset locations  
+**Temporal scope:** Reporting period ended 2025-06-30; source-specific event date windows and filing date  
+**Resolution / granularity:** Issuer-reported net incurred catastrophe groups and business-line breakdown; quarter and year-to-date presentations  
+**Potential roles:** `issuer_reported_catastrophe_group`, `net_incurred_loss_by_business_line`, `reporting_vintage_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.sec.gov/Archives/edgar/data/20286/000002028625000045/cinf-20250630.htm>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Reporting-group dates and regions need not match a market catastrophe catalog. Later estimates can revise earlier period-group disclosures. Neither insurer loss share nor cession, contract, asset, bank-payment or canonical event identity follows from these tables. Original rights, redistribution and model admission separately reviewed.
+
+## Cincinnati Financial SEC Form 10-Q Q3 and YTD 2025 catastrophe groups
+
+**Candidate ID:** `cincinnati.sec.q32025.cat`  
+**Provider:** Cincinnati Financial Corporation / SEC EDGAR  
+**Categories:** `event`, `insurance`, `financial`  
+**Spatial scope:** United States; insurer-defined multiregion clusters, not individual asset locations  
+**Temporal scope:** Reporting period ended 2025-09-30; source-specific event date windows and filing date  
+**Resolution / granularity:** Issuer-reported net incurred catastrophe groups and business-line breakdown; quarter and year-to-date presentations  
+**Potential roles:** `issuer_reported_catastrophe_group`, `net_incurred_loss_by_business_line`, `reporting_vintage_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.sec.gov/Archives/edgar/data/20286/000002028625000062/cinf-20250930.htm>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Reporting-group dates and regions need not match a market catastrophe catalog. Later estimates can revise earlier period-group disclosures. Neither insurer loss share nor cession, contract, asset, bank-payment or canonical event identity follows from these tables. Original rights, redistribution and model admission separately reviewed.
+
+## Cincinnati Financial SEC Form 10-Q Q3 and YTD 2026 catastrophe groups
+
+**Candidate ID:** `cincinnati.sec.q32026.cat`  
+**Provider:** Cincinnati Financial Corporation / SEC EDGAR  
+**Categories:** `event`, `insurance`, `financial`  
+**Spatial scope:** United States; insurer-defined multiregion clusters, not individual asset locations  
+**Temporal scope:** Reporting period ended 2026-09-30; source-specific event date windows and filing date  
+**Resolution / granularity:** Issuer-reported net incurred catastrophe groups and business-line breakdown; quarter and year-to-date presentations  
+**Potential roles:** `issuer_reported_catastrophe_group`, `net_incurred_loss_by_business_line`, `reporting_vintage_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.sec.gov/Archives/edgar/data/20286/000002028626000060/cinf-20260930.htm>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Reporting-group dates and regions need not match a market catastrophe catalog. Later estimates can revise earlier period-group disclosures. Neither insurer loss share nor cession, contract, asset, bank-payment or canonical event identity follows from these tables. Original rights, redistribution and model admission separately reviewed.
+
+## Aon Climate and Catastrophe Insight 2025 full-year event appendix
+
+**Candidate ID:** `insurance.aon.climate-catastrophe-insight.2025`  
+**Provider:** Aon  
+**Categories:** `event`, `economic`, `insurance`  
+**Spatial scope:** Worldwide, provider-defined regional event groups  
+**Temporal scope:** Calendar 2025, published 2026 annual report vintage  
+**Resolution / granularity:** Provider-defined regional catastrophe event estimates; date intervals, peril and geographic labels, CPI-adjusted economic amounts  
+**Potential roles:** `industry_event_estimate_context`, `economic_loss_estimate`, `historical_event_catalog_comparison`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.aon.com/getmedia/3fd8e3d3-1e2f-4df8-89a8-d376b753b3a0/20260120-cci-2026.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Market-group economic estimates are not unique events or insured losses. Preserve the reported price basis, date interval, region, unknown fields and edition. No raw table republication, carrier allocation or inferred commercial rights.
+
+## Aon Global Catastrophe Report Q3 2026
+
+**Candidate ID:** `insurance.aon.global-catastrophe-report.2026-q3`  
+**Provider:** Aon  
+**Categories:** `event`, `economic`, `insurance`  
+**Spatial scope:** Worldwide, provider-defined regional event groups  
+**Temporal scope:** 2026 through Q3; interim report vintage  
+**Resolution / granularity:** Published catastrophe estimates, date and geographic groups, economic loss and distinct insured fields where expressly shown  
+**Potential roles:** `industry_event_estimate_context`, `economic_loss_estimate`, `historical_estimate_revision_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.aon.com/getmedia/70ceeed5-bcec-48af-ad4e-e5cc121e028e/20261026-q3-cat-report.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** H1 and Q3 estimates may describe overlapping or differently scoped groups; never sum as distinct losses. A missing insured amount is unknown. No individual insurer participation, actual payment, raw table redistribution or model admission inferred.
