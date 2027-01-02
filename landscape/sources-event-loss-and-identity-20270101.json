@@ -1214,6 +1214,131 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "cincinnati.sec.q22025.cat",
+      "name": "Cincinnati Financial SEC Form 10-Q Q2 and H1 2025 catastrophe groups",
+      "provider": "Cincinnati Financial Corporation / SEC EDGAR",
+      "categories": [
+        "event",
+        "insurance",
+        "financial"
+      ],
+      "spatial_scope": "United States; insurer-defined multiregion clusters, not individual asset locations",
+      "temporal_scope": "Reporting period ended 2025-06-30; source-specific event date windows and filing date",
+      "resolution_or_granularity": "Issuer-reported net incurred catastrophe groups and business-line breakdown; quarter and year-to-date presentations",
+      "potential_roles": [
+        "issuer_reported_catastrophe_group",
+        "net_incurred_loss_by_business_line",
+        "reporting_vintage_context"
+      ],
+      "authoritative_url": "https://www.sec.gov/Archives/edgar/data/20286/000002028625000045/cinf-20250630.htm",
+      "note": "Reporting-group dates and regions need not match a market catastrophe catalog. Later estimates can revise earlier period-group disclosures. Neither insurer loss share nor cession, contract, asset, bank-payment or canonical event identity follows from these tables. Original rights, redistribution and model admission separately reviewed.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "cincinnati.sec.q32025.cat",
+      "name": "Cincinnati Financial SEC Form 10-Q Q3 and YTD 2025 catastrophe groups",
+      "provider": "Cincinnati Financial Corporation / SEC EDGAR",
+      "categories": [
+        "event",
+        "insurance",
+        "financial"
+      ],
+      "spatial_scope": "United States; insurer-defined multiregion clusters, not individual asset locations",
+      "temporal_scope": "Reporting period ended 2025-09-30; source-specific event date windows and filing date",
+      "resolution_or_granularity": "Issuer-reported net incurred catastrophe groups and business-line breakdown; quarter and year-to-date presentations",
+      "potential_roles": [
+        "issuer_reported_catastrophe_group",
+        "net_incurred_loss_by_business_line",
+        "reporting_vintage_context"
+      ],
+      "authoritative_url": "https://www.sec.gov/Archives/edgar/data/20286/000002028625000062/cinf-20250930.htm",
+      "note": "Reporting-group dates and regions need not match a market catastrophe catalog. Later estimates can revise earlier period-group disclosures. Neither insurer loss share nor cession, contract, asset, bank-payment or canonical event identity follows from these tables. Original rights, redistribution and model admission separately reviewed.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "cincinnati.sec.q32026.cat",
+      "name": "Cincinnati Financial SEC Form 10-Q Q3 and YTD 2026 catastrophe groups",
+      "provider": "Cincinnati Financial Corporation / SEC EDGAR",
+      "categories": [
+        "event",
+        "insurance",
+        "financial"
+      ],
+      "spatial_scope": "United States; insurer-defined multiregion clusters, not individual asset locations",
+      "temporal_scope": "Reporting period ended 2026-09-30; source-specific event date windows and filing date",
+      "resolution_or_granularity": "Issuer-reported net incurred catastrophe groups and business-line breakdown; quarter and year-to-date presentations",
+      "potential_roles": [
+        "issuer_reported_catastrophe_group",
+        "net_incurred_loss_by_business_line",
+        "reporting_vintage_context"
+      ],
+      "authoritative_url": "https://www.sec.gov/Archives/edgar/data/20286/000002028626000060/cinf-20260930.htm",
+      "note": "Reporting-group dates and regions need not match a market catastrophe catalog. Later estimates can revise earlier period-group disclosures. Neither insurer loss share nor cession, contract, asset, bank-payment or canonical event identity follows from these tables. Original rights, redistribution and model admission separately reviewed.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "insurance.aon.climate-catastrophe-insight.2025",
+      "name": "Aon Climate and Catastrophe Insight 2025 full-year event appendix",
+      "provider": "Aon",
+      "categories": [
+        "event",
+        "economic",
+        "insurance"
+      ],
+      "spatial_scope": "Worldwide, provider-defined regional event groups",
+      "temporal_scope": "Calendar 2025, published 2026 annual report vintage",
+      "resolution_or_granularity": "Provider-defined regional catastrophe event estimates; date intervals, peril and geographic labels, CPI-adjusted economic amounts",
+      "potential_roles": [
+        "industry_event_estimate_context",
+        "economic_loss_estimate",
+        "historical_event_catalog_comparison"
+      ],
+      "authoritative_url": "https://www.aon.com/getmedia/3fd8e3d3-1e2f-4df8-89a8-d376b753b3a0/20260120-cci-2026.pdf",
+      "note": "Market-group economic estimates are not unique events or insured losses. Preserve the reported price basis, date interval, region, unknown fields and edition. No raw table republication, carrier allocation or inferred commercial rights.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "insurance.aon.global-catastrophe-report.2026-q3",
+      "name": "Aon Global Catastrophe Report Q3 2026",
+      "provider": "Aon",
+      "categories": [
+        "event",
+        "economic",
+        "insurance"
+      ],
+      "spatial_scope": "Worldwide, provider-defined regional event groups",
+      "temporal_scope": "2026 through Q3; interim report vintage",
+      "resolution_or_granularity": "Published catastrophe estimates, date and geographic groups, economic loss and distinct insured fields where expressly shown",
+      "potential_roles": [
+        "industry_event_estimate_context",
+        "economic_loss_estimate",
+        "historical_estimate_revision_context"
+      ],
+      "authoritative_url": "https://www.aon.com/getmedia/70ceeed5-bcec-48af-ad4e-e5cc121e028e/20261026-q3-cat-report.pdf",
+      "note": "H1 and Q3 estimates may describe overlapping or differently scoped groups; never sum as distinct losses. A missing insured amount is unknown. No individual insurer participation, actual payment, raw table redistribution or model admission inferred.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
