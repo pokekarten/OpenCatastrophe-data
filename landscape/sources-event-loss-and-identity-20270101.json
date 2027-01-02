@@ -2238,6 +2238,30 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hko.tropical-cyclone-annual-report.2003",
+      "name": "Hong Kong Observatory Tropical Cyclones in 2003 annual report",
+      "provider": "Hong Kong Observatory",
+      "categories": [
+        "physical",
+        "event",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong and reported regional impacts",
+      "temporal_scope": "2003 cyclone season; original annual report",
+      "resolution_or_granularity": "Historical named storm narratives, warning and geographic impact context",
+      "potential_roles": [
+        "historical_tropical_cyclone_country_context",
+        "provider_storm_identifier_conflict_review"
+      ],
+      "authoritative_url": "https://www.hko.gov.hk/en/publica/tc/files/TC2003.pdf",
+      "note": "Official narratives pages 50 and 57 explicitly identify Krovanh (0312) and Dujuan (0313). Source editions can disagree; preserve original identifiers and check independent date/name evidence before cross-linking. Government-owned materials conditional noncommercial use https://www.hko.gov.hk/en/appweb/applink.htm, third-party rights separate. No raw report redistribution or actual loss/model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }

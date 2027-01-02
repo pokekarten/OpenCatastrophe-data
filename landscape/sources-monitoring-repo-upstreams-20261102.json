@@ -272,7 +272,7 @@
         "historical_observation"
       ],
       "spatial_scope": "western North Pacific and South China Sea per RSMC Tokyo area",
-      "temporal_scope": "historic best-track text archive from 1951 through 2026 with published revisions",
+      "temporal_scope": "Historic best-track text archive from 1951 through the published 2026 edition; captured 2 January 2027 latest track fix 4 September 2026, not full-year completeness.",
       "resolution_or_granularity": "storm identifier, time, center coordinates, central pressure, wind metrics and categorical intensities",
       "potential_roles": [
         "cyclone_track_holdout",
@@ -281,7 +281,7 @@
       ],
       "authoritative_url": "https://www.jma.go.jp/jma/jma-eng/jma-center/rsmc-hp-pub-eg/besttrack.html",
       "access_class_hint": "official_public_archives_version_and_reuse_terms_review",
-      "note": "Discovered from World Monitor western Pacific cyclones and Crisis Compass JMA-model context. Historic best track is a retrospective agency analysis, unlike operational advisory and forecast tracks. Preserve issue/revision history, UTC convention, unit conversion and basin; tracks are not a wind-speed footprint.",
+      "note": "Discovered from World Monitor western Pacific cyclones and Crisis Compass JMA-model context. Historic best track is a retrospective agency analysis, unlike operational advisory and forecast tracks. Preserve issue/revision history, UTC convention, unit conversion and basin; tracks are not a wind-speed footprint. Current official original ZIP https://www.jma.go.jp/jma/jma-eng/jma-center/rsmc-hp-pub-eg/Besttracks/bst_all.zip captured 2 January 2027, SHA-256 104b043ac9d5e09059c5684bdcb8954cbb3b8b8f25fcd65d4fffe58d89ba6334, 1974 native storm headers and 71970 analysis fixes. Central track wind is not observed site gust; preserve raw blank and 000 wind markers. JMA website terms https://www.jma.go.jp/jma/en/copyright.html (Public Data License v1 with attribution and edit notices; applicable third-party and forecasting limitations). This is source discovery and structural scope only, not canonical event identity or model admission.",
       "candidate_status": "evidence_checked",
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",

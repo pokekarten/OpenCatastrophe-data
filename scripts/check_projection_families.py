@@ -72,6 +72,10 @@ RESEARCH_ONLY_STANDALONE_JSON_SCHEMAS = {
 # Exact immutable research-source aggregate, not a canonical generated view.
 # The original geometry and shape identifiers are not contained in this receipt.
 RESEARCH_ONLY_IMMUTABLE_AGGREGATE_SHA256 = {
+    PurePosixPath("research/receipts/dwd_lightning_2025_native_grid_receipt.json"):
+        "2af9ca43a6259f2d6e6705a7becb76c49dc4c93ba7753a3b554cc139e8451416",
+    PurePosixPath("research_runners/dwd_lightning_2025_original_pins.json"):
+        "8badbfac40557fc58500ca66e7447dcf290550a4b616be7ddeffb1506068112c",
     PurePosixPath("docs/research/cwfis-firem3-daily-receipt-20270101.json"):
         "c3436bbe3a1b97fdd24839536005c4eb1b6c6676abe8c57f3cbf8254f4140a1e",
     PurePosixPath("research/receipts/noaa-storm-events-time-audit-2026.json"):

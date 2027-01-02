@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 88
+**Entries:** 89
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -1337,3 +1337,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Official catalogue scope only. Open Government Data License v1.0; original access/version and cost semantics must be verified, no actual cash or model admission.
+
+## Hong Kong Observatory Tropical Cyclones in 2003 annual report
+
+**Candidate ID:** `hk.hko.tropical-cyclone-annual-report.2003`  
+**Provider:** Hong Kong Observatory  
+**Categories:** `physical`, `event`, `economic`  
+**Spatial scope:** Hong Kong and reported regional impacts  
+**Temporal scope:** 2003 cyclone season; original annual report  
+**Resolution / granularity:** Historical named storm narratives, warning and geographic impact context  
+**Potential roles:** `historical_tropical_cyclone_country_context`, `provider_storm_identifier_conflict_review`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.hko.gov.hk/en/publica/tc/files/TC2003.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official narratives pages 50 and 57 explicitly identify Krovanh (0312) and Dujuan (0313). Source editions can disagree; preserve original identifiers and check independent date/name evidence before cross-linking. Government-owned materials conditional noncommercial use https://www.hko.gov.hk/en/appweb/applink.htm, third-party rights separate. No raw report redistribution or actual loss/model admission.
