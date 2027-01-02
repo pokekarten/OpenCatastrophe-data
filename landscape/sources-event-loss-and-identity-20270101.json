@@ -1573,6 +1573,35 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "iumi.marine.stats-report.2026",
+      "name": "IUMI Stats Report 2026 marine insurance market aggregates",
+      "provider": "International Union of Marine Insurance",
+      "categories": [
+        "marine",
+        "insurance",
+        "financial",
+        "economic",
+        "premiums",
+        "claims",
+        "market_statistics"
+      ],
+      "spatial_scope": "Worldwide, published marine insurance market regions and separate business-line marginals",
+      "temporal_scope": "2025 premiums in 2026 report edition; multi-year cargo claim database aggregate context",
+      "resolution_or_granularity": "Global total, regional and line percentage marginals, selected cumulative cargo claim database coverage aggregates",
+      "potential_roles": [
+        "marine_premium_market_context",
+        "business_line_premium_constraints",
+        "cargo_claim_database_coverage_context"
+      ],
+      "authoritative_url": "https://iumi.com/statistics/iumi-stats-report-2026/",
+      "note": "Original public report supplies market aggregates, not insured values, individual insurer data or underlying claims data. Distinct scope and vintage; rights and model admission not reviewed.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
