@@ -3394,6 +3394,356 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hotosm.buildings",
+      "name": "HOT/HDX Hong Kong OSM building footprints",
+      "provider": "Humanitarian OpenStreetMap Team / OSM contributors",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Actual HDX GeoParquet building features incl polygons, points, building type and levels tags; ODbL, completeness not guaranteed; overlaps other OSM-derived products.",
+      "resolution_or_granularity": "Actual HDX GeoParquet building features incl polygons, points, building type and levels tags; ODbL, completeness not guaranteed; overlaps other OSM-derived products.",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://data.humdata.org/dataset/hotosm_hkg_buildings",
+      "note": "Publicly discoverable source; distinguish actual OSM source tags, remote sensing and modeled classification from ground truth. No raw or derivative publication, rights or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hotosm.points-of-interest",
+      "name": "HOT/HDX Hong Kong OSM points of interest",
+      "provider": "Humanitarian OpenStreetMap Team / OSM contributors",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Actual OSM amenity/shop/tourism/man_made roles and geometry; not economic establishment census; mixed source feature types.",
+      "resolution_or_granularity": "Actual OSM amenity/shop/tourism/man_made roles and geometry; not economic establishment census; mixed source feature types.",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://data.humdata.org/dataset/hotosm_hkg_points_of_interest",
+      "note": "Publicly discoverable source; distinguish actual OSM source tags, remote sensing and modeled classification from ground truth. No raw or derivative publication, rights or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.research.hrhd-hk",
+      "name": "HRHD-HK photogrammetric urban 3D point-cloud benchmark",
+      "provider": "HRHD-HK research authors",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "150 tiles, ~273M point roles, 9.375 km², EPSG2326, semantic classes building/terrain/etc; local validation, not territory-wide, rights review.",
+      "resolution_or_granularity": "150 tiles, ~273M point roles, 9.375 km², EPSG2326, semantic classes building/terrain/etc; local validation, not territory-wide, rights review.",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://github.com/maosuli/HRHD-HK",
+      "note": "Publicly discoverable source; distinguish actual OSM source tags, remote sensing and modeled classification from ground truth. No raw or derivative publication, rights or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "global.research.gbhm.2024",
+      "name": "GBHM global building height raster 10 m",
+      "provider": "Research dataset authors",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Global; Hong Kong subset requires verification",
+      "temporal_scope": "Sentinel-based predicted building height at 10m, large per-region archives; independent validation not measured actual individual height.",
+      "resolution_or_granularity": "Sentinel-based predicted building height at 10m, large per-region archives; independent validation not measured actual individual height.",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://zenodo.org/records/13285155",
+      "note": "Publicly discoverable source; distinguish actual OSM source tags, remote sensing and modeled classification from ground truth. No raw or derivative publication, rights or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "microsoft.globalmlbuildingfootprints",
+      "name": "Microsoft Global ML Building Footprints",
+      "provider": "Microsoft",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Global; Hong Kong subset requires verification",
+      "temporal_scope": "Worldwide imagery-based footprint detections, date ranges and inferred heights conditional; verify HKG tile availability, CDLA Permissive 2.0 source statement.",
+      "resolution_or_granularity": "Worldwide imagery-based footprint detections, date ranges and inferred heights conditional; verify HKG tile availability, CDLA Permissive 2.0 source statement.",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://github.com/microsoft/GlobalMLBuildingFootprints",
+      "note": "Publicly discoverable source; distinguish actual OSM source tags, remote sensing and modeled classification from ground truth. No raw or derivative publication, rights or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hku.historical-gis.commercial.1900-1933",
+      "name": "HKU Historical GIS commercial entities and maps 1900–1933",
+      "provider": "HKU Libraries / research project",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Historical directory records and geocoded businesses for core urban Hong Kong Island; original archival spatial data, not all HKG or all years.",
+      "resolution_or_granularity": "Historical directory records and geocoded businesses for core urban Hong Kong Island; original archival spatial data, not all HKG or all years.",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://hkh-gis.lib.hku.hk/data",
+      "note": "Publicly discoverable source; distinguish actual OSM source tags, remote sensing and modeled classification from ground truth. No raw or derivative publication, rights or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.liber.spatial-database",
+      "name": "Liber Research Community Hong Kong Spatial Database",
+      "provider": "Liber Research Community",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Historical surveyed building list 1996–2000 and spatial research; original provider and accessible file rights to check, not necessarily independent of government records.",
+      "resolution_or_granularity": "Historical surveyed building list 1996–2000 and spatial research; original provider and accessible file rights to check, not necessarily independent of government records.",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://liber-research.com/en/liber-hong-kong-spatial-database",
+      "note": "Publicly discoverable source; distinguish actual OSM source tags, remote sensing and modeled classification from ground truth. No raw or derivative publication, rights or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.ibpsa.ubem.deng2023",
+      "name": "Development of urban building energy models in Hong Kong based on open-source datasets",
+      "provider": "Deng et al. / IBPSA",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Method and historical 2022 LandsD cleaning of 413961 raw to 339511 roles, building function/energy modeling, source not independent of LandsD.",
+      "resolution_or_granularity": "Method and historical 2022 LandsD cleaning of 413961 raw to 339511 roles, building function/energy modeling, source not independent of LandsD.",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://publications.ibpsa.org/proceedings/bs/2023/papers/bs2023_1470.pdf",
+      "note": "Publicly discoverable source; distinguish actual OSM source tags, remote sensing and modeled classification from ground truth. No raw or derivative publication, rights or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.research.urban-morphology.kowloon",
+      "name": "Urban morphology detection and computation for urban climate research",
+      "provider": "Research authors / Landscape and Urban Planning",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Kowloon satellite-derived morphology validation, height/volume/frontal/roughness metrics, paper only until source data acquired.",
+      "resolution_or_granularity": "Kowloon satellite-derived morphology validation, height/volume/frontal/roughness metrics, paper only until source data acquired.",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://www.sciencedirect.com/science/article/pii/S0169204617301561",
+      "note": "Publicly discoverable source; distinguish actual OSM source tags, remote sensing and modeled classification from ground truth. No raw or derivative publication, rights or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.research.urban-energy-intensity.2023",
+      "name": "Use of publicly available data to create a dataset for data-driven urban commercial building energy intensity classification",
+      "provider": "Research authors / Sustainable Cities and Society",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Building usage and energy intensity classification methods, limitations; no observed occupancy or building values inferred.",
+      "resolution_or_granularity": "Building usage and energy intensity classification methods, limitations; no observed occupancy or building values inferred.",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://www.sciencedirect.com/science/article/pii/S221067072300673X",
+      "note": "Publicly discoverable source; distinguish actual OSM source tags, remote sensing and modeled classification from ground truth. No raw or derivative publication, rights or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.research.flood-depth.kowloon.2023",
+      "name": "Maximum flood depth survey and simulated depth, Kowloon 7–8 Sep 2023",
+      "provider": "Zenodo dataset authors",
+      "categories": [
+        "physical",
+        "event",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "4.1MB published files, survey-based measurements and modeled max flood depth around MTR; distinct roles; metadata search verified, direct API HTTP403, no actual acquisition.",
+      "resolution_or_granularity": "4.1MB published files, survey-based measurements and modeled max flood depth around MTR; distinct roles; metadata search verified, direct API HTTP403, no actual acquisition.",
+      "potential_roles": [
+        "source_evidence_context",
+        "hazard_and_exposure_research"
+      ],
+      "authoritative_url": "https://zenodo.org/records/15226732",
+      "note": "Academic discovery only; source-specific access and model validation pending; no raw dataset or admission claim.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.research.hydrodynamic-flood-1d2d.2026",
+      "name": "Coupling 1D-2D hydrodynamic model for urban flooding simulation in Hong Kong",
+      "provider": "Research authors / Natural Hazards",
+      "categories": [
+        "physical",
+        "event",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Drainage networks, 3D visualisation, habitat maps, rainfall and Kai Tak river level, simulated outdoor/indoor hazard; method and data discovery.",
+      "resolution_or_granularity": "Drainage networks, 3D visualisation, habitat maps, rainfall and Kai Tak river level, simulated outdoor/indoor hazard; method and data discovery.",
+      "potential_roles": [
+        "source_evidence_context",
+        "hazard_and_exposure_research"
+      ],
+      "authoritative_url": "https://link.springer.com/article/10.1007/s11069-026-08093-x",
+      "note": "Academic discovery only; source-specific access and model validation pending; no raw dataset or admission claim.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.research.annotated-airborne-lidar",
+      "name": "Hong Kong Annotated Airborne LiDAR Point Clouds",
+      "provider": "Zenodo dataset authors",
+      "categories": [
+        "physical",
+        "event",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "16.4GB dataset; labels and tiled data, resource limits and licensing review; not download entire archive.",
+      "resolution_or_granularity": "16.4GB dataset; labels and tiled data, resource limits and licensing review; not download entire archive.",
+      "potential_roles": [
+        "source_evidence_context",
+        "hazard_and_exposure_research"
+      ],
+      "authoritative_url": "https://zenodo.org/records/13311916",
+      "note": "Academic discovery only; source-specific access and model validation pending; no raw dataset or admission claim.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.research.kowloon-housing-lidar-scans",
+      "name": "3D LiDAR and Photogrammetry Scans of Housing Conditions in Kowloon City, Hong Kong",
+      "provider": "Daniel Elkin and Chi-Yuen Leung / Mendeley Data",
+      "categories": [
+        "physical",
+        "event",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "Six research case point clouds, case-level housing condition; not whole territory or unit identity. Review consent/rights before use.",
+      "resolution_or_granularity": "Six research case point clouds, case-level housing condition; not whole territory or unit identity. Review consent/rights before use.",
+      "potential_roles": [
+        "source_evidence_context",
+        "hazard_and_exposure_research"
+      ],
+      "authoritative_url": "https://data.mendeley.com/datasets/gfmwkxpdns/1",
+      "note": "Academic discovery only; source-specific access and model validation pending; no raw dataset or admission claim.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hku.structural-defect-dataset.27288516",
+      "name": "Supporting data for structural defect localization, quantification and evaluation",
+      "provider": "HKU DataHub",
+      "categories": [
+        "physical",
+        "event",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "2384 labeled defect images from aging reinforced concrete Hong Kong buildings, method evidence, not citywide observed defects or asset identity.",
+      "resolution_or_granularity": "2384 labeled defect images from aging reinforced concrete Hong Kong buildings, method evidence, not citywide observed defects or asset identity.",
+      "potential_roles": [
+        "source_evidence_context",
+        "hazard_and_exposure_research"
+      ],
+      "authoritative_url": "https://datahub.hku.hk/articles/dataset/Supporting_Data_for_Deep_learning-aided_parallel_laser_line-camera_system_for_structural_defect_localization_quantification_and_evaluation_/27288516",
+      "note": "Academic discovery only; source-specific access and model validation pending; no raw dataset or admission claim.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
