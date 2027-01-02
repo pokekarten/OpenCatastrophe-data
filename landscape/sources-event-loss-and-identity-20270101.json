@@ -1975,6 +1975,52 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.ia.reporting-insurer-list.2023",
+      "name": "Hong Kong IA reporting insurer roster 2023",
+      "provider": "Hong Kong Insurance Authority",
+      "categories": [
+        "insurance",
+        "regulatory"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "2023 statistics; names updated July 2024",
+      "resolution_or_granularity": "Appendix 1 reporting insurer population",
+      "potential_roles": [
+        "historical_insurer_reporting_scope",
+        "regulatory_name_context"
+      ],
+      "authoritative_url": "https://www.ia.org.hk/en/infocenter/statistics/files/Insurerlist_2023.pdf",
+      "note": "Includes long-term, general and composite reporting populations. Historical reporting scope, not current authorisation, legal identity, contracts or claims. Copyright restrictions: public discovery metadata only.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.ia.reporting-insurer-list.2024",
+      "name": "Hong Kong IA reporting insurer roster 2024",
+      "provider": "Hong Kong Insurance Authority",
+      "categories": [
+        "insurance",
+        "regulatory"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "2024 statistics; financial year ends after 30 June 2024; names updated November 2025",
+      "resolution_or_granularity": "Appendix 1 reporting insurer population",
+      "potential_roles": [
+        "historical_insurer_reporting_scope",
+        "regulatory_name_context"
+      ],
+      "authoritative_url": "https://www.ia.org.hk/en/infocenter/statistics/files/Insurerlist_2024.pdf",
+      "note": "Includes general and composite reporting populations. Historical reporting scope, not current authorisation, legal identity, contracts or claims. Copyright restrictions: public discovery metadata only.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
