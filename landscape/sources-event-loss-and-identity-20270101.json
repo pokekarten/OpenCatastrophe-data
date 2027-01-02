@@ -2262,6 +2262,238 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.pland.land-utilisation.statistics",
+      "name": "Hong Kong Planning Department Land Utilization in Hong Kong annual statistics",
+      "provider": "Hong Kong Planning Department",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "territory-level rounded km2 and percent by land-use category; 2024/25, no detailed calculation or building assignment",
+      "resolution_or_granularity": "territory-level rounded km2 and percent by land-use category; 2024/25, no detailed calculation or building assignment",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-pland-pland1-land-utilization-in-hong-kong-statistics",
+      "note": "Public official provider source checked; research context only. territory-level rounded km2 and percent by land-use category; 2024/25, no detailed calculation or building assignment. Attribution and provider restrictions retained; no raw data or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.censtatd.census2021.stpu",
+      "name": "Hong Kong 2021 Population Census Small Tertiary Planning Unit Groups",
+      "provider": "Hong Kong Census and Statistics Department",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "2021 census native 211 STPU groups plus total, 208 source columns; no individual building identification",
+      "resolution_or_granularity": "2021 census native 211 STPU groups plus total, 208 source columns; no individual building identification",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-censtatd-census_geo-2021-population-census-by-stpu",
+      "note": "Public official provider source checked; research context only. 2021 census native 211 STPU groups plus total, 208 source columns; no individual building identification. Attribution and provider restrictions retained; no raw data or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.censtatd.census2021.hma-building-groups",
+      "name": "Hong Kong 2021 Population Census Housing Market Areas and Building Groups",
+      "provider": "Hong Kong Census and Statistics Department / Centamap",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "2021 household and dwelling-group statistical attributes, 3286 BG, 36 residual other-building groups, 1 total; HMA, LSUG, district and whole-territory distinct nonadditive populations",
+      "resolution_or_granularity": "2021 household and dwelling-group statistical attributes, 3286 BG, 36 residual other-building groups, 1 total; HMA, LSUG, district and whole-territory distinct nonadditive populations",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-censtatd-census_geo-2021-population-census-by-hmabg",
+      "note": "Public official provider source checked; research context only. 2021 household and dwelling-group statistical attributes, 3286 BG, 36 residual other-building groups, 1 total; HMA, LSUG, district and whole-territory distinct nonadditive populations. Attribution and provider restrictions retained; no raw data or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.rvd.private-domestic-valuation-list.by-district",
+      "name": "Hong Kong RVD valuation list private domestic assessments by district",
+      "provider": "Hong Kong Rating and Valuation Department",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "22 district/region/overall GML roles; 2026-09 publication update, valuation date unconfirmed; annual rental estimate, not replacement or insured value",
+      "resolution_or_granularity": "22 district/region/overall GML roles; 2026-09 publication update, valuation date unconfirmed; annual rental estimate, not replacement or insured value",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-rvd-tsinfo_rvd-statistical-tables-on-valuation-list-and-government-rent-roll/resource/e436a60b-b1c4-43c7-aebb-a436c69638c8",
+      "note": "Public official provider source checked; research context only. 22 district/region/overall GML roles; 2026-09 publication update, valuation date unconfirmed; annual rental estimate, not replacement or insured value. Attribution and provider restrictions retained; no raw data or model admission.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.rvd.names-of-buildings",
+      "name": "Hong Kong RVD Names of Buildings",
+      "provider": "Hong Kong Rating and Valuation Department",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "territory two XML volumes, names, addresses, completion year, quarterly update 2026-10-30; exact building identity requires review",
+      "resolution_or_granularity": "territory two XML volumes, names, addresses, completion year, quarterly update 2026-10-30; exact building identity requires review",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-rvd-tsinfo_rvd-names-of-buildings",
+      "note": "Official source metadata; potential completion-year and address crosswalk to building footprints; no raw records downloaded yet.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.had.private-building-organisations",
+      "name": "Hong Kong HAD database of private buildings",
+      "provider": "Hong Kong Home Affairs Department",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "official building-organisation register; CSDI API; no inference of exhaustive physical buildings",
+      "resolution_or_granularity": "official building-organisation register; CSDI API; no inference of exhaustive physical buildings",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-had-json1-db-of-private-buildings-in-hong-kong",
+      "note": "Cited by GEM Hong Kong exposure source documentation. Building organisation names/roles are not building IDs or confirmed construction attributes.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hb.light-public-housing-stock",
+      "name": "Hong Kong Housing Bureau Light Public Housing Stock",
+      "provider": "Hong Kong Housing Bureau",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "project, block, unit, floor number, internal floor area, lift service; 2026-10-15 update",
+      "resolution_or_granularity": "project, block, unit, floor number, internal floor area, lift service; 2026-10-15 update",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-hb-lph-housing-stock",
+      "note": "Official provider data; for research prefer safe project/block aggregation, no private resident identifiers, no individual occupancy inference.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.polyu.hk-bfetd",
+      "name": "HK-BFETD Hong Kong Building Function and Energy Typology Dataset",
+      "provider": "Li et al. / Hong Kong Polytechnic University",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "341153 building-footprint-based modeled typology roles, v1.1.0; newer v2.0.0 DOI 10.5281/zenodo.24237921 listed in NLM, not yet acquired",
+      "resolution_or_granularity": "341153 building-footprint-based modeled typology roles, v1.1.0; newer v2.0.0 DOI 10.5281/zenodo.24237921 listed in NLM, not yet acquired",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://doi.org/10.5281/zenodo.20710499",
+      "note": "Scientific Data DOI 10.1038/s41597-026-07921-w; CC BY 4.0 derived dataset v1.1.0. Official BD deterministic linkage and inferred mixed-use semantics/probabilities are different; no modeled values as observations. Source datasets retain separate licenses.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.hkust.flood-catastrophe-model.prp-052-24li",
+      "name": "HKUST Hong Kong Flood Catastrophe Model for the Insurance Industry",
+      "provider": "HKUST / LSCM",
+      "categories": [
+        "physical",
+        "event",
+        "economic",
+        "insurance"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "project 2024-09-30 to 2027-03-31; planned stochastic rainfall, 5 m flood event footprints and vulnerability calibration",
+      "resolution_or_granularity": "project 2024-09-30 to 2027-03-31; planned stochastic rainfall, 5 m flood event footprints and vulnerability calibration",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://www.lscm.hk/en/project/database_detail/293/",
+      "note": "Public R&D project description, not delivered model or access to private Taiping Re loss data; no model validation or raw data claim.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "hk.dpo.address-lookup-service",
+      "name": "Hong Kong Digital Policy Office Address Lookup Service",
+      "provider": "Digital Policy Office",
+      "categories": [
+        "physical",
+        "economic"
+      ],
+      "spatial_scope": "Hong Kong",
+      "temporal_scope": "bilingual machine-readable address lookup, some results represent complexes rather than buildings",
+      "resolution_or_granularity": "bilingual machine-readable address lookup, some results represent complexes rather than buildings",
+      "potential_roles": [
+        "source_evidence_context",
+        "exposure_attribute_and_model_research"
+      ],
+      "authoritative_url": "https://data.gov.hk/en-data/dataset/hk-dpo-als_01-als",
+      "note": "Potential corroborating geocoding source; address role and coordinates are not canonical physical-building identity.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
