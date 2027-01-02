@@ -975,6 +975,32 @@
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
       "note": "Distinct policy-country and endorsement roles; modeled loss below attachment can coexist with real damage. Source storm identifier can support context to best-track reports without treating coordinate/time offsets as exact matches. No actual cash, contract allocation or model admission."
+    },
+    {
+      "candidate_id": "ccrif.tc.imelda.2025.final-briefing",
+      "name": "CCRIF Tropical Cyclone Imelda Bahamas final briefing 2025",
+      "provider": "CCRIF SPC",
+      "categories": [
+        "tropical_cyclone",
+        "parametric_insurance",
+        "modeled_loss",
+        "risk_transfer"
+      ],
+      "spatial_scope": "Bahamas Northwest, Central and South East policy regions",
+      "temporal_scope": "September 2025 event, November 11 2025 printed final briefing",
+      "resolution_or_granularity": "Three named policy-region loss and triggering roles; main payout due and separately reported endorsement scope",
+      "potential_roles": [
+        "parametric_trigger_context",
+        "reported_payout_context",
+        "explicit_track_reference"
+      ],
+      "authoritative_url": "https://www.ccrif.org/sites/default/files/publications/eventreports/20251111_CCRIF_FinalEventBriefing_TC-Imelda_BHS-Final.pdf",
+      "note": "Public final report with explicit tropical cyclone track reference. Compare separate regional due amounts to subsequent public payout catalogue rows without adding repeated figures or treating them as bank settlement records. Missing endorsement/other policy quantities remain unknown.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
