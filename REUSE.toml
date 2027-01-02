@@ -50,3 +50,11 @@ path = ["research/receipts/dwd_lightning_2025_native_grid_receipt.json", "resear
 precedence = "override"
 SPDX-FileCopyrightText = "2027 OpenCatastrophe contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Repository-authored Cologne WFS retrieval pins and aggregate research receipt;
+# source geography terms remain separate.
+[[annotations]]
+path = ["research/receipts/cologne_kgg_native_gpkg_receipt.json", "research_runners/cologne_kgg_native_original_pins.json"]
+precedence = "override"
+SPDX-FileCopyrightText = "2027 OpenCatastrophe contributors"
+SPDX-License-Identifier = "Apache-2.0"

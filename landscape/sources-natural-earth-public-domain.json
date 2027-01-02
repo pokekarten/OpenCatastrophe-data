@@ -28,7 +28,7 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted",
-      "note": "Publisher terms https://www.naturalearthdata.com/about/terms-of-use/ say public domain. The geometry is cartographically generalized, not the Eurostat 2024 NUTS code system, an exact historical municipal boundary, a building footprint, flood polygon, insured sum or geocoded claim. Use versioned files and explicit country/disputed-border policies; do not mis-join HANZE NUTS-like codes to Natural Earth administrative names by text alone."
+      "note": "Publisher terms https://www.naturalearthdata.com/about/terms-of-use/ say public domain. The geometry is cartographically generalized, not the Eurostat 2024 NUTS code system, an exact historical municipal boundary, a building footprint, flood polygon, insured sum or geocoded claim. Use versioned files and explicit country/disputed-border policies; do not mis-join HANZE NUTS-like codes to Natural Earth administrative names by text alone. Exact public Git source https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_110m_admin_0_countries.geojson ; 838,726 bytes SHA-256 6866c877d39cba9c357620878839b336d569f8c662d3cfab4cb1dbe2d39c977f, 177 source features. Coarse present cartographic context only; USA MultiPolygon component 9 has an invalid self-intersection. Hold any source point in invalid component bounding box rather than silently repair or infer historical legal territory."
     }
   ]
 }

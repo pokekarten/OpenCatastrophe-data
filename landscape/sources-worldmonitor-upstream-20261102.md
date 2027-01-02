@@ -61,7 +61,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Authoritative source:** <https://www.earthquakescanada.nrcan.gc.ca/recent/index-en.php>  
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
-**Note:** World Monitor uses an NRCan Atom adapter. Quarry blasts and mine-induced events may appear alongside tectonic events; preserve event type and catalogue version. Discovery evidence: World Monitor source-attribution manifest host www.earthquakescanada.nrcan.gc.ca, code scripts/seismology/nrcan-atom.mjs; independently verify direct provider terms and exact product before use.
+**Note:** World Monitor uses an NRCan Atom adapter. Quarry blasts and mine-induced events may appear alongside tectonic events; preserve event type and catalogue version. Discovery evidence: World Monitor source-attribution manifest host www.earthquakescanada.nrcan.gc.ca, code scripts/seismology/nrcan-atom.mjs; independently verify direct provider terms and exact product before use. Separate exact historical NRCan ArcGIS English/French layer 2 magnitude&gt;=5.5 scope, observed 50 native source roles 2000–2009 (not a complete catalogue). Original query https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/earthquakes_en/MapServer/2/query?where=magnitude+%3E%3D+5.5&amp;outFields=%2A&amp;returnGeometry=false&amp;f=json&amp;resultRecordCount=300 ; preserve duplicate source roles, bilingual raw depth discrepancies and separate magnitude scales. Canadian Open Government Licence, no raw data committed; provider catalogue coverage does not establish affected-country membership.
 
 ## NOAA NHC operational tropical cyclone GIS products
 
