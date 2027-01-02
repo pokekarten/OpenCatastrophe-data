@@ -1467,6 +1467,112 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "lk.cooperative-insurance.annual-report.2025",
+      "name": "Co-operative Insurance Sri Lanka FY2025 annual report and Ditwah claim context",
+      "provider": "Co-operative Insurance Company PLC",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "event",
+        "financial"
+      ],
+      "spatial_scope": "Sri Lanka; issuer group and company financial reporting",
+      "temporal_scope": "FY2024–2025 comparatives; reported 2026 post-event update",
+      "resolution_or_granularity": "Issuer financial-statement premium and cession line roles, event claim status by motor/non-motor",
+      "potential_roles": [
+        "issuer_line_premium_context",
+        "issuer_cession_value_context",
+        "issuer_event_claim_status"
+      ],
+      "authoritative_url": "https://www.ci.lk/AnnualReport2025.pdf",
+      "note": "Event status counts, cession accounting and financial reporting have different scopes; no actual event-specific recovery or cash inferred.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "co.sfc.earthquake.20260810.exposure-and-claims",
+      "name": "Colombia SFC earthquake 2026 primary exposure and claims report",
+      "provider": "Superintendencia Financiera de Colombia",
+      "categories": [
+        "event",
+        "exposure",
+        "insurance",
+        "reinsurance",
+        "financial"
+      ],
+      "spatial_scope": "Colombia; potentially affected areas and source-reported geographic roles",
+      "temporal_scope": "10 August 2026 exposure and 21 August 2026 early claims, 4 September report",
+      "resolution_or_granularity": "Regulator exposure and early claims aggregates",
+      "potential_roles": [
+        "insured_exposure_context",
+        "early_claims_context"
+      ],
+      "authoritative_url": "https://www.camara.gov.co/wp-content/uploads/2026/09/control_politico/respuestas/8049/Respuesta-Superfinanciera-Prop-No.-05-sep.-04-26.pdf",
+      "note": "Public parliamentary report; distinguish exposure and claims scope, report date and event date.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "co.sfc.earthquake.20260810.exposure-annex",
+      "name": "Colombia SFC earthquake exposure by geography and insurance line, annex 2",
+      "provider": "Superintendencia Financiera de Colombia",
+      "categories": [
+        "event",
+        "exposure",
+        "insurance",
+        "reinsurance",
+        "financial"
+      ],
+      "spatial_scope": "Colombia; potentially affected areas and source-reported geographic roles",
+      "temporal_scope": "10 August 2026 exposure",
+      "resolution_or_granularity": "Municipal and line exposure marginals, proportional ceded value",
+      "potential_roles": [
+        "insured_risk_count",
+        "insured_value_context",
+        "proportional_ceded_value_context"
+      ],
+      "authoritative_url": "https://www.camara.gov.co/wp-content/uploads/2026/09/control_politico/respuestas/8049/Anexo-2.-Respuesta-Superfinanciera-Prop-No.-05.xlsx",
+      "note": "Separate geographic and line marginals cannot be added; no actual treaty retention, recovery or policy identity.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "co.sfc.earthquake.20260821.claims-annex",
+      "name": "Colombia SFC earthquake early reported claims by geography, annex 3",
+      "provider": "Superintendencia Financiera de Colombia",
+      "categories": [
+        "event",
+        "exposure",
+        "insurance",
+        "reinsurance",
+        "financial"
+      ],
+      "spatial_scope": "Colombia; potentially affected areas and source-reported geographic roles",
+      "temporal_scope": "21 August 2026 early claims",
+      "resolution_or_granularity": "Reported claims count, case reserves, paid and objected amounts; missing fields retained",
+      "potential_roles": [
+        "early_claims_context",
+        "reported_case_reserve_context",
+        "reported_known_paid_context"
+      ],
+      "authoritative_url": "https://www.camara.gov.co/wp-content/uploads/2026/09/control_politico/respuestas/8049/Anexo-3.-Respuesta-Superfinanciera-Prop-No.-05.xlsx",
+      "note": "Early claims roles are not ultimate losses, payments are incomplete source-reported values; no actual counterparty or claim identity.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
