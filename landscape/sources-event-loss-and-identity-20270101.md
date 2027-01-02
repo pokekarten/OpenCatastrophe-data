@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 120
+**Entries:** 138
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -1817,3 +1817,273 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** thermal decay mapping and supervised ML for ageing envelopes; thesis abstract; no citywide actual roof/condition data
+
+## Hong Kong Annual Digest of Statistics 2026
+
+**Candidate ID:** `hk.censtatd.annual-digest.2026`  
+**Provider:** Census and Statistics Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** 2016/2021–2026 permanent quarters by area/type; 2015/2020–2025 completed usable floor area; schools by region/sector; non-additive definitions.  
+**Resolution / granularity:** 2016/2021–2026 permanent quarters by area/type; 2015/2020–2025 completed usable floor area; schools by region/sector; non-additive definitions.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.censtatd.gov.hk/en/data/stat_report/product/B1010003/att/B10100032026AN26B0100.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Hong Kong Monthly Digest of Statistics February 2026
+
+**Candidate ID:** `hk.censtatd.monthly-digest.2026-02`  
+**Provider:** Census and Statistics Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Table 8.1 18 districts permanent living quarters controls 2023–25; different reference period from annual and yearbook.  
+**Resolution / granularity:** Table 8.1 18 districts permanent living quarters controls 2023–25; different reference period from annual and yearbook.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.censtatd.gov.hk/en/data/stat_report/product/B1010002/att/B10100022026MM02B0100.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## RVD Private Industrial/Office Stock, Completions and Vacancy by District
+
+**Candidate ID:** `hk.rvd.property-market.industrial-office-stock-district`  
+**Provider:** Rating and Valuation Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** 2024/25 district property stock, completion, vacancy in reported scope; dash not automatically zero; distinct from all office or industrial.  
+**Resolution / granularity:** 2024/25 district property stock, completion, vacancy in reported scope; dash not automatically zero; distinct from all office or industrial.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-rvd-tsinfo_rvd-property-market-statistics/resource/ea4d8871-6b32-4811-9879-f9802b691ffc>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Hong Kong Yearbook 2025 Housing chapter
+
+**Candidate ID:** `hk.isd.yearbook.2025.housing`  
+**Provider:** Information Services Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Q4 2025 flat count by tenure; different underlying definition from CSD permanent quarters.  
+**Resolution / granularity:** Q4 2025 flat count by tenure; different underlying definition from CSD permanent quarters.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.yearbook.gov.hk/2025/en/pdf/E08.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Stock of permanent living quarters by District Council district
+
+**Candidate ID:** `hk.censtatd.table.920-04001`  
+**Provider:** Census and Statistics Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Half-yearly district series; public CSV route returned HTML; JSON/API next.  
+**Resolution / granularity:** Half-yearly district series; public CSV route returned HTML; JSON/API next.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-censtatd-tablechart-920-04001>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Establishments and persons engaged by industry and district
+
+**Candidate ID:** `hk.censtatd.table.215-16008`  
+**Provider:** Census and Statistics Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Economic coverage denominators by year, 18 districts and sector; CSV route returned HTML, direct API next.  
+**Resolution / granularity:** Economic coverage denominators by year, 18 districts and sector; CSV route returned HTML, direct API next.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-censtatd-tablechart-215-16008>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Retail establishments and persons engaged by type of retail outlet
+
+**Candidate ID:** `hk.censtatd.table.215-16004`  
+**Provider:** Census and Statistics Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Retail locations by category, quarterly; CSV route returned HTML, direct API next.  
+**Resolution / granularity:** Retail locations by category, quarterly; CSV route returned HTML, direct API next.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-censtatd-tablechart-215-16004>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Statistics on domestic households
+
+**Candidate ID:** `hk.censtatd.table.130-06102`  
+**Provider:** Census and Statistics Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Published household counts and dwelling tenure; not dwelling stock or vacancy; CSV route returned HTML.  
+**Resolution / granularity:** Published household counts and dwelling tenure; not dwelling stock or vacancy; CSV route returned HTML.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.censtatd.gov.hk/en/web_table.html?id=130-06102>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Hong Kong mid-2026 population and revised year-end 2025
+
+**Candidate ID:** `hk.censtatd.population.2026-midyear-revision`  
+**Provider:** Census and Statistics Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Mid-2026 provisional, end 2025 revised; publication versus reference date.  
+**Resolution / granularity:** Mid-2026 provisional, end 2025 revised; publication versus reference date.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.censtatd.gov.hk/en/press_release_detail.html?id=5792&r=rss>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Q4 2025 persons engaged and vacancies statistics
+
+**Candidate ID:** `hk.censtatd.establishments.2025q4`  
+**Provider:** Census and Statistics Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** 383115 private surveyed sector establishments Dec2025; not unique company count, no building location.  
+**Resolution / granularity:** 383115 private surveyed sector establishments Dec2025; not unique company count, no building location.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.censtatd.gov.hk/en/wbr.html?ecode=B10500032025QQ04>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Lands Department Land Parcel Framework Lot
+
+**Candidate ID:** `hk.landsd.land-parcel-lot`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Lot CSUID/land lot and lease permitted use, height, restrictions; link building lot context with exact ID; permitted not constructed.  
+**Resolution / granularity:** Lot CSUID/land lot and lease permitted use, height, restrictions; link building lot context with exact ID; permitted not constructed.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-landsd-lot>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Lands Department Building Licence
+
+**Candidate ID:** `hk.landsd.building-licence`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Quarterly New Territories village building licence location and permitted structure height; not as-built.  
+**Resolution / granularity:** Quarterly New Territories village building licence location and permitted structure height; not as-built.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-landsd-building-licence>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Land Parcel and Public Utility Number Search API
+
+**Candidate ID:** `hk.landsd.land-parcel-public-utility-search`  
+**Provider:** Lands Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Building CSUID/Lot CSUID/PRN (lot scope only), utility location; avoid high rate access, source terms.  
+**Resolution / granularity:** Building CSUID/Lot CSUID/PRN (lot scope only), utility location; avoid high rate access, source terms.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-landsd-openmap-land-parcel-and-public-utility-number-search-api>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## HKU architectural archive Cho Yiu Chuen
+
+**Candidate ID:** `hk.hku.architecture.cho-yiu-chuen`  
+**Provider:** HKU Libraries  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Original archival sections, floor plans, GFA, structural beam and slab drawing context; rights/factual extraction review needed; design not as-built.  
+**Resolution / granularity:** Original archival sections, floor plans, GFA, structural beam and slab drawing context; rights/factual extraction review needed; design not as-built.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://digitalrepository.lib.hku.hk/catalog/x920nm75t>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Statutory Orders and Notices under Lifts and Escalators Ordinance
+
+**Candidate ID:** `hk.emsd.lift-escalator-orders`  
+**Provider:** EMSD  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Geocoded equipment order evidence, date and status; not all buildings or proof equipment absence.  
+**Resolution / granularity:** Geocoded equipment order evidence, date and status; not all buildings or proof equipment absence.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.hk/en-data/dataset/hk-emsd-emsd1-statutory-orders-and-notices-under-lifts-and-escalators>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Fire Safety Directions under Fire Safety (Industrial Buildings) Ordinance
+
+**Candidate ID:** `hk.bd.industrial-fire-safety-directions`  
+**Provider:** Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Post 1 May 2023 geocoded industrial building direction roles; some blocks missing geometry; no no-order implies safe.  
+**Resolution / granularity:** Post 1 May 2023 geocoded industrial building direction roles; some blocks missing geometry; no no-order implies safe.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://portal.csdi.gov.hk/csdi-webpage/dataset/bd_rcd_1631168151430_55023>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Mandatory Building and Window Inspection / Fire Safety Notices and Directions
+
+**Candidate ID:** `hk.bd.mbis-mwis-fire-safety-notices`  
+**Provider:** Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Search and target list by address/building; condition and fire compliance context, not full inventory; no indiscriminate querying.  
+**Resolution / granularity:** Search and target list by address/building; condition and fire compliance context, not full inventory; no indiscriminate querying.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.bd.gov.hk/en/resources/online-tools/search/notices.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
+
+## Buildings Department issuance/compliance status of statutory orders
+
+**Candidate ID:** `hk.bd.statutory-orders`  
+**Provider:** Buildings Department  
+**Categories:** `physical`, `economic`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Building repair, unauthorized use, drainage and other orders; pre-2021 outstanding-only; public query scope limited.  
+**Resolution / granularity:** Building repair, unauthorized use, drainage and other orders; pre-2021 outstanding-only; public query scope limited.  
+**Potential roles:** `source_evidence_context`, `coverage_control_or_exposure_attribute`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.bd.gov.hk/en/resources/online-tools/orders-search/ordersearch-disclaimer.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public provider/academic discovery, native scope only; actual source data access and model readiness separately validated.
