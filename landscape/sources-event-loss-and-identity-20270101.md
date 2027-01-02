@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 38
+**Entries:** 39
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -587,3 +587,18 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Distinct policy-country and endorsement roles; modeled loss below attachment can coexist with real damage. Source storm identifier can support context to best-track reports without treating coordinate/time offsets as exact matches. No actual cash, contract allocation or model admission.
+
+## CCRIF Tropical Cyclone Imelda Bahamas final briefing 2025
+
+**Candidate ID:** `ccrif.tc.imelda.2025.final-briefing`  
+**Provider:** CCRIF SPC  
+**Categories:** `tropical_cyclone`, `parametric_insurance`, `modeled_loss`, `risk_transfer`  
+**Spatial scope:** Bahamas Northwest, Central and South East policy regions  
+**Temporal scope:** September 2025 event, November 11 2025 printed final briefing  
+**Resolution / granularity:** Three named policy-region loss and triggering roles; main payout due and separately reported endorsement scope  
+**Potential roles:** `parametric_trigger_context`, `reported_payout_context`, `explicit_track_reference`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ccrif.org/sites/default/files/publications/eventreports/20251111_CCRIF_FinalEventBriefing_TC-Imelda_BHS-Final.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public final report with explicit tropical cyclone track reference. Compare separate regional due amounts to subsequent public payout catalogue rows without adding repeated figures or treating them as bank settlement records. Missing endorsement/other policy quantities remain unknown.
