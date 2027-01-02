@@ -1339,6 +1339,134 @@
       "rights_review_status": "not_reviewed",
       "scientific_review_status": "not_reviewed",
       "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "worldbank.mexico.catbond.case-study.20250227",
+      "name": "World Bank Mexico 2024 catastrophe bond case study",
+      "provider": "World Bank",
+      "categories": [
+        "ils",
+        "reinsurance",
+        "earthquake",
+        "tropical_cyclone"
+      ],
+      "spatial_scope": "Mexico; earthquake and Atlantic/Pacific hurricane classes",
+      "temporal_scope": "2020 prior programme, 2024 issuance, report 2025-02-27",
+      "resolution_or_granularity": "Class-level original principal and annual expected loss, attachment, exhaustion and margin statistics",
+      "potential_roles": [
+        "cat_bond_class_terms",
+        "modeled_annual_principal_loss",
+        "reported_intermediary_context"
+      ],
+      "authoritative_url": "https://thedocs.worldbank.org/en/doc/8f7222d60ec54d0b6571131b754319c1-0340012025/original/Case-Study-Mexico-2024-Cat-Bond.pdf",
+      "note": "Published narrative and tabular maximum attachment probabilities differ. Retain both. Original principal and expected loss rates do not establish current capacity, observed cash, aggregate trigger probabilities or legal counterparties. Prior programme payout is not the 2024 issue.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "worldbank.mexico.catbond.issuance.20240417",
+      "name": "World Bank Mexico earthquake and Atlantic hurricane CAT bond issuance release",
+      "provider": "World Bank",
+      "categories": [
+        "ils",
+        "reinsurance",
+        "earthquake",
+        "tropical_cyclone"
+      ],
+      "spatial_scope": "Mexico; earthquake and Atlantic coast",
+      "temporal_scope": "2024-04-17 URL/body, conflicting embedded year excerpt and later website metadata",
+      "resolution_or_granularity": "Published issuance tranche principal, parametric peril context",
+      "potential_roles": [
+        "cat_bond_issuance_principal",
+        "reported_intermediary_context"
+      ],
+      "authoritative_url": "https://www.worldbank.org/en/news/press-release/2024/04/17/world-bank-issues-420-million-in-catastrophe-bonds-for-renewed-disaster-risk-protection-for-mexico",
+      "note": "Retain the inconsistent date excerpt separately from the release body and URL. Issued principal is not remaining capacity or paid cash.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "worldbank.mexico.catbond.issuance.20240515",
+      "name": "World Bank Mexico Pacific hurricane CAT bond issuance release",
+      "provider": "World Bank",
+      "categories": [
+        "ils",
+        "reinsurance",
+        "tropical_cyclone"
+      ],
+      "spatial_scope": "Mexico; Pacific coast and cumulative programme",
+      "temporal_scope": "2024-05-15 issuance release",
+      "resolution_or_granularity": "Fourth tranche and reported cumulative programme principal and intermediary roles",
+      "potential_roles": [
+        "cat_bond_issuance_principal",
+        "nonadditive_programme_total",
+        "reported_intermediary_context"
+      ],
+      "authoritative_url": "https://www.worldbank.org/en/news/press-release/2024/05/15/world-bank-issues-175-million-in-catastrophe-bond-for-mexico-s-pacific-hurricane-risk",
+      "note": "New Pacific tranche is included in cumulative programme principal, not additional to it. Prior Otis payout is a separate historical programme role; no individual payment or current contract authority inferred.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "lk.worldbank.grade.ditwah.2025",
+      "name": "World Bank GRADE Sri Lanka Cyclone Ditwah 2025",
+      "provider": "World Bank",
+      "categories": [
+        "physical",
+        "event",
+        "exposure",
+        "economic"
+      ],
+      "spatial_scope": "Sri Lanka 25 districts; not India",
+      "temporal_scope": "November 2025 cyclone and modeled 2025 exposure vintage, December 2025 report",
+      "resolution_or_granularity": "District and sector modeled replacement exposure and direct physical damage estimates",
+      "potential_roles": [
+        "district_exposure",
+        "modeled_direct_physical_damage",
+        "historical_event_context"
+      ],
+      "authoritative_url": "https://documents1.worldbank.org/curated/en/099122225074016363/pdf/P176456-152b9517-5be7-4181-9f74-687a649dd1fc.pdf",
+      "note": "Agricultural exposure not estimated, one printed damage cell absent and inconsistent district-name spelling preserved. Remote model-based estimates, not observed claims or asset-level loss. Sri Lanka-only report differs from multicountry estimates.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
+    },
+    {
+      "candidate_id": "lk.ceylinco-holdings.annual-report.2025",
+      "name": "Ceylinco Holdings FY2025 annual report: Cyclone Ditwah insurance context",
+      "provider": "Ceylinco Holdings PLC",
+      "categories": [
+        "insurance",
+        "reinsurance",
+        "event",
+        "financial"
+      ],
+      "spatial_scope": "Sri Lanka; reported group and general-insurance segment roles",
+      "temporal_scope": "FY2025 and reporting-edition event context",
+      "resolution_or_granularity": "Initial gross claim estimates, net profit-and-loss impact, reported premium adjustment and year-end reinsurance receivables",
+      "potential_roles": [
+        "issuer_initial_gross_claim_estimate",
+        "issuer_net_pnl_event_context",
+        "reinsurance_receivable_stock"
+      ],
+      "authoritative_url": "https://ceylincoholdings.com/pdf/Ceylinco-Holdings-PLC-AR-2025-Web.pdf",
+      "note": "The initial claim estimates, net P&L, accounting receivables and service fulfillment statements are separate measures; no actual event-specific transfer or bank cash inferred. Distinct currencies and physical versus insured loss bases must not be divided as market share.",
+      "access_class_hint": "public_provider_source_checked_bounded_research_context_only_no_admission",
+      "candidate_status": "evidence_checked",
+      "rights_review_status": "not_reviewed",
+      "scientific_review_status": "not_reviewed",
+      "admission_status": "not_admitted"
     }
   ]
 }
