@@ -16,7 +16,7 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review date:** `2027-01-01`  
 **Purpose:** Non-admission discovery of public 2025–2026 disaster context, scope-aware loss estimates and insurer register observations. Reuse canonical source identities across risk-world consumers.
 
-**Entries:** 82
+**Entries:** 88
 
 ## World Bank GRADE Myanmar Earthquake 28 March 2025
 
@@ -1247,3 +1247,93 @@ Change the canonical JSON and run `python scripts/render_public_views.py --write
 **Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
 
 **Note:** Official provider dictionary at https://data.housingauthority.gov.hk/dataset/emms/emms_housing_stock_data_dictionary.pdf. DATA.GOV.HK terms apply. No unit identifiers or raw records reproduced; not GFA, insured exposure, historical inventory or model admission.
+
+## Hong Kong IA reporting insurer roster 2024, long-term
+
+**Candidate ID:** `hk.ia.reporting-insurer-list.2024-long-term`  
+**Provider:** Hong Kong Insurance Authority  
+**Categories:** `insurance`, `regulatory`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** Annual 2024 long-term statistics; names updated December 2025  
+**Resolution / granularity:** Appendix 1 long-term and composite reporting population  
+**Potential roles:** `historical_insurer_reporting_scope`, `regulatory_name_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ia.org.hk/en/infocenter/statistics/files/Insurerlist-2024.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Distinct from general 2024 annual reporting roster. Reporting population is not current authorisation, legal identity, policy, contract or loss. Copyright restrictions; discovery metadata only.
+
+## Hong Kong IA reporting insurer roster 2025 fourth-quarter provisional general business
+
+**Candidate ID:** `hk.ia.reporting-insurer-list.2025q4-general`  
+**Provider:** Hong Kong Insurance Authority  
+**Categories:** `insurance`, `regulatory`  
+**Spatial scope:** Hong Kong  
+**Temporal scope:** January–December 2025 provisional statistics; names updated April 2026  
+**Resolution / granularity:** General and composite reporting population, including pure reinsurance classifications  
+**Potential roles:** `historical_insurer_reporting_scope`, `regulatory_name_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.ia.org.hk/en/infocenter/statistics/files/4q25gen_List_of_Insurers_Covered_in_these_Statistics.pdf>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Provisional reporting population distinct from audited annual scope; no current authorisation, legal identity, contracts or claims. Copyright restrictions; discovery metadata only.
+
+## Hong Kong Observatory Tropical Cyclone Impact Data, 9 October 2026 edition
+
+**Candidate ID:** `hk.hko.tropical-cyclone-impact-data.2026-10-09`  
+**Provider:** Hong Kong Observatory  
+**Categories:** `physical`, `event`, `economic`  
+**Spatial scope:** Hong Kong territory and meteorological station roles  
+**Temporal scope:** 1988–2025 source reference years; edition 9 October 2026  
+**Resolution / granularity:** Native warning passage, station meteorology, reported physical impacts and estimated monetary losses  
+**Potential roles:** `tropical_cyclone_event_context`, `station_hazard`, `physical_damage_context`, `published_loss_estimate`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://www.hko.gov.hk/en/informtc/tc_impact.html>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Provider workbook https://www.hko.gov.hk/en/informtc/files/TC_Impact_Data_HKO.xlsx and dictionary https://www.hko.gov.hk/en/informtc/files/TC_Impact_Data_Metadata_HKO.pdf. Reports may be incomplete; market-share adjusted estimates are not independently observed ground-up loss. Conditional noncommercial terms https://www.hko.gov.hk/en/appweb/applink.htm and third-party contributors; no data or model admission.
+
+## Taiwan NSTC flood disaster point data (past five years)
+
+**Candidate ID:** `tw.nstc.flood-disaster-points.130016`  
+**Provider:** National Science and Technology Council, Taiwan  
+**Categories:** `physical`, `event`, `geography`  
+**Spatial scope:** Taiwan reported territory; coordinate reference system/zone unresolved  
+**Temporal scope:** Native year field; observed edition 2021–2025, exact publication date unknown  
+**Resolution / granularity:** Reported flood-point FID, year, native X_97/Y_97 and source labels  
+**Potential roles:** `reported_flood_point_context`, `annual_hazard_source_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.tw/dataset/130016>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Public CSV resource https://mas.nstc.gov.tw/OPENDATA/GetFile?fileodr=1&amp;format=csv&amp;serialno=455; Open Government Data License v1.0 at https://data.gov.tw/license. Native point reports are not unique events, confirmed coordinates, loss or model admission.
+
+## Taiwan WRA historical flood areas
+
+**Candidate ID:** `tw.wra.historical-flood-areas.25770`  
+**Provider:** Water Resources Agency, Ministry of Economic Affairs, Taiwan  
+**Categories:** `physical`, `event`, `geography`  
+**Spatial scope:** Taiwan, selected surveyed major flood areas  
+**Temporal scope:** Historical flood investigation editions; irregular updates  
+**Resolution / granularity:** Event/county flood extent survey geometry catalogue  
+**Potential roles:** `flood_extent_context`, `event_region_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.tw/en/datasets/25770>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official catalogue describes major flood investigations; not exhaustive for local/urban-road or low-lying areas. Open Government Data License v1.0. Original access and exact version must be checked; no source data or model admission.
+
+## Taiwan WRA water facility disaster records
+
+**Candidate ID:** `tw.wra.facility-water-disaster.86030`  
+**Provider:** Water Resources Agency, Ministry of Economic Affairs, Taiwan  
+**Categories:** `physical`, `event`, `economic`  
+**Spatial scope:** Taiwan  
+**Temporal scope:** Reported facility damage and emergency-response records; irregular updates  
+**Resolution / granularity:** Facility damage location, date, class and estimated repair costs described by catalogue  
+**Potential roles:** `facility_damage_context`, `repair_cost_estimate_context`  
+**Access hint:** `public_provider_source_checked_bounded_research_context_only_no_admission`  
+**Authoritative source:** <https://data.gov.tw/dataset/86030>  
+**Review state:** candidate `evidence_checked`; rights `not_reviewed`; scientific `not_reviewed`; admission `not_admitted`.
+
+**Note:** Official catalogue scope only. Open Government Data License v1.0; original access/version and cost semantics must be verified, no actual cash or model admission.
